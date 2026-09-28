@@ -6,10 +6,7 @@
     <title>daftar perpustakaan</title>
 </head>
 <body>
-<<<<<<< HEAD
     aku hebat 
-=======
->>>>>>> c45429d1a154b3705c1f2ce140e8fc8146e8d51c
     
 </body>
 </html>
