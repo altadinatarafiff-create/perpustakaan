@@ -6,6 +6,10 @@
     <title>daftar anggota perpustakaan</title>
 </head>
 <body>
+<<<<<<< HEAD
     
+=======
+    aku rajin
+>>>>>>> bc5111ab35a0eae747c39678539e5cabcc788ab7
 </body>
 </html>
