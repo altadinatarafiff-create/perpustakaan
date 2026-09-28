@@ -6,6 +6,5 @@
     <title>Document</title>
 </head>
 <body>
-    apek tolol otak udang
-</body>
+    
 </html>
