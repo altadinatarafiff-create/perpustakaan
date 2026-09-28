@@ -6,6 +6,6 @@
     <title>daftar perpustakaan</title>
 </head>
 <body>
-    aku hebat 
+    aku rajin
 </body>
 </html>
