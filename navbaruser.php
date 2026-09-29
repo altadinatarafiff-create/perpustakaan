@@ -13,6 +13,7 @@
             font-family: 'Plus Jakarta Sans';
             justify-content: space-around;
             align-items: center;
+            border-bottom: 1px  #b3b1b1de solid;
         }
         .perpu{
             display: flex;
