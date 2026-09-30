@@ -1,14 +1,18 @@
-
 <?php
 session_start();
-include 'koneksi.php';
+$host = "localhost";
+$user = "root";
+$pass = "";
+$db = "perpustakaan";
+
+$koneksi = mysqli_connect($host, $user, $pass, $db);
 
 $pesan = "";
 
 if (isset($_POST['login'])) {
     $nama = trim($_POST['nama']);
     $password = $_POST['password'];
-    global $koneksi;
+   
     $query = mysqli_prepare($koneksi, "SELECT * FROM user WHERE nama = ?");
     mysqli_stmt_bind_param($query, "s", $nama);
     mysqli_stmt_execute($query);
