@@ -2,7 +2,7 @@
 $host = "localhost";
 $user = "root";
 $pass = "";
-$db   = "perpus_skaju";
+$db = "perpustakaan";
 
 $conn = new mysqli($host, $user, $pass, $db);
 
@@ -16,17 +16,17 @@ $pesan = "";
 $tipe_pesan = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $nama_lengkap = trim($_POST["nama_lengkap"] ?? "");
-    $nis          = trim($_POST["nis"] ?? "");
-    $kelas        = trim($_POST["kelas"] ?? "");
-    $pilih_kelas  = trim($_POST["pilih_kelas"] ?? "");
-    $password     = $_POST["password"] ?? "";
+    $nama = trim($_POST["nama_lengkap"] ?? "");
+    $nis = trim($_POST["nis"] ?? "");
+    $kelas = trim($_POST["kelas"] ?? "");
+    $jurusan = trim($_POST["pilih_kelas"] ?? "");
+    $password = $_POST["password"] ?? "";
 
     if (
-        empty($nama_lengkap) ||
+        empty($nama) ||
         empty($nis) ||
         empty($kelas) ||
-        empty($pilih_kelas) ||
+        empty($jurusan) ||
         empty($password)
     ) {
         $pesan = "Semua kolom wajib diisi.";
@@ -42,41 +42,28 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $cek->bind_param("s", $nis);
         $cek->execute();
 
-        $hasil_cek = $cek->get_result();
+        $hasil = $cek->get_result();
 
-        if ($hasil_cek->num_rows > 0) {
+        if ($hasil->num_rows > 0) {
             $pesan = "NIS tersebut sudah terdaftar.";
             $tipe_pesan = "error";
         } else {
-            $password_hash = password_hash(
-                $password,
-                PASSWORD_DEFAULT
-            );
+            $password_hash = password_hash($password, PASSWORD_DEFAULT);
 
+            $email = null;
             $role = "siswa";
             $status = "Aktif";
-            $kelas_lengkap = $kelas . " - " . $pilih_kelas;
-            $email = null;
+            $kelas_lengkap = $kelas . " - " . $jurusan;
 
-            $sql = "
-                INSERT INTO user
-                (
-                    nama,
-                    nis,
-                    email,
-                    password_hash,
-                    role,
-                    kelas,
-                    status
-                )
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-            ";
+            $sql = "INSERT INTO user
+                    (nama, nis, email, password_hash, role, kelas, status)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)";
 
             $stmt = $conn->prepare($sql);
 
             $stmt->bind_param(
                 "sssssss",
-                $nama_lengkap,
+                $nama,
                 $nis,
                 $email,
                 $password_hash,
@@ -89,7 +76,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $pesan = "Pendaftaran berhasil. Silakan masuk menggunakan NIS dan password.";
                 $tipe_pesan = "success";
             } else {
-                $pesan = "Pendaftaran gagal. Silakan coba lagi.";
+                $pesan = "Pendaftaran gagal: " . $stmt->error;
                 $tipe_pesan = "error";
             }
 
