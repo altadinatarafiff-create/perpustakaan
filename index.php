@@ -8,7 +8,7 @@ if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     exit;
 }
 
-global $koneksi;
+global $conn;
 
 $userID = (int)($_SESSION['UserID'] ?? 0);
 $username = $_SESSION['username'] ?? 'Pengunjung';
@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajukan_pinjam'])) {
     */
 
     $stmtCek = mysqli_prepare(
-        $koneksi,
+        $conn,
         "SELECT stok FROM buku WHERE BukuID = ?"
     );
 
@@ -108,7 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajukan_pinjam'])) {
     */
 
     $stmtRiwayat = mysqli_prepare(
-        $koneksi,
+        $conn,
         "SELECT PeminjamID
          FROM peminjaman
          WHERE UserID = ?
@@ -159,7 +159,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajukan_pinjam'])) {
     $status = 'Menunggu';
 
     $stmtPinjam = mysqli_prepare(
-        $koneksi,
+        $conn,
         "INSERT INTO peminjaman
         (
             UserID,
@@ -229,7 +229,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajukan_pinjam'])) {
 */
 
 $queryBuku = mysqli_query(
-    $koneksi,
+    $conn,
     "SELECT * FROM buku ORDER BY BukuID DESC"
 );
 
@@ -300,7 +300,7 @@ if (
         $statusKunjungan = 'Menunggu';
 
         $stmtKunjungan = mysqli_prepare(
-            $koneksi,
+            $conn,
             "INSERT INTO kunjungan
             (
                 UserID,
