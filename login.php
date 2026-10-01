@@ -6,6 +6,6 @@
     <title>Document</title>
 </head>
 <body>
-    apek hebat
+    apek tolol
 </body>
 </html>
