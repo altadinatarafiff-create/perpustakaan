@@ -23,7 +23,7 @@ if (isset($_POST['login'])) {
     if (mysqli_num_rows($hasil) > 0) {
         $data = mysqli_fetch_assoc($hasil);
 
-        if (password_verify($password, $data['password_hash'])) {
+        if (password_verify($password, $data["password"])) {
             $_SESSION['UserID'] = $data['UserID'];
             $_SESSION['username'] = $data['nama'];
             $_SESSION['level'] = $data['role'];
