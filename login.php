@@ -1,46 +1,54 @@
-
 <?php
 session_start();
-
 require_once __DIR__ . '/koneksi.php';
-$koneksi = $conn;
 
-$pesan = "";
+$pesan = '';
 
 if (isset($_POST['login'])) {
     $nama = trim($_POST['nama']);
     $password = $_POST['password'];
+    global $koneksi;
+    $stmt = mysqli_prepare($koneksi, "SELECT * FROM user WHERE nama = ? AND status = 'aktif'");
+    mysqli_stmt_bind_param($stmt, "s", $nama);
+    mysqli_stmt_execute($stmt);
 
-    $query = mysqli_prepare($koneksi, "SELECT * FROM user WHERE nama = ?");
-    mysqli_stmt_bind_param($query, "s", $nama);
-    mysqli_stmt_execute($query);
+    $hasil = mysqli_stmt_get_result($stmt);
+    $loginBerhasil = false;
 
-    $hasil = mysqli_stmt_get_result($query);
+    while ($data = mysqli_fetch_assoc($hasil)) {
+        $passwordDB = $data['password'];
 
-    if (mysqli_num_rows($hasil) > 0) {
-        $data = mysqli_fetch_assoc($hasil);
+        if (password_verify($password, $passwordDB)) {
+            $loginBerhasil = true;
+        } elseif (hash_equals($passwordDB, $password)) {
+            $loginBerhasil = true;
 
-        if (password_verify($password, $data["password"])) {
+            $passwordBaru = password_hash($password, PASSWORD_DEFAULT);
+
+            $update = mysqli_prepare($koneksi, "UPDATE user SET password = ? WHERE UserID = ?");
+            mysqli_stmt_bind_param($update, "si", $passwordBaru, $data['UserID']);
+            mysqli_stmt_execute($update);
+        }
+
+        if ($loginBerhasil) {
             $_SESSION['UserID'] = $data['UserID'];
             $_SESSION['username'] = $data['nama'];
             $_SESSION['level'] = $data['role'];
             $_SESSION['kelas'] = $data['kelas'];
             $_SESSION['login'] = true;
 
-            session_regenerate_id(true);
-
-            header("Location: index.php");
-            exit;
-        } else {
-            $pesan = "Nama atau password salah.";
+            break;
         }
+    }
+
+    if ($loginBerhasil) {
+        header("Location: index.php");
+        exit;
     } else {
         $pesan = "Nama atau password salah.";
     }
-
-    mysqli_stmt_close($query);
 }
-?>
+?>  
 <!DOCTYPE html>
 <html lang="id">
 <head>
