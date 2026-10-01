@@ -60,9 +60,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $kelas_lengkap = $kelas . " - " . $jurusan;
 
             $sql = "INSERT INTO user
-                    (nama, nis, email, password_hash, role, kelas, status)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)";
-
+        (nama, nis, email, password, role, kelas, status)
+        VALUES (?, ?, ?, ?, ?, ?, ?)";
             $stmt = $conn->prepare($sql);
 
             $stmt->bind_param(
