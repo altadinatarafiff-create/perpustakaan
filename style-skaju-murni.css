@@ -2227,3 +2227,40 @@ table.data tr:first-child td {
         font-size: 11px ;
     }
 }
+/* ============================================================
+   LEBARKAN CARD BUKU
+   ============================================================ */
+
+.book-grid {
+    grid-template-columns: repeat(2, minmax(380px, 1fr));
+    gap: 24px;
+}
+
+.book-card {
+    width: 100%;
+    min-width: 380px;
+}
+
+/* Beri ruang lebih untuk judul */
+.book-title-row .book-title {
+    max-width: calc(100% - 130px);
+    margin-right: 130px;
+}
+
+/* Desktop lebih lebar */
+@media (min-width: 1200px) {
+    .book-grid {
+        grid-template-columns: repeat(2, minmax(420px, 1fr));
+    }
+}
+
+/* Tetap satu kolom di layar kecil */
+@media (max-width: 800px) {
+    .book-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .book-card {
+        min-width: 0;
+    }
+}
