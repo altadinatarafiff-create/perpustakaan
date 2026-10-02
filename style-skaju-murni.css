@@ -2233,13 +2233,13 @@ table.data tr:first-child td {
 
 .book-grid {
     display: grid;
-    grid-template-columns: repeat(2, 520px);
+    grid-template-columns: repeat(2, 300px);
     gap: 24px;
     justify-content: start;
 }
 
 .book-card {
-    width: 520px;
+    width: 320px;
     min-width: 0;
 }
 
