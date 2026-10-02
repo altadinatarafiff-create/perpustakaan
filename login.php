@@ -7,8 +7,8 @@ $pesan = '';
 if (isset($_POST['login'])) {
     $nama = trim($_POST['nama']);
     $password = $_POST['password'];
-    global $koneksi;
-    $stmt = mysqli_prepare($koneksi, "SELECT * FROM user WHERE nama = ? AND status = 'aktif'");
+    global $conn;
+    $stmt = mysqli_prepare($conn, "SELECT * FROM user WHERE nama = ? AND status = 'aktif'");
     mysqli_stmt_bind_param($stmt, "s", $nama);
     mysqli_stmt_execute($stmt);
 
@@ -25,7 +25,7 @@ if (isset($_POST['login'])) {
 
             $passwordBaru = password_hash($password, PASSWORD_DEFAULT);
 
-            $update = mysqli_prepare($koneksi, "UPDATE user SET password = ? WHERE UserID = ?");
+            $update = mysqli_prepare($conn, "UPDATE user SET password = ? WHERE UserID = ?");
             mysqli_stmt_bind_param($update, "si", $passwordBaru, $data['UserID']);
             mysqli_stmt_execute($update);
         }
