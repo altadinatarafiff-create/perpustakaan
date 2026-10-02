@@ -2131,3 +2131,99 @@ table.data tr:first-child td {
     }
 }
 
+
+
+/* ============================================================
+   FIX STATUS: badge tidak boleh terpotong di sisi kanan kartu
+   ============================================================ */
+
+.book-card {
+    position: relative;
+    overflow: visible;
+}
+
+.book-card-top {
+    position: relative;
+}
+
+.book-meta {
+    position: relative;
+    min-width: 0;
+}
+
+/* Judul tidak lagi menyediakan ruang untuk tombol Batal lama */
+.book-title-row {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    min-height: 32px !important;
+    padding-right: 0 !important;
+    overflow: visible !important;
+}
+
+/* Tombol Batal lama di kanan atas tidak dipakai lagi */
+.book-title-row .btn-cancel-request {
+    display: none !important;
+}
+
+/* Status ditempatkan di kanan atas kartu, bukan di dalam lebar judul */
+.book-title-row .loan-status {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: auto !important;
+    min-width: max-content !important;
+    max-width: none !important;
+
+    padding: 6px 10px !important;
+    margin: 0 !important;
+
+    box-sizing: border-box !important;
+    white-space: nowrap !important;
+    z-index: 5 !important;
+}
+
+/* Beri ruang pada judul supaya status tidak menabrak tulisan */
+.book-title-row .book-title {
+    max-width: calc(100% - 105px) !important;
+    margin-right: 105px !important;
+    overflow-wrap: break-word;
+}
+
+/* Untuk judul panjang, status tetap di kanan */
+.loan-status {
+    overflow: visible !important;
+}
+
+/* Pastikan tombol bawah tetap merah */
+.book-card-foot .btn-cancel-bottom {
+    width: 100%;
+    background: #FEF2F2 !important;
+    color: #DC2626 !important;
+    border: 1px solid #FCA5A5 !important;
+}
+
+/* Status diterima */
+.book-card-foot .btn-borrow-accepted {
+    width: 100%;
+    background: #ECFDF5 !important;
+    color: #15803D !important;
+    border: 1px solid #86EFAC !important;
+}
+
+@media (max-width: 700px) {
+    .book-title-row .book-title {
+        max-width: calc(100% - 96px) !important;
+        margin-right: 96px !important;
+    }
+
+    .book-title-row .loan-status {
+        padding: 6px 8px !important;
+        font-size: 11px !important;
+    }
+}
