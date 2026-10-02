@@ -1,292 +1,177 @@
 <?php
-
 session_start();
+
 require_once __DIR__ . '/koneksi.php';
 global $conn;
 header('Content-Type: application/json; charset=utf-8');
 
-if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Silakan login terlebih dahulu.'
-    ]);
+/*
+ * Endpoint AJAX pengajuan peminjaman.
+ * Status baru selalu "pending".
+ * Stok TIDAK dikurangi saat pengajuan; stok diproses ketika admin menerima.
+ */
+
+function jsonResponse(bool $success, string $message, array $extra = []): void
+{
+    echo json_encode(
+        array_merge([
+            'success' => $success,
+            'message' => $message
+        ], $extra),
+        JSON_UNESCAPED_UNICODE
+    );
     exit;
+}
+
+if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
+    jsonResponse(false, 'Silakan login terlebih dahulu.');
 }
 
 $userID = (int)($_SESSION['UserID'] ?? 0);
-$bukuID = isset($_POST['buku_id'])
-    ? (int)$_POST['buku_id']
-    : 0;
+$bukuID = (int)($_POST['buku_id'] ?? 0);
 
 if ($userID <= 0) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'User tidak ditemukan.'
-    ]);
-    exit;
+    jsonResponse(false, 'User tidak ditemukan. Silakan login ulang.');
 }
 
 if ($bukuID <= 0) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Buku tidak valid.'
-    ]);
-    exit;
+    jsonResponse(false, 'Buku tidak valid.');
+}
+
+if (!isset($conn) || !($conn instanceof mysqli)) {
+    jsonResponse(false, 'conn database tidak tersedia.');
 }
 
 try {
-
     /*
-    |--------------------------------------------------------------------------
-    | MULAI TRANSAKSI
-    |--------------------------------------------------------------------------
-    */
-
-    mysqli_begin_transaction($conn);
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | 1. CEK BUKU DAN STOK
-    |--------------------------------------------------------------------------
-    */
-
-    $sqlBuku = "
-        SELECT BukuID, judul, stok
-        FROM buku
-        WHERE BukuID = ?
-        LIMIT 1
-        FOR UPDATE
-    ";
-
-    $stmtBuku = mysqli_prepare($conn, $sqlBuku);
-
-    if (!$stmtBuku) {
-        throw new Exception(
-            'Gagal menyiapkan pengecekan buku: ' .
-            mysqli_error($conn)
-        );
-    }
-
-    mysqli_stmt_bind_param(
-        $stmtBuku,
-        'i',
-        $bukuID
-    );
-
-    if (!mysqli_stmt_execute($stmtBuku)) {
-        throw new Exception(
-            'Gagal mengecek buku: ' .
-            mysqli_stmt_error($stmtBuku)
-        );
-    }
-
-    mysqli_stmt_store_result($stmtBuku);
-
-    if (mysqli_stmt_num_rows($stmtBuku) <= 0) {
-
-        mysqli_stmt_close($stmtBuku);
-
-        throw new Exception(
-            'Buku tidak ditemukan.'
-        );
-    }
-
-    /*
-     * Penting:
-     * Variabel $stok didefinisikan terlebih dahulu.
+     * 1. Cek buku.
      */
-    $stok = 0;
-    $judulBuku = '';
-
-    mysqli_stmt_bind_result(
-        $stmtBuku,
-        $idBukuDB,
-        $judulBuku,
-        $stok
+    $stmt = mysqli_prepare(
+        $conn,
+        "SELECT BukuID, judul, stok
+         FROM buku
+         WHERE BukuID = ?
+         LIMIT 1"
     );
 
-    mysqli_stmt_fetch($stmtBuku);
+    if (!$stmt) {
+        throw new Exception('Gagal menyiapkan pengecekan buku: ' . mysqli_error($conn));
+    }
 
-    mysqli_stmt_close($stmtBuku);
+    mysqli_stmt_bind_param($stmt, 'i', $bukuID);
+
+    if (!mysqli_stmt_execute($stmt)) {
+        $error = mysqli_stmt_error($stmt);
+        mysqli_stmt_close($stmt);
+        throw new Exception('Gagal mengecek buku: ' . $error);
+    }
+
+    mysqli_stmt_bind_result($stmt, $idBukuDB, $judulBuku, $stok);
+
+    if (!mysqli_stmt_fetch($stmt)) {
+        mysqli_stmt_close($stmt);
+        jsonResponse(false, 'Buku tidak ditemukan.');
+    }
+
+    mysqli_stmt_close($stmt);
 
     $stok = (int)$stok;
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | 2. CEK STOK
-    |--------------------------------------------------------------------------
-    */
-
     if ($stok <= 0) {
-
-        mysqli_rollback($conn);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Maaf, stok buku sedang habis.'
-        ]);
-
-        exit;
+        jsonResponse(false, 'Maaf, stok buku sedang habis.');
     }
 
-
     /*
-    |--------------------------------------------------------------------------
-    | 3. CEK APAKAH USER SUDAH PUNYA PENGAJUAN
-    |--------------------------------------------------------------------------
-    |
-    | pending  = sedang menunggu admin
-    | dipinjam = sudah disetujui / sedang dipinjam
-    |
-    */
-
-    $sqlCek = "
-        SELECT
-            PeminjamanID,
-            status_peminjaman
-        FROM peminjaman
-        WHERE UserID = ?
-          AND BukuID = ?
-          AND status_peminjaman IN ('pending', 'dipinjam')
-        LIMIT 1
-        FOR UPDATE
-    ";
-
-    $stmtCek = mysqli_prepare(
+     * 2. Cek apakah user masih mempunyai peminjaman aktif
+     *    untuk buku yang sama.
+     *
+     * pending  = menunggu admin
+     * dipinjam = sudah diterima / sedang dipinjam
+     *
+     * Ditolak dan kembali boleh mengajukan lagi.
+     */
+    $stmt = mysqli_prepare(
         $conn,
-        $sqlCek
+        "SELECT PeminjamanID, status_peminjaman
+         FROM peminjaman
+         WHERE UserID = ?
+           AND BukuID = ?
+           AND status_peminjaman IN ('pending', 'dipinjam')
+         ORDER BY PeminjamanID DESC
+         LIMIT 1"
     );
 
-    if (!$stmtCek) {
+    if (!$stmt) {
         throw new Exception(
-            'Gagal mengecek pengajuan sebelumnya: ' .
+            'Gagal menyiapkan pengecekan pengajuan: ' .
+            mysqli_error($conn)
+        );
+    }
+
+    mysqli_stmt_bind_param($stmt, 'ii', $userID, $bukuID);
+
+    if (!mysqli_stmt_execute($stmt)) {
+        $error = mysqli_stmt_error($stmt);
+        mysqli_stmt_close($stmt);
+        throw new Exception('Gagal mengecek pengajuan: ' . $error);
+    }
+
+    mysqli_stmt_bind_result($stmt, $peminjamanID, $statusLama);
+
+    $adaPeminjaman = mysqli_stmt_fetch($stmt);
+
+    mysqli_stmt_close($stmt);
+
+    if ($adaPeminjaman) {
+        if ($statusLama === 'pending') {
+            jsonResponse(
+                true,
+                'Kamu sudah memiliki pengajuan yang sedang menunggu admin.',
+                [
+                    'already' => true,
+                    'pending' => true,
+                    'status' => 'pending'
+                ]
+            );
+        }
+
+        jsonResponse(
+            false,
+            'Kamu masih memiliki peminjaman buku ini.',
+            [
+                'already' => true,
+                'pending' => false,
+                'status' => 'dipinjam'
+            ]
+        );
+    }
+
+    /*
+     * 3. Buat pengajuan baru.
+     *
+     * tgl_kembali sengaja NULL karena buku belum dikembalikan.
+     */
+    $tglPinjam = date('Y-m-d');
+    $tglJatuhTempo = date('Y-m-d', strtotime('+7 days'));
+    $status = 'pending';
+
+    $stmt = mysqli_prepare(
+        $conn,
+        "INSERT INTO peminjaman
+            (UserID, BukuID, tgl_pinjam, tgl_jatuh_tempo, tgl_kembali, status_peminjaman)
+         VALUES
+            (?, ?, ?, ?, NULL, ?)"
+    );
+
+    if (!$stmt) {
+        throw new Exception(
+            'Gagal menyiapkan pengajuan: ' .
             mysqli_error($conn)
         );
     }
 
     mysqli_stmt_bind_param(
-        $stmtCek,
-        'ii',
-        $userID,
-        $bukuID
-    );
-
-    if (!mysqli_stmt_execute($stmtCek)) {
-        throw new Exception(
-            'Gagal mengecek peminjaman: ' .
-            mysqli_stmt_error($stmtCek)
-        );
-    }
-
-    mysqli_stmt_store_result($stmtCek);
-
-    $peminjamanID = 0;
-    $statusLama = '';
-
-    mysqli_stmt_bind_result(
-        $stmtCek,
-        $peminjamanID,
-        $statusLama
-    );
-
-    $adaPeminjaman = mysqli_stmt_fetch(
-        $stmtCek
-    );
-
-    mysqli_stmt_close($stmtCek);
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | 4. JIKA SUDAH ADA PENGAJUAN
-    |--------------------------------------------------------------------------
-    */
-
-    if ($adaPeminjaman) {
-
-        mysqli_commit($conn);
-
-        if ($statusLama === 'pending') {
-
-            echo json_encode([
-                'success' => true,
-                'already' => true,
-                'pending' => true,
-                'message' =>
-                    'Kamu sudah memiliki pengajuan yang sedang menunggu admin.'
-            ]);
-
-        } else {
-
-            echo json_encode([
-                'success' => false,
-                'already' => true,
-                'pending' => false,
-                'message' =>
-                    'Kamu masih memiliki peminjaman buku ini.'
-            ]);
-        }
-
-        exit;
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | 5. BUAT PENGAJUAN BARU
-    |--------------------------------------------------------------------------
-    */
-
-    $tglPinjam = date('Y-m-d');
-
-    /*
-     * Jatuh tempo 7 hari setelah tanggal peminjaman.
-     */
-    $tglJatuhTempo = date(
-        'Y-m-d',
-        strtotime('+7 days')
-    );
-
-    $status = 'pending';
-
-
-    $sqlInsert = "
-        INSERT INTO peminjaman
-        (
-            UserID,
-            BukuID,
-            tgl_pinjam,
-            tgl_jatuh_tempo,
-            tgl_kembali,
-            status_peminjaman
-        )
-        VALUES
-        (
-            ?,
-            ?,
-            ?,
-            ?,
-            NULL,
-            ?
-        )
-    ";
-
-    $stmtInsert = mysqli_prepare(
-        $conn,
-        $sqlInsert
-    );
-
-    if (!$stmtInsert) {
-        throw new Exception(
-            'Gagal menyiapkan pengajuan: ' .
-            mysqli_error($conn      )
-        );
-    }
-
-    mysqli_stmt_bind_param(
-        $stmtInsert,
+        $stmt,
         'iisss',
         $userID,
         $bukuID,
@@ -295,77 +180,30 @@ try {
         $status
     );
 
-    if (!mysqli_stmt_execute($stmtInsert)) {
-
-        $errorInsert =
-            mysqli_stmt_error($stmtInsert);
-
-        mysqli_stmt_close($stmtInsert);
-
-        throw new Exception(
-            'Pengajuan gagal disimpan: ' .
-            $errorInsert
-        );
+    if (!mysqli_stmt_execute($stmt)) {
+        $error = mysqli_stmt_error($stmt);
+        mysqli_stmt_close($stmt);
+        throw new Exception('Pengajuan gagal disimpan: ' . $error);
     }
 
-    mysqli_stmt_close($stmtInsert);
+    mysqli_stmt_close($stmt);
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | 6. JANGAN KURANGI STOK DI SINI
-    |--------------------------------------------------------------------------
-    |
-    | Karena status masih "pending".
-    |
-    | Stok baru sebaiknya diproses ketika admin menyetujui.
-    |
-    */
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | 7. SELESAIKAN TRANSAKSI
-    |--------------------------------------------------------------------------
-    */
-
-    mysqli_commit($conn);
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | 8. RESPONSE KE JAVASCRIPT
-    |--------------------------------------------------------------------------
-    */
-
-    echo json_encode([
-        'success' => true,
-        'already' => false,
-        'pending' => true,
-        'message' =>
-            'Pengajuan berhasil dikirim. Silakan tunggu persetujuan admin.'
-    ]);
-
-} catch (Throwable $e) {
-
-    /*
-    |--------------------------------------------------------------------------
-    | ROLLBACK JIKA TERJADI ERROR
-    |--------------------------------------------------------------------------
-    */
-
-    mysqli_rollback($conn);
-
-    error_log(
-        'Error pengajuan peminjaman: ' .
-        $e->getMessage()
+    jsonResponse(
+        true,
+        'Pengajuan berhasil dikirim. Silakan tunggu persetujuan admin.',
+        [
+            'already' => false,
+            'pending' => true,
+            'status' => 'pending'
+        ]
     );
 
-    echo json_encode([
-        'success' => false,
-        'message' => $e->getMessage()
-    ]);
-}
+} catch (Throwable $e) {
+    error_log('Error aksi_pinjam_buku.php: ' . $e->getMessage());
 
-exit;
+    jsonResponse(
+        false,
+        'Pengajuan gagal diproses: ' . $e->getMessage()
+    );
+}
 ?>

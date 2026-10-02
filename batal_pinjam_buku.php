@@ -1,26 +1,39 @@
 <?php
 session_start();
-require_once __DIR__ . '/koneksi.php';
 
+require_once __DIR__ . '/koneksi.php';
+global $conn;
 header('Content-Type: application/json; charset=utf-8');
 
-if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Silakan login terlebih dahulu.'
-    ]);
+function jsonResponse(bool $success, string $message, array $extra = []): void
+{
+    echo json_encode(
+        array_merge([
+            'success' => $success,
+            'message' => $message
+        ], $extra),
+        JSON_UNESCAPED_UNICODE
+    );
     exit;
 }
-global $conn;
+
+if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
+    jsonResponse(false, 'Silakan login terlebih dahulu.');
+}
+
 $userID = (int)($_SESSION['UserID'] ?? 0);
 $bukuID = (int)($_POST['buku_id'] ?? 0);
 
-if ($userID <= 0 || $bukuID <= 0) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Data pengajuan tidak valid.'
-    ]);
-    exit;
+if ($userID <= 0) {
+    jsonResponse(false, 'User tidak ditemukan. Silakan login ulang.');
+}
+
+if ($bukuID <= 0) {
+    jsonResponse(false, 'Buku tidak valid.');
+}
+
+if (!isset($conn) || !($conn instanceof mysqli)) {
+    jsonResponse(false, 'conn database tidak tersedia.');
 }
 
 $stmt = mysqli_prepare(
@@ -33,35 +46,40 @@ $stmt = mysqli_prepare(
 );
 
 if (!$stmt) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Gagal menyiapkan pembatalan: ' . mysqli_error($conn)
-    ]);
-    exit;
+    jsonResponse(
+        false,
+        'Gagal menyiapkan pembatalan: ' . mysqli_error($conn)
+    );
 }
 
 mysqli_stmt_bind_param($stmt, 'ii', $userID, $bukuID);
 
 if (!mysqli_stmt_execute($stmt)) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Gagal membatalkan pengajuan: ' . mysqli_stmt_error($stmt)
-    ]);
+    $error = mysqli_stmt_error($stmt);
     mysqli_stmt_close($stmt);
-    exit;
+
+    jsonResponse(
+        false,
+        'Gagal membatalkan pengajuan: ' . $error
+    );
 }
 
 $affected = mysqli_stmt_affected_rows($stmt);
+
 mysqli_stmt_close($stmt);
 
 if ($affected > 0) {
-    echo json_encode([
-        'success' => true,
-        'message' => 'Pengajuan berhasil dibatalkan.'
-    ]);
-} else {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Pengajuan tidak ditemukan atau sudah diproses admin.'
-    ]);
+    jsonResponse(
+        true,
+        'Pengajuan berhasil dibatalkan.',
+        [
+            'status' => null
+        ]
+    );
 }
+
+jsonResponse(
+    false,
+    'Pengajuan tidak ditemukan atau sudah diproses admin.'
+);
+?>

@@ -148,36 +148,38 @@ if (
 
 /* ==================== PENGAJUAN PEMINJAMAN PENDING ==================== */
 
-$pendingBookIds = [];
+$loanStatusByBook = [];
 
 if ($userID > 0) {
-    $stmtPending = mysqli_prepare(
+    $stmtStatus = mysqli_prepare(
         $conn,
-        "SELECT BukuID
+        "SELECT BukuID, status_peminjaman
          FROM peminjaman
          WHERE UserID = ?
-           AND status_peminjaman = 'pending'"
+         ORDER BY PeminjamanID DESC"
     );
 
-    if ($stmtPending) {
-        mysqli_stmt_bind_param(
-            $stmtPending,
-            "i",
-            $userID
-        );
+    if ($stmtStatus) {
+        mysqli_stmt_bind_param($stmtStatus, "i", $userID);
 
-        if (mysqli_stmt_execute($stmtPending)) {
+        if (mysqli_stmt_execute($stmtStatus)) {
             mysqli_stmt_bind_result(
-                $stmtPending,
-                $pendingBukuID
+                $stmtStatus,
+                $statusBukuID,
+                $statusPeminjaman
             );
 
-            while (mysqli_stmt_fetch($stmtPending)) {
-                $pendingBookIds[] = (int)$pendingBukuID;
+            while (mysqli_stmt_fetch($stmtStatus)) {
+                $statusBukuID = (int)$statusBukuID;
+
+                // Ambil status terbaru untuk setiap buku.
+                if (!array_key_exists($statusBukuID, $loanStatusByBook)) {
+                    $loanStatusByBook[$statusBukuID] = $statusPeminjaman;
+                }
             }
         }
 
-        mysqli_stmt_close($stmtPending);
+        mysqli_stmt_close($stmtStatus);
     }
 }
 ?>
@@ -1332,11 +1334,51 @@ function list()
 }
 
 
-/* ==================== STATUS PENDING DARI DATABASE ==================== */
+/* ==================== STATUS PEMINJAMAN DARI DATABASE ==================== */
 
-const pendingBookIds = new Set(
-    <?= json_encode($pendingBookIds, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>
-);
+const loanStatusByBook =
+    <?= json_encode(
+        $loanStatusByBook,
+        JSON_UNESCAPED_UNICODE |
+        JSON_UNESCAPED_SLASHES
+    ); ?>;
+
+function getLoanStatus(bookId)
+{
+    return loanStatusByBook[String(bookId)] || null;
+}
+
+function statusBadge(status)
+{
+    if (status === 'pending') {
+        return `
+            <span class="loan-status pending" title="Pengajuan sedang menunggu persetujuan admin">
+                <span class="loan-status-dot"></span>
+                Menunggu
+            </span>
+        `;
+    }
+
+    if (status === 'dipinjam') {
+        return `
+            <span class="loan-status diterima" title="Pengajuan telah disetujui admin">
+                <span class="loan-status-dot"></span>
+                Diterima
+            </span>
+        `;
+    }
+
+    if (status === 'ditolak') {
+        return `
+            <span class="loan-status ditolak" title="Pengajuan ditolak admin">
+                <span class="loan-status-dot"></span>
+                Ditolak
+            </span>
+        `;
+    }
+
+    return '';
+}
 
 /* ==================== CARD BUKU ==================== */
 
@@ -1345,12 +1387,21 @@ function card(b)
     const habis =
         b.stok <= 0;
 
+    const status =
+        getLoanStatus(b.id);
+
     const menunggu =
-        pendingBookIds.has(Number(b.id));
+        status === 'pending';
+
+    const diterima =
+        status === 'dipinjam';
+
+    const ditolak =
+        status === 'ditolak';
 
     let tombol;
 
-    if (habis) {
+    if (habis && !ditolak) {
 
         tombol = `
             <button
@@ -1367,10 +1418,22 @@ function card(b)
         tombol = `
             <button
                 type="button"
-                disabled
-                class="btn-borrow menunggu"
+                data-batal="${b.id}"
+                class="btn-borrow btn-cancel-bottom"
             >
-                Menunggu admin
+                Batalkan pengajuan
+            </button>
+        `;
+
+    } else if (diterima) {
+
+        tombol = `
+            <button
+                type="button"
+                disabled
+                class="btn-borrow btn-borrow-accepted"
+            >
+                Peminjaman diterima
             </button>
         `;
 
@@ -1382,7 +1445,7 @@ function card(b)
                 data-pinjam="${b.id}"
                 class="btn-borrow"
             >
-                Ajukan peminjaman
+                ${ditolak ? 'Ajukan peminjaman lagi' : 'Ajukan peminjaman'}
             </button>
         `;
     }
@@ -1410,20 +1473,7 @@ function card(b)
                             ${esc(b.title)}
                         </h3>
 
-                        ${
-                            menunggu
-                                ? `
-                                    <button
-                                        type="button"
-                                        class="btn-cancel-request"
-                                        data-batal="${b.id}"
-                                        title="Batalkan pengajuan"
-                                    >
-                                        Batal
-                                    </button>
-                                `
-                                : ''
-                        }
+                        ${statusBadge(status)}
 
                     </div>
 
@@ -1672,9 +1722,7 @@ grid.addEventListener(
 
                 if (hasil.success) {
 
-                    pendingBookIds.delete(
-                        Number(bukuID)
-                    );
+                    delete loanStatusByBook[String(bukuID)];
 
                     showToast(
                         hasil.message ||
@@ -1686,7 +1734,7 @@ grid.addEventListener(
                 } else {
 
                     tombolBatal.disabled = false;
-                    tombolBatal.textContent = 'Batal';
+                    tombolBatal.textContent = 'Batalkan pengajuan';
 
                     showToast(
                         hasil.message ||
@@ -1702,7 +1750,7 @@ grid.addEventListener(
                 );
 
                 tombolBatal.disabled = false;
-                tombolBatal.textContent = 'Batal';
+                tombolBatal.textContent = 'Batalkan pengajuan';
 
                 showToast(
                     'Terjadi kesalahan saat membatalkan pengajuan.'
@@ -1756,9 +1804,7 @@ grid.addEventListener(
 
             if (hasil.success) {
 
-                pendingBookIds.add(
-                    Number(bukuID)
-                );
+                loanStatusByBook[String(bukuID)] = 'pending';
 
                 showToast(
                     hasil.message ||
