@@ -2,7 +2,7 @@
 
 session_start();
 require_once __DIR__ . '/koneksi.php';
-global $koneksi;
+global $conn;
 header('Content-Type: application/json; charset=utf-8');
 
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
@@ -42,7 +42,7 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    mysqli_begin_transaction($koneksi);
+    mysqli_begin_transaction($conn);
 
 
     /*
@@ -59,12 +59,12 @@ try {
         FOR UPDATE
     ";
 
-    $stmtBuku = mysqli_prepare($koneksi, $sqlBuku);
+    $stmtBuku = mysqli_prepare($conn, $sqlBuku);
 
     if (!$stmtBuku) {
         throw new Exception(
             'Gagal menyiapkan pengecekan buku: ' .
-            mysqli_error($koneksi)
+            mysqli_error($conn)
         );
     }
 
@@ -121,7 +121,7 @@ try {
 
     if ($stok <= 0) {
 
-        mysqli_rollback($koneksi);
+        mysqli_rollback($conn);
 
         echo json_encode([
             'success' => false,
@@ -155,14 +155,14 @@ try {
     ";
 
     $stmtCek = mysqli_prepare(
-        $koneksi,
+        $conn,
         $sqlCek
     );
 
     if (!$stmtCek) {
         throw new Exception(
             'Gagal mengecek pengajuan sebelumnya: ' .
-            mysqli_error($koneksi)
+            mysqli_error($conn)
         );
     }
 
@@ -206,7 +206,7 @@ try {
 
     if ($adaPeminjaman) {
 
-        mysqli_commit($koneksi);
+        mysqli_commit($conn);
 
         if ($statusLama === 'pending') {
 
@@ -274,14 +274,14 @@ try {
     ";
 
     $stmtInsert = mysqli_prepare(
-        $koneksi,
+        $conn,
         $sqlInsert
     );
 
     if (!$stmtInsert) {
         throw new Exception(
             'Gagal menyiapkan pengajuan: ' .
-            mysqli_error($koneksi)
+            mysqli_error($conn      )
         );
     }
 
@@ -329,7 +329,7 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    mysqli_commit($koneksi);
+    mysqli_commit($conn);
 
 
     /*
@@ -354,7 +354,7 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    mysqli_rollback($koneksi);
+    mysqli_rollback($conn);
 
     error_log(
         'Error pengajuan peminjaman: ' .

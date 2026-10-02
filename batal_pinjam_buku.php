@@ -11,7 +11,7 @@ if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     ]);
     exit;
 }
-global $koneksi;
+global $conn;
 $userID = (int)($_SESSION['UserID'] ?? 0);
 $bukuID = (int)($_POST['buku_id'] ?? 0);
 
@@ -24,7 +24,7 @@ if ($userID <= 0 || $bukuID <= 0) {
 }
 
 $stmt = mysqli_prepare(
-    $koneksi,
+    $conn,
     "DELETE FROM peminjaman
      WHERE UserID = ?
        AND BukuID = ?
@@ -35,7 +35,7 @@ $stmt = mysqli_prepare(
 if (!$stmt) {
     echo json_encode([
         'success' => false,
-        'message' => 'Gagal menyiapkan pembatalan: ' . mysqli_error($koneksi)
+        'message' => 'Gagal menyiapkan pembatalan: ' . mysqli_error($conn)
     ]);
     exit;
 }

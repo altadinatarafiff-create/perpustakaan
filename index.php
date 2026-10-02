@@ -6,7 +6,7 @@ if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     exit;
 }
 
-global $koneksi;
+global $conn;
 
 $userID = (int)($_SESSION['UserID'] ?? 0);
 $username = $_SESSION['username'] ?? 'Pengunjung';
@@ -30,7 +30,7 @@ function aman($data)
 /* ==================== DATA BUKU ==================== */
 
 $queryBuku = mysqli_query(
-    $koneksi,
+    $conn,
     "SELECT * FROM buku ORDER BY BukuID DESC"
 );
 
@@ -93,7 +93,7 @@ if (
         $statusKunjungan = 'Menunggu';
 
         $stmt = mysqli_prepare(
-            $koneksi,
+            $conn,
             "INSERT INTO kunjungan
             (
                 UserID,
@@ -152,7 +152,7 @@ $pendingBookIds = [];
 
 if ($userID > 0) {
     $stmtPending = mysqli_prepare(
-        $koneksi,
+        $conn,
         "SELECT BukuID
          FROM peminjaman
          WHERE UserID = ?
