@@ -1,7 +1,7 @@
 <?php
 
 session_start();
-require_once 'koneksi.php';
+require_once __DIR__ . '/koneksi.php';
 global $koneksi;
 header('Content-Type: application/json; charset=utf-8');
 
