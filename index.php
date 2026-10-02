@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once __DIR__ . '/conn.php';
+require_once __DIR__ . '/koneksi.php';
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     header("Location: login.php");
     exit;
