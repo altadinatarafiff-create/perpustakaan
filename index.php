@@ -1,244 +1,44 @@
-
 <?php
 session_start();
-require_once __DIR__ . '/koneksi.php';
+require_once 'koneksi.php';
 
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     header("Location: login.php");
     exit;
 }
 
-global $conn;
+global $koneksi;
 
 $userID = (int)($_SESSION['UserID'] ?? 0);
 $username = $_SESSION['username'] ?? 'Pengunjung';
 $role = $_SESSION['level'] ?? 'siswa';
 $kelasUser = $_SESSION['kelas'] ?? '';
-
 $hurufProfil = strtoupper(substr($username, 0, 1));
 
-if ($role === 'admin') {
-    $linkProfile = 'dashboard_admin.php';
-} else {
-    $linkProfile = 'dashboard_siswa.php';
+$linkProfile = ($role === 'admin')
+    ? 'dashboard_admin.php'
+    : 'dashboard_siswa.php';
+
+function aman($data)
+{
+    return htmlspecialchars(
+        (string)($data ?? ''),
+        ENT_QUOTES,
+        'UTF-8'
+    );
 }
 
-function aman($data) {
-    return htmlspecialchars((string)($data ?? ''), ENT_QUOTES, 'UTF-8');
-}
-
-
-/*
-|--------------------------------------------------------------------------
-| PROSES PENGAJUAN PEMINJAMAN
-|--------------------------------------------------------------------------
-*/
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajukan_pinjam'])) {
-
-    header('Content-Type: application/json; charset=utf-8');
-
-    $bukuID = (int)($_POST['buku_id'] ?? 0);
-
-    if ($bukuID <= 0) {
-        echo json_encode([
-            'success' => false,
-            'message' => 'Buku tidak valid.'
-        ]);
-        exit;
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | CEK BUKU
-    |--------------------------------------------------------------------------
-    */
-
-    $stmtCek = mysqli_prepare(
-        $conn,
-        "SELECT stok FROM buku WHERE BukuID = ?"
-    );
-
-    if (!$stmtCek) {
-        echo json_encode([
-            'success' => false,
-            'message' => 'Terjadi kesalahan pada database.'
-        ]);
-        exit;
-    }
-
-    mysqli_stmt_bind_param($stmtCek, "i", $bukuID);
-    mysqli_stmt_execute($stmtCek);
-
-    $hasilCek = mysqli_stmt_get_result($stmtCek);
-    $bukuCek = mysqli_fetch_assoc($hasilCek);
-
-    mysqli_stmt_close($stmtCek);
-
-
-    if (!$bukuCek) {
-        echo json_encode([
-            'success' => false,
-            'message' => 'Buku tidak ditemukan.'
-        ]);
-        exit;
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | CEK STOK
-    |--------------------------------------------------------------------------
-    */
-
-    if ((int)$bukuCek['stok'] <= 0) {
-        echo json_encode([
-            'success' => false,
-            'message' => 'Stok buku sedang habis.'
-        ]);
-        exit;
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | CEK APAKAH SUDAH MENGAJUKAN
-    |--------------------------------------------------------------------------
-    */
-
-    $stmtRiwayat = mysqli_prepare(
-        $conn,
-        "SELECT PeminjamID
-         FROM peminjaman
-         WHERE UserID = ?
-         AND buku_id = ?
-         AND status IN ('Menunggu', 'Dipinjam')
-         LIMIT 1"
-    );
-
-    if (!$stmtRiwayat) {
-        echo json_encode([
-            'success' => false,
-            'message' => 'Terjadi kesalahan saat mengecek peminjaman.'
-        ]);
-        exit;
-    }
-
-    mysqli_stmt_bind_param(
-        $stmtRiwayat,
-        "ii",
-        $userID,
-        $bukuID
-    );
-
-    mysqli_stmt_execute($stmtRiwayat);
-
-    $hasilRiwayat = mysqli_stmt_get_result($stmtRiwayat);
-    $riwayat = mysqli_fetch_assoc($hasilRiwayat);
-
-    mysqli_stmt_close($stmtRiwayat);
-
-
-    if ($riwayat) {
-        echo json_encode([
-            'success' => true,
-            'already' => true,
-            'message' => 'Kamu sudah memiliki pengajuan atau peminjaman buku ini.'
-        ]);
-        exit;
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | SIMPAN PENGAJUAN
-    |--------------------------------------------------------------------------
-    */
-
-    $status = 'Menunggu';
-
-    $stmtPinjam = mysqli_prepare(
-        $conn,
-        "INSERT INTO peminjaman
-        (
-            UserID,
-            buku_id,
-            tgl_pinjam,
-            tgl_jatuh_tempo,
-            tgl_kembali,
-            status
-        )
-        VALUES
-        (
-            ?,
-            ?,
-            CURDATE(),
-            DATE_ADD(CURDATE(), INTERVAL 7 DAY),
-            NULL,
-            ?
-        )"
-    );
-
-
-    if (!$stmtPinjam) {
-        echo json_encode([
-            'success' => false,
-            'message' => 'Pengajuan gagal disiapkan.'
-        ]);
-        exit;
-    }
-
-
-    mysqli_stmt_bind_param(
-        $stmtPinjam,
-        "iis",
-        $userID,
-        $bukuID,
-        $status
-    );
-
-
-    if (mysqli_stmt_execute($stmtPinjam)) {
-
-        echo json_encode([
-            'success' => true,
-            'already' => false,
-            'message' => 'Pengajuan berhasil! Silakan menunggu persetujuan admin.'
-        ]);
-
-    } else {
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Pengajuan gagal disimpan.'
-        ]);
-    }
-
-
-    mysqli_stmt_close($stmtPinjam);
-
-    exit;
-}
-
-
-/*
-|--------------------------------------------------------------------------
-| AMBIL DATA BUKU
-|--------------------------------------------------------------------------
-*/
+/* ==================== DATA BUKU ==================== */
 
 $queryBuku = mysqli_query(
-    $conn,
+    $koneksi,
     "SELECT * FROM buku ORDER BY BukuID DESC"
 );
 
 $books = [];
 
 if ($queryBuku) {
-
     while ($row = mysqli_fetch_assoc($queryBuku)) {
-
         $books[] = [
             'id' => (int)$row['BukuID'],
             'title' => $row['judul'],
@@ -255,12 +55,7 @@ if ($queryBuku) {
     }
 }
 
-
-/*
-|--------------------------------------------------------------------------
-| PROSES FORM KUNJUNGAN
-|--------------------------------------------------------------------------
-*/
+/* ==================== KUNJUNGAN ==================== */
 
 $pesanKunjungan = '';
 $jenisPesan = '';
@@ -269,27 +64,26 @@ if (
     $_SERVER['REQUEST_METHOD'] === 'POST'
     && isset($_POST['kirim_kunjungan'])
 ) {
-
     $nama = trim($_POST['nama'] ?? '');
     $kelas = trim($_POST['kelas'] ?? '');
     $tanggal = $_POST['tanggal'] ?? '';
     $keperluan = trim($_POST['perlu'] ?? '');
 
-
     if (
-        $nama === ''
-        || $kelas === ''
-        || $tanggal === ''
-        || $keperluan === ''
+        $nama === '' ||
+        $kelas === '' ||
+        $tanggal === '' ||
+        $keperluan === ''
     ) {
+        $pesanKunjungan =
+            'Semua data kunjungan harus diisi.';
 
-        $pesanKunjungan = 'Semua data kunjungan harus diisi.';
         $jenisPesan = 'error';
 
     } elseif (
-        strtotime($tanggal) < strtotime(date('Y-m-d'))
+        strtotime($tanggal) <
+        strtotime(date('Y-m-d'))
     ) {
-
         $pesanKunjungan =
             'Tanggal kunjungan tidak boleh sebelum hari ini.';
 
@@ -299,8 +93,8 @@ if (
 
         $statusKunjungan = 'Menunggu';
 
-        $stmtKunjungan = mysqli_prepare(
-            $conn,
+        $stmt = mysqli_prepare(
+            $koneksi,
             "INSERT INTO kunjungan
             (
                 UserID,
@@ -310,22 +104,13 @@ if (
                 keperluan,
                 status
             )
-            VALUES
-            (
-                ?,
-                ?,
-                ?,
-                ?,
-                ?,
-                ?
-            )"
+            VALUES (?, ?, ?, ?, ?, ?)"
         );
 
-
-        if ($stmtKunjungan) {
+        if ($stmt) {
 
             mysqli_stmt_bind_param(
-                $stmtKunjungan,
+                $stmt,
                 "isssss",
                 $userID,
                 $nama,
@@ -335,8 +120,7 @@ if (
                 $statusKunjungan
             );
 
-
-            if (mysqli_stmt_execute($stmtKunjungan)) {
+            if (mysqli_stmt_execute($stmt)) {
 
                 $pesanKunjungan =
                     'Pendaftaran kunjungan berhasil dikirim. Silakan menunggu persetujuan admin.';
@@ -346,13 +130,12 @@ if (
             } else {
 
                 $pesanKunjungan =
-                    'Pendaftaran gagal disimpan. Periksa kembali database.';
+                    'Pendaftaran gagal disimpan.';
 
                 $jenisPesan = 'error';
             }
 
-
-            mysqli_stmt_close($stmtKunjungan);
+            mysqli_stmt_close($stmt);
 
         } else {
 
@@ -364,6 +147,40 @@ if (
     }
 }
 
+/* ==================== PENGAJUAN PEMINJAMAN PENDING ==================== */
+
+$pendingBookIds = [];
+
+if ($userID > 0) {
+    $stmtPending = mysqli_prepare(
+        $koneksi,
+        "SELECT BukuID
+         FROM peminjaman
+         WHERE UserID = ?
+           AND status_peminjaman = 'pending'"
+    );
+
+    if ($stmtPending) {
+        mysqli_stmt_bind_param(
+            $stmtPending,
+            "i",
+            $userID
+        );
+
+        if (mysqli_stmt_execute($stmtPending)) {
+            mysqli_stmt_bind_result(
+                $stmtPending,
+                $pendingBukuID
+            );
+
+            while (mysqli_stmt_fetch($stmtPending)) {
+                $pendingBookIds[] = (int)$pendingBukuID;
+            }
+        }
+
+        mysqli_stmt_close($stmtPending);
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -380,11 +197,7 @@ if (
 
 <title>Perpustakaan SKaju</title>
 
-
-<link
-    rel="preconnect"
-    href="https://fonts.googleapis.com"
->
+<link rel="preconnect" href="https://fonts.googleapis.com">
 
 <link
     rel="preconnect"
@@ -397,24 +210,20 @@ if (
     rel="stylesheet"
 >
 
-
 <link
     rel="stylesheet"
-    href="style-skaju-murni.css"
+    href="style-skaju-murni.css?v=20261002"
 >
 
 </head>
 
-
 <body>
-
 
 <a href="#katalog" class="skip-link">
     Lompat ke katalog
 </a>
 
-
-<!-- TOPBAR -->
+<!-- ==================== TOPBAR ==================== -->
 
 <div class="topbar">
 
@@ -422,28 +231,22 @@ if (
 
         <p>
             Perpustakaan SMK Negeri 7 Batam,
-            Senin sampai Jumat,
-            07.00 sampai 16.00
+            Senin sampai Jumat, 07.00 sampai 16.00
         </p>
 
         <p class="topbar-sub">
-            Selamat datang,
-            <?= aman($username); ?>
+            Selamat datang, <?= aman($username); ?>
         </p>
 
     </div>
 
 </div>
 
-
-<!-- HEADER -->
+<!-- ==================== HEADER ==================== -->
 
 <header class="site-header">
 
     <div class="container header-inner">
-
-
-        <!-- LOGO -->
 
         <a
             href="#atas"
@@ -468,9 +271,6 @@ if (
             </span>
 
         </a>
-
-
-        <!-- NAVIGASI -->
 
         <nav
             class="main-nav"
@@ -499,9 +299,6 @@ if (
 
         </nav>
 
-
-        <!-- HEADER ACTION -->
-
         <div class="header-actions">
 
             <a
@@ -510,7 +307,6 @@ if (
             >
                 Cari buku
             </a>
-
 
             <a
                 href="<?= aman($linkProfile); ?>"
@@ -527,7 +323,6 @@ if (
 
             </a>
 
-
             <button
                 id="menu-btn"
                 type="button"
@@ -542,7 +337,6 @@ if (
                     height="20"
                     viewBox="0 0 20 20"
                     fill="none"
-                    aria-hidden="true"
                 >
 
                     <path
@@ -559,9 +353,6 @@ if (
         </div>
 
     </div>
-
-
-    <!-- MOBILE MENU -->
 
     <div
         id="menu-mobile"
@@ -603,11 +394,9 @@ if (
 
 </header>
 
-
 <main id="atas">
 
-
-<!-- HERO -->
+<!-- ==================== HERO ==================== -->
 
 <section
     class="hero"
@@ -619,9 +408,6 @@ if (
         <div class="hero-card">
 
             <div id="slides" class="slides">
-
-
-                <!-- SLIDE 1 -->
 
                 <div
                     class="slide"
@@ -640,11 +426,10 @@ if (
                         </h1>
 
                         <p class="hero-desc">
-                            Temukan berbagai koleksi buku pelajaran,
-                            pengetahuan, dan bacaan menarik
-                            di perpustakaan sekolah.
+                            Temukan berbagai koleksi buku
+                            pelajaran, pengetahuan, dan
+                            bacaan menarik di perpustakaan sekolah.
                         </p>
-
 
                         <div class="hero-cta">
 
@@ -666,7 +451,6 @@ if (
 
                     </div>
 
-
                     <div class="slide-visual-dark">
 
                         <div class="covers">
@@ -674,36 +458,24 @@ if (
                             <img
                                 src="perpus-images/buku-01.jpg"
                                 alt="Cover buku"
-                                width="200"
-                                height="300"
-                                loading="lazy"
                                 class="c1"
                             >
 
                             <img
                                 src="perpus-images/buku-02.jpg"
                                 alt="Cover buku"
-                                width="200"
-                                height="300"
-                                loading="lazy"
                                 class="c2"
                             >
 
                             <img
                                 src="perpus-images/buku-05.jpg"
                                 alt="Cover buku"
-                                width="200"
-                                height="300"
-                                loading="lazy"
                                 class="c3"
                             >
 
                             <img
                                 src="perpus-images/buku-08.jpg"
                                 alt="Cover buku"
-                                width="200"
-                                height="300"
-                                loading="lazy"
                                 class="c4"
                             >
 
@@ -712,9 +484,6 @@ if (
                     </div>
 
                 </div>
-
-
-                <!-- SLIDE 2 -->
 
                 <div
                     class="slide"
@@ -733,8 +502,9 @@ if (
                         </h2>
 
                         <p class="hero-desc">
-                            Ikuti kegiatan membaca untuk menambah
-                            wawasan dan membangun kebiasaan literasi.
+                            Ikuti kegiatan membaca untuk
+                            menambah wawasan dan membangun
+                            kebiasaan literasi.
                         </p>
 
                         <div class="hero-cta">
@@ -749,7 +519,6 @@ if (
                         </div>
 
                     </div>
-
 
                     <div class="slide-visual-light">
 
@@ -795,9 +564,6 @@ if (
 
                 </div>
 
-
-                <!-- SLIDE 3 -->
-
                 <div
                     class="slide"
                     data-slide="2"
@@ -815,8 +581,8 @@ if (
                         </h2>
 
                         <p class="hero-desc">
-                            Jadwalkan kunjungan kelas agar kegiatan
-                            literasi berjalan teratur.
+                            Jadwalkan kunjungan kelas agar
+                            kegiatan literasi berjalan teratur.
                         </p>
 
                         <div class="hero-cta">
@@ -832,13 +598,12 @@ if (
 
                     </div>
 
-
                     <div class="slide-visual-white">
 
                         <div>
 
                             <p class="slot-title">
-                                Slot minggu ini [contoh]
+                                Slot minggu ini
                             </p>
 
                             <p class="slot-desc">
@@ -855,22 +620,17 @@ if (
 
             </div>
 
-
-            <!-- SLIDER BAR -->
-
             <div class="slider-bar">
 
                 <div
                     class="dots"
                     role="tablist"
-                    aria-label="Pilih sorotan"
                 >
 
                     <button
                         type="button"
                         data-dot="0"
                         class="dot-btn active"
-                        aria-label="Sorotan 1"
                     >
                         <span class="dot-indicator"></span>
                     </button>
@@ -879,7 +639,6 @@ if (
                         type="button"
                         data-dot="1"
                         class="dot-btn"
-                        aria-label="Sorotan 2"
                     >
                         <span class="dot-indicator"></span>
                     </button>
@@ -888,13 +647,11 @@ if (
                         type="button"
                         data-dot="2"
                         class="dot-btn"
-                        aria-label="Sorotan 3"
                     >
                         <span class="dot-indicator"></span>
                     </button>
 
                 </div>
-
 
                 <div class="arrows">
 
@@ -902,7 +659,6 @@ if (
                         id="prev"
                         type="button"
                         class="arrow-btn"
-                        aria-label="Sebelumnya"
                     >
                         ‹
                     </button>
@@ -911,7 +667,6 @@ if (
                         id="next"
                         type="button"
                         class="arrow-btn"
-                        aria-label="Berikutnya"
                     >
                         ›
                     </button>
@@ -926,8 +681,7 @@ if (
 
 </section>
 
-
-<!-- KATALOG -->
+<!-- ==================== KATALOG ==================== -->
 
 <section
     id="katalog"
@@ -945,11 +699,11 @@ if (
                 </h2>
 
                 <p class="section-sub">
-                    Ketik judul atau penulis untuk mencari buku.
+                    Ketik judul atau penulis
+                    untuk mencari buku.
                 </p>
 
             </div>
-
 
             <button
                 id="reset-btn"
@@ -961,12 +715,9 @@ if (
 
         </div>
 
-
         <form
             id="search-form"
             class="search-form"
-            role="search"
-            aria-label="Cari katalog"
         >
 
             <label
@@ -993,11 +744,9 @@ if (
 
         </form>
 
-
         <div
             class="filter-group"
             role="group"
-            aria-label="Filter kategori"
         >
 
             <button
@@ -1034,19 +783,15 @@ if (
 
         </div>
 
-
         <p
             id="count"
             class="count"
-            aria-live="polite"
         ></p>
-
 
         <div
             id="grid"
             class="book-grid"
         ></div>
-
 
         <div
             id="empty"
@@ -1058,7 +803,8 @@ if (
             </p>
 
             <p class="empty-sub">
-                Coba kata lebih pendek atau tanya pustakawan.
+                Coba kata lebih pendek
+                atau tanya pustakawan.
             </p>
 
             <button
@@ -1075,8 +821,7 @@ if (
 
 </section>
 
-
-<!-- PILIHAN -->
+<!-- ==================== PILIHAN PUSTAKAWAN ==================== -->
 
 <section
     id="pilihan"
@@ -1113,7 +858,6 @@ if (
 
             </div>
 
-
             <div
                 class="picks-grid-wrap"
                 id="staff-picks"
@@ -1125,8 +869,7 @@ if (
 
 </section>
 
-
-<!-- KOLABORASI -->
+<!-- ==================== KOLABORASI ==================== -->
 
 <section
     id="kolaborasi"
@@ -1150,7 +893,6 @@ if (
 
         </div>
 
-
         <div class="collab-grid">
 
             <a
@@ -1169,7 +911,6 @@ if (
 
             </a>
 
-
             <a
                 href="#kunjungan"
                 class="collab-card"
@@ -1186,7 +927,6 @@ if (
 
             </a>
 
-
             <a
                 href="#kunjungan"
                 class="collab-card accent on-dark"
@@ -1202,7 +942,6 @@ if (
                 </p>
 
             </a>
-
 
             <a
                 href="#kunjungan"
@@ -1226,8 +965,7 @@ if (
 
 </section>
 
-
-<!-- BUKU BARU -->
+<!-- ==================== BUKU BARU ==================== -->
 
 <section
     id="baru"
@@ -1241,7 +979,8 @@ if (
         </h2>
 
         <p class="section-sub">
-            Jelajahi berbagai kategori koleksi perpustakaan.
+            Jelajahi berbagai kategori
+            koleksi perpustakaan.
         </p>
 
         <div
@@ -1253,19 +992,16 @@ if (
 
 </section>
 
-
-<!-- KUNJUNGAN -->
+<!-- ==================== KUNJUNGAN ==================== -->
 
 <section
     id="kunjungan"
     class="section large"
-    style="padding-bottom:48px"
 >
 
     <div class="container">
 
         <div class="visit-card">
-
 
             <div>
 
@@ -1274,26 +1010,27 @@ if (
                 </h2>
 
                 <p class="visit-sub">
-                    Isi formulir kunjungan perpustakaan sekolah.
+                    Isi formulir kunjungan
+                    perpustakaan sekolah.
                 </p>
-
 
                 <ul class="visit-list">
 
                     <li>
-                        Maksimal 32 siswa per sesi [contoh]
+                        Maksimal 32 siswa per sesi
                     </li>
 
                     <li>
-                        Bawa kartu anggota atau surat guru
+                        Bawa kartu anggota
+                        atau surat guru
                     </li>
 
                     <li>
-                        Pinjam maksimal 2 buku per siswa
+                        Pinjam maksimal 2 buku
+                        per siswa
                     </li>
 
                 </ul>
-
 
                 <div class="visit-note">
 
@@ -1309,7 +1046,6 @@ if (
                 </div>
 
             </div>
-
 
             <form
                 id="visit-form"
@@ -1341,7 +1077,6 @@ if (
 
                 </div>
 
-
                 <div class="field">
 
                     <label for="kelas">
@@ -1366,7 +1101,6 @@ if (
 
                 </div>
 
-
                 <div class="field">
 
                     <label for="tanggal">
@@ -1389,7 +1123,6 @@ if (
                     </p>
 
                 </div>
-
 
                 <div class="field">
 
@@ -1430,7 +1163,6 @@ if (
 
                 </div>
 
-
                 <button
                     id="visit-btn"
                     name="kirim_kunjungan"
@@ -1441,11 +1173,9 @@ if (
                     Kirim pendaftaran
                 </button>
 
-
                 <p
                     id="visit-msg"
                     class="form-msg <?= aman($jenisPesan); ?>"
-                    aria-live="polite"
                 >
                     <?= aman($pesanKunjungan); ?>
                 </p>
@@ -1460,8 +1190,7 @@ if (
 
 </main>
 
-
-<!-- FOOTER -->
+<!-- ==================== FOOTER ==================== -->
 
 <footer class="site-footer">
 
@@ -1474,17 +1203,14 @@ if (
             </p>
 
             <p class="footer-desc">
-                Perpustakaan digital sekolah untuk menemukan
-                koleksi buku, informasi, dan kegiatan literasi.
+                Perpustakaan digital sekolah untuk
+                menemukan koleksi buku, informasi,
+                dan kegiatan literasi.
             </p>
 
         </div>
 
-
-        <nav
-            class="footer-nav"
-            aria-label="Footer"
-        >
+        <nav class="footer-nav">
 
             <a href="#katalog">
                 Katalog
@@ -1508,6 +1234,7 @@ if (
 
 </footer>
 
+<!-- TOAST -->
 
 <div
     id="toast"
@@ -1515,7 +1242,6 @@ if (
     role="status"
     aria-live="polite"
 ></div>
-
 
 <script>
 
@@ -1526,10 +1252,8 @@ const books =
         JSON_UNESCAPED_SLASHES
     ); ?>;
 
-
 let cat = 'semua';
 let q = '';
-
 
 const grid =
     document.getElementById('grid');
@@ -1546,18 +1270,13 @@ const resetBtn =
 const toast =
     document.getElementById('toast');
 
-
 let toastT;
 
 
-/*
-|--------------------------------------------------------------------------
-| TOAST
-|--------------------------------------------------------------------------
-*/
+/* ==================== TOAST ==================== */
 
-function showToast(message) {
-
+function showToast(message)
+{
     toast.textContent = message;
 
     toast.classList.remove('hidden');
@@ -1565,292 +1284,228 @@ function showToast(message) {
     clearTimeout(toastT);
 
     toastT = setTimeout(() => {
-
         toast.classList.add('hidden');
-
     }, 3000);
 }
 
 
-/*
-|--------------------------------------------------------------------------
-| ESCAPE HTML
-|--------------------------------------------------------------------------
-*/
+/* ==================== ESCAPE HTML ==================== */
 
-function esc(s) {
-
+function esc(s)
+{
     return String(s ?? '').replace(
         /[&<>"']/g,
-        function(c) {
-
-            return {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            }[c];
-
-        }
+        c => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        }[c])
     );
 }
 
 
-/*
-|--------------------------------------------------------------------------
-| FILTER BUKU
-|--------------------------------------------------------------------------
-*/
+/* ==================== FILTER BUKU ==================== */
 
-function list() {
-
-    const s =
+function list()
+{
+    const search =
         q.trim().toLowerCase();
 
-    return books.filter(b =>
+    return books.filter(b => {
 
-        (cat === 'semua' || b.cat === cat)
+        const kategori =
+            cat === 'semua' ||
+            b.cat === cat;
 
-        &&
-
-        (
-            !s
-
-            ||
-
+        const pencarian =
+            !search ||
             b.title
                 .toLowerCase()
-                .includes(s)
-
-            ||
-
+                .includes(search) ||
             b.author
                 .toLowerCase()
-                .includes(s)
-        )
+                .includes(search);
 
-    );
+        return kategori && pencarian;
+    });
 }
 
 
-/*
-|--------------------------------------------------------------------------
-| CARD BUKU
-|--------------------------------------------------------------------------
-*/
+/* ==================== STATUS PENDING DARI DATABASE ==================== */
 
-function card(b) {
+const pendingBookIds = new Set(
+    <?= json_encode($pendingBookIds, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>
+);
 
-    const out =
+/* ==================== CARD BUKU ==================== */
+
+function card(b)
+{
+    const habis =
         b.stok <= 0;
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | CEK STATUS MENUNGGU
-    |--------------------------------------------------------------------------
-    */
-
     const menunggu =
-        localStorage.getItem(
-            'menunggu_buku_' + b.id
-        ) === 'true';
-
+        pendingBookIds.has(Number(b.id));
 
     let tombol;
 
+    if (habis) {
 
-    /*
-    |--------------------------------------------------------------------------
-    | TOMBOL STOK HABIS
-    |--------------------------------------------------------------------------
-    */
+        tombol = `
+            <button
+                type="button"
+                disabled
+                class="btn-borrow"
+            >
+                Stok habis
+            </button>
+        `;
 
-    if (out) {
+    } else if (menunggu) {
 
-        tombol =
-            '<button ' +
-            'type="button" ' +
-            'disabled ' +
-            'class="btn-borrow">' +
-            'Stok habis' +
-            '</button>';
+        tombol = `
+            <button
+                type="button"
+                disabled
+                class="btn-borrow menunggu"
+            >
+                Menunggu admin
+            </button>
+        `;
 
+    } else {
+
+        tombol = `
+            <button
+                type="button"
+                data-pinjam="${b.id}"
+                class="btn-borrow"
+            >
+                Ajukan peminjaman
+            </button>
+        `;
     }
 
+    return `
+        <article class="book-card">
 
-    /*
-    |--------------------------------------------------------------------------
-    | TOMBOL MENUNGGU ADMIN
-    |--------------------------------------------------------------------------
-    */
+            <div class="book-card-top">
 
-    else if (menunggu) {
+                <img
+                    src="${esc(b.img)}"
+                    alt="Cover buku ${esc(b.title)}"
+                    width="120"
+                    height="180"
+                    loading="lazy"
+                    class="book-thumb"
+                    onerror="this.style.display='none'"
+                >
 
-        tombol =
-            '<button ' +
-            'type="button" ' +
-            'disabled ' +
-            'class="btn-borrow menunggu">' +
-            'Menunggu persetujuan admin' +
-            '</button>';
+                <div class="book-meta">
 
-    }
+                    <div class="book-title-row">
 
+                        <h3 class="book-title">
+                            ${esc(b.title)}
+                        </h3>
 
-    /*
-    |--------------------------------------------------------------------------
-    | TOMBOL AJUKAN
-    |--------------------------------------------------------------------------
-    */
+                        ${
+                            menunggu
+                                ? `
+                                    <button
+                                        type="button"
+                                        class="btn-cancel-request"
+                                        data-batal="${b.id}"
+                                        title="Batalkan pengajuan"
+                                    >
+                                        Batal
+                                    </button>
+                                `
+                                : ''
+                        }
 
-    else {
+                    </div>
 
-        tombol =
-            '<button ' +
-            'type="button" ' +
-            'data-pinjam="' +
-            b.id +
-            '" ' +
-            'class="btn-borrow">' +
-            'Ajukan peminjaman' +
-            '</button>';
+                    <p class="book-author">
+                        ${esc(b.author)}
+                    </p>
 
-    }
+                    <p class="badge ${
+                        habis ? 'off' : 'ok'
+                    }">
 
+                        ${
+                            habis
+                                ? 'Stok habis'
+                                : 'Tersedia'
+                        }
 
-    return (
+                        · Stok ${b.stok}
 
-        '<article class="book-card">' +
+                    </p>
 
-            '<div class="book-card-top">' +
+                </div>
 
-                '<img ' +
-                'src="' + esc(b.img) + '" ' +
-                'alt="Cover buku ' +
-                esc(b.title) + '" ' +
-                'width="120" ' +
-                'height="180" ' +
-                'loading="lazy" ' +
-                'class="book-thumb" ' +
-                'onerror="this.style.display=\'none\'">' +
+            </div>
 
-                '<div class="book-meta">' +
+            <div class="book-card-foot">
+                ${tombol}
+            </div>
 
-                    '<h3 class="book-title">' +
-                        esc(b.title) +
-                    '</h3>' +
-
-                    '<p class="book-author">' +
-                        esc(b.author) +
-                    '</p>' +
-
-                    '<p class="badge ' +
-                        (out ? 'off' : 'ok') +
-                    '">' +
-
-                        (
-                            out
-                            ? 'Stok habis'
-                            : 'Tersedia'
-                        ) +
-
-                        ' · Stok ' +
-                        b.stok +
-
-                    '</p>' +
-
-                '</div>' +
-
-            '</div>' +
-
-
-            '<div class="book-card-foot">' +
-
-                tombol +
-
-            '</div>' +
-
-        '</article>'
-
-    );
+        </article>
+    `;
 }
 
 
-/*
-|--------------------------------------------------------------------------
-| RENDER
-|--------------------------------------------------------------------------
-*/
+/* ==================== RENDER ==================== */
 
-function render() {
-
-    const l = list();
-
+function render()
+{
+    const data = list();
 
     grid.innerHTML =
-        l.map(card).join('');
-
+        data.map(card).join('');
 
     count.textContent =
-        'Menampilkan ' +
-        l.length +
-        ' dari ' +
-        books.length +
-        ' judul buku.';
+        `Menampilkan ${data.length} dari ${books.length} judul buku.`;
 
-
-    const f =
-        cat !== 'semua'
-        ||
+    const sedangFilter =
+        cat !== 'semua' ||
         q.trim() !== '';
-
 
     emptyBox.classList.toggle(
         'hidden',
-        l.length !== 0
+        data.length !== 0
     );
-
 
     grid.classList.toggle(
         'hidden',
-        l.length === 0
+        data.length === 0
     );
-
 
     resetBtn.classList.toggle(
         'hidden',
-        !f
+        !sedangFilter
     );
-
 
     renderRails();
 }
 
 
-/*
-|--------------------------------------------------------------------------
-| RENDER RAK BUKU
-|--------------------------------------------------------------------------
-*/
+/* ==================== RAIL BUKU ==================== */
 
-function renderRails() {
-
+function renderRails()
+{
     const groups = [
-
         ['fiksi', 'Fiksi Populer'],
-
         ['klasik', 'Klasik dan Tugas'],
-
         ['anak', 'Bacaan Anak']
-
     ];
-
 
     const box =
         document.getElementById('rails');
-
 
     box.innerHTML =
         groups.map(([key, label]) => {
@@ -1860,73 +1515,60 @@ function renderRails() {
                     .filter(b => b.cat === key)
                     .slice(0, 5);
 
+            return `
+                <div class="rail">
 
-            return (
+                    <div class="rail-head">
 
-                '<div class="rail">' +
+                        <h3 class="rail-title">
+                            ${label}
+                        </h3>
 
-                    '<div class="rail-head">' +
+                        <a
+                            href="#katalog"
+                            data-goto="${key}"
+                            class="rail-link"
+                        >
+                            Lihat semua &gt;&gt;
+                        </a>
 
-                        '<h3 class="rail-title">' +
-                            label +
-                        '</h3>' +
+                    </div>
 
-                        '<a ' +
-                        'href="#katalog" ' +
-                        'data-goto="' +
-                        key +
-                        '" ' +
-                        'class="rail-link">' +
-                            'Lihat semua &gt;&gt;' +
-                        '</a>' +
+                    <div class="rail-track">
 
-                    '</div>' +
+                        ${items.map(b => `
 
+                            <div class="rail-item">
 
-                    '<div class="rail-track">' +
+                                <img
+                                    src="${esc(b.img)}"
+                                    alt="Cover buku ${esc(b.title)}"
+                                    loading="lazy"
+                                    onerror="this.style.display='none'"
+                                >
 
-                        items.map(b =>
+                                <p class="rail-item-title">
+                                    ${esc(b.title)}
+                                </p>
 
-                            '<div class="rail-item">' +
-
-                                '<img ' +
-                                'src="' +
-                                esc(b.img) +
-                                '" ' +
-                                'alt="Cover buku ' +
-                                esc(b.title) +
-                                '" ' +
-                                'width="300" ' +
-                                'height="450" ' +
-                                'loading="lazy" ' +
-                                'onerror="this.style.display=\'none\'">' +
-
-                                '<p class="rail-item-title">' +
-                                    esc(b.title) +
-                                '</p>' +
-
-                                '<p class="rail-item-status">' +
-
-                                    (
+                                <p class="rail-item-status">
+                                    ${
                                         b.stok > 0
-                                        ? 'Tersedia'
-                                        : 'Stok habis'
-                                    ) +
+                                            ? 'Tersedia'
+                                            : 'Stok habis'
+                                    }
+                                </p>
 
-                                '</p>' +
+                            </div>
 
-                            '</div>'
+                        `).join('')}
 
-                        ).join('') +
+                    </div>
 
-                    '</div>' +
-
-                '</div>'
-
-            );
+                </div>
+            `;
 
         }).join('');
-
 
     box.querySelectorAll(
         '[data-goto]'
@@ -1941,71 +1583,139 @@ function renderRails() {
 }
 
 
-/*
-|--------------------------------------------------------------------------
-| SET KATEGORI
-|--------------------------------------------------------------------------
-*/
+/* ==================== KATEGORI ==================== */
 
-function setCat(c) {
-
+function setCat(c)
+{
     cat = c;
-
 
     document
         .querySelectorAll('.cat-btn')
-        .forEach(b => {
+        .forEach(btn => {
 
-            b.classList.toggle(
+            btn.classList.toggle(
                 'active',
-                b.dataset.cat === c
+                btn.dataset.cat === c
             );
 
         });
-
 
     render();
 }
 
 
-/*
-|--------------------------------------------------------------------------
-| AJUKAN PEMINJAMAN
-|--------------------------------------------------------------------------
-*/
+/* ==================== PEMINJAMAN ==================== */
 
 grid.addEventListener(
     'click',
     async e => {
 
-        const tombol =
-            e.target.closest('[data-pinjam]');
+        const tombolBatal =
+            e.target.closest('[data-batal]');
 
+        if (tombolBatal) {
 
-        if (
-            !tombol
-            ||
-            tombol.disabled
-        ) {
+            const bukuID =
+                tombolBatal.dataset.batal;
+
+            const kartu =
+                tombolBatal.closest('.book-card');
+
+            const judul =
+                kartu?.querySelector('.book-title')?.textContent.trim()
+                || 'buku ini';
+
+            if (!confirm(
+                `Yakin ingin membatalkan pengajuan "${judul}"?`
+            )) {
+                return;
+            }
+
+            tombolBatal.disabled = true;
+            tombolBatal.textContent = '...';
+
+            try {
+
+                const response =
+                    await fetch(
+                        'batal_pinjam_buku.php',
+                        {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type':
+                                    'application/x-www-form-urlencoded'
+                            },
+                            body:
+                                new URLSearchParams({
+                                    buku_id: bukuID
+                                })
+                        }
+                    );
+
+                const hasil =
+                    await response.json();
+
+                if (hasil.success) {
+
+                    pendingBookIds.delete(
+                        Number(bukuID)
+                    );
+
+                    showToast(
+                        hasil.message ||
+                        'Pengajuan berhasil dibatalkan.'
+                    );
+
+                    render();
+
+                } else {
+
+                    tombolBatal.disabled = false;
+                    tombolBatal.textContent = 'Batal';
+
+                    showToast(
+                        hasil.message ||
+                        'Pengajuan gagal dibatalkan.'
+                    );
+                }
+
+            } catch (error) {
+
+                console.error(
+                    'Error pembatalan:',
+                    error
+                );
+
+                tombolBatal.disabled = false;
+                tombolBatal.textContent = 'Batal';
+
+                showToast(
+                    'Terjadi kesalahan saat membatalkan pengajuan.'
+                );
+            }
+
             return;
         }
 
+        const tombol =
+            e.target.closest('[data-pinjam]');
+
+        if (!tombol || tombol.disabled) {
+            return;
+        }
 
         const bukuID =
             tombol.dataset.pinjam;
 
-
         tombol.disabled = true;
-
         tombol.textContent =
             'Memproses...';
-
 
         try {
 
             const response =
                 await fetch(
-                    'index.php',
+                    'aksi_pinjam_buku.php',
                     {
                         method: 'POST',
 
@@ -2016,137 +1726,66 @@ grid.addEventListener(
 
                         body:
                             new URLSearchParams({
-                                ajukan_pinjam: '1',
                                 buku_id: bukuID
                             })
                     }
                 );
 
-
             const hasil =
                 await response.json();
 
-
-            /*
-            |--------------------------------------------------------------------------
-            | PENGAJUAN BERHASIL
-            |--------------------------------------------------------------------------
-            */
+            console.log(
+                'Response peminjaman:',
+                hasil
+            );
 
             if (hasil.success) {
 
-
-                /*
-                |--------------------------------------------------------------------------
-                | SIMPAN STATUS DI BROWSER
-                |--------------------------------------------------------------------------
-                */
-
-                localStorage.setItem(
-                    'menunggu_buku_' + bukuID,
-                    'true'
+                pendingBookIds.add(
+                    Number(bukuID)
                 );
-
-
-                /*
-                |--------------------------------------------------------------------------
-                | UBAH TOMBOL
-                |--------------------------------------------------------------------------
-                */
-
-                tombol.textContent =
-                    'Menunggu persetujuan admin';
-
-
-                tombol.classList.add(
-                    'menunggu'
-                );
-
-
-                tombol.disabled = true;
-
 
                 showToast(
-                    hasil.message
+                    hasil.message ||
+                    'Pengajuan berhasil dikirim. Menunggu admin.'
                 );
 
-            }
+                // Render ulang agar tombol Batal langsung muncul.
+                render();
 
-
-            /*
-            |--------------------------------------------------------------------------
-            | JIKA SUDAH ADA PENGAJUAN
-            |--------------------------------------------------------------------------
-            */
-
-            else {
+            } else {
 
                 tombol.disabled = false;
 
                 tombol.textContent =
                     'Ajukan peminjaman';
 
-
                 showToast(
                     hasil.message
                 );
-
             }
 
-        }
+        } catch (error) {
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | ERROR
-        |--------------------------------------------------------------------------
-        */
-
-        catch (error) {
-
-            /*
-            |--------------------------------------------------------------------------
-            | TETAP TAMPILKAN MENUNGGU
-            |--------------------------------------------------------------------------
-            |
-            | Jika database sebenarnya berhasil menyimpan tetapi
-            | response JSON gagal dibaca, tombol tetap berubah.
-            |
-            */
-
-            localStorage.setItem(
-                'menunggu_buku_' + bukuID,
-                'true'
+            console.error(
+                'Error peminjaman:',
+                error
             );
 
+            tombol.disabled = false;
 
             tombol.textContent =
-                'Menunggu persetujuan admin';
-
-
-            tombol.classList.add(
-                'menunggu'
-            );
-
-
-            tombol.disabled = true;
-
+                'Ajukan peminjaman';
 
             showToast(
-                'Pengajuan sedang diproses. Menunggu persetujuan admin.'
+                'Terjadi kesalahan saat mengirim pengajuan.'
             );
-
         }
-
     }
 );
 
 
-/*
-|--------------------------------------------------------------------------
-| SEARCH
-|--------------------------------------------------------------------------
-*/
+/* ==================== SEARCH ==================== */
 
 document
     .getElementById('search-form')
@@ -2162,10 +1801,8 @@ document
                     .value;
 
             render();
-
         }
     );
-
 
 document
     .getElementById('q')
@@ -2176,123 +1813,82 @@ document
             q = e.target.value;
 
             render();
-
         }
     );
 
 
-/*
-|--------------------------------------------------------------------------
-| KATEGORI
-|--------------------------------------------------------------------------
-*/
+/* ==================== RESET ==================== */
 
-document
-    .querySelectorAll('.cat-btn')
-    .forEach(b => {
-
-        b.addEventListener(
-            'click',
-            () => setCat(
-                b.dataset.cat
-            )
-        );
-
-    });
-
-
-/*
-|--------------------------------------------------------------------------
-| RESET
-|--------------------------------------------------------------------------
-*/
-
-function resetAll() {
-
+function resetAll()
+{
     q = '';
 
-    document.getElementById('q').value = '';
+    document
+        .getElementById('q')
+        .value = '';
 
     setCat('semua');
 }
-
 
 resetBtn.addEventListener(
     'click',
     resetAll
 );
 
-
 document
     .getElementById('empty-reset')
     .addEventListener(
         'click',
         resetAll
-    );
+);
 
 
-/*
-|--------------------------------------------------------------------------
-| PILIHAN PUSTAKAWAN
-|--------------------------------------------------------------------------
-*/
+/* ==================== PILIHAN PUSTAKAWAN ==================== */
 
 const picks =
     books
         .filter(b => b.stok > 0)
         .slice(0, 3);
 
-
 document.getElementById(
     'staff-picks'
 ).innerHTML =
+    picks.map(b => `
 
-    picks.map(b =>
+        <div class="pick-card">
 
-        '<div class="pick-card">' +
+            <img
+                src="${esc(b.img)}"
+                alt="Cover buku ${esc(b.title)}"
+                loading="lazy"
+                onerror="this.style.display='none'"
+            >
 
-            '<img ' +
-            'src="' +
-            esc(b.img) +
-            '" ' +
-            'alt="Cover buku ' +
-            esc(b.title) +
-            '" ' +
-            'width="300" ' +
-            'height="450" ' +
-            'loading="lazy" ' +
-            'onerror="this.style.display=\'none\'">' +
+            <p class="pick-label">
+                Pilihan pustakawan
+            </p>
 
-            '<p class="pick-label">' +
-                'Pilihan pustakawan' +
-            '</p>' +
+            <p class="pick-title">
+                ${esc(b.title)}
+            </p>
 
-            '<p class="pick-title">' +
-                esc(b.title) +
-            '</p>' +
+            <p class="pick-desc">
+                Buku karya ${esc(b.author)}.
+            </p>
 
-            '<p class="pick-desc">' +
-                'Buku karya ' +
-                esc(b.author) +
-                '.' +
-            '</p>' +
+            <a
+                href="#katalog"
+                class="pick-link"
+            >
+                Cek di katalog
+            </a>
 
-            '<a ' +
-            'href="#katalog" ' +
-            'class="pick-link">' +
-                'Cek di katalog' +
-            '</a>' +
+        </div>
 
-        '</div>'
-
-    ).join('');
+    `).join('');
 
 
-/*
-|--------------------------------------------------------------------------
-| SLIDER
-|--------------------------------------------------------------------------
-*/
+/* ==================== SLIDER ==================== */
 
 let cur = 0;
 
@@ -2306,37 +1902,32 @@ const dots =
         document.querySelectorAll('.dot-btn')
     );
 
-
-function show(i) {
-
+function show(i)
+{
     cur =
-        (i + slides.length)
-        %
+        (i + slides.length) %
         slides.length;
 
-
     slides.forEach(
-        (s, k) => {
+        (slide, index) => {
 
-            s.hidden =
-                k !== cur;
+            slide.hidden =
+                index !== cur;
 
         }
     );
 
-
     dots.forEach(
-        (d, k) => {
+        (dot, index) => {
 
-            d.classList.toggle(
+            dot.classList.toggle(
                 'active',
-                k === cur
+                index === cur
             );
 
         }
     );
 }
-
 
 document
     .getElementById('next')
@@ -2345,7 +1936,6 @@ document
         () => show(cur + 1)
     );
 
-
 document
     .getElementById('prev')
     .addEventListener(
@@ -2353,68 +1943,52 @@ document
         () => show(cur - 1)
     );
 
-
 dots.forEach(
-    (d, k) => {
+    (dot, index) => {
 
-        d.addEventListener(
+        dot.addEventListener(
             'click',
-            () => show(k)
+            () => show(index)
         );
 
     }
 );
 
 
-/*
-|--------------------------------------------------------------------------
-| MOBILE MENU
-|--------------------------------------------------------------------------
-*/
+/* ==================== MOBILE MENU ==================== */
 
-const mb =
+const menuBtn =
     document.getElementById('menu-btn');
 
-const mm =
+const mobileMenu =
     document.getElementById('menu-mobile');
 
-
-function setMenu(o) {
-
-    mm.classList.toggle(
+function setMenu(open)
+{
+    mobileMenu.classList.toggle(
         'open',
-        o
+        open
     );
 
-
-    mb.setAttribute(
+    menuBtn.setAttribute(
         'aria-expanded',
-        String(o)
-    );
-
-
-    mb.setAttribute(
-        'aria-label',
-        o
-            ? 'Tutup menu'
-            : 'Buka menu'
+        String(open)
     );
 }
 
-
-mb.addEventListener(
+menuBtn.addEventListener(
     'click',
     () => {
 
         setMenu(
-            !mm.classList.contains('open')
+            !mobileMenu.classList.contains('open')
         );
 
     }
 );
 
-
-mm.querySelectorAll('a')
+mobileMenu
+    .querySelectorAll('a')
     .forEach(a => {
 
         a.addEventListener(
@@ -2425,25 +1999,7 @@ mm.querySelectorAll('a')
     });
 
 
-document.addEventListener(
-    'keydown',
-    e => {
-
-        if (e.key === 'Escape') {
-
-            setMenu(false);
-
-        }
-
-    }
-);
-
-
-/*
-|--------------------------------------------------------------------------
-| VALIDASI KUNJUNGAN
-|--------------------------------------------------------------------------
-*/
+/* ==================== VALIDASI KUNJUNGAN ==================== */
 
 const nama =
     document.getElementById('nama');
@@ -2451,15 +2007,14 @@ const nama =
 const kelas =
     document.getElementById('kelas');
 
-const tgl =
+const tanggal =
     document.getElementById('tanggal');
 
 const perlu =
     document.getElementById('perlu');
 
-
-function vvalid() {
-
+function validasiKunjungan()
+{
     const a =
         nama.value.trim().length >= 3;
 
@@ -2467,81 +2022,36 @@ function vvalid() {
         kelas.value.trim() !== '';
 
     const c =
-        tgl.value !== '';
+        tanggal.value !== '';
 
     const d =
         perlu.value !== '';
 
-
-    document
-        .getElementById('e-nama')
-        .classList.toggle(
-            'show',
-            !a && nama.value !== ''
-        );
-
-
-    document
-        .getElementById('e-kelas')
-        .classList.toggle(
-            'show',
-            !b && kelas.value !== ''
-        );
-
-
-    document
-        .getElementById('e-tanggal')
-        .classList.toggle(
-            'show',
-            !c && tgl.value !== ''
-        );
-
-
-    document
-        .getElementById('e-perlu')
-        .classList.toggle(
-            'show',
-            !d && perlu.value !== ''
-        );
-
-
     return a && b && c && d;
 }
 
+[nama, kelas, tanggal, perlu]
+    .forEach(el => {
 
-[
-    nama,
-    kelas,
-    tgl,
-    perlu
-].forEach(el => {
+        el.addEventListener(
+            'input',
+            validasiKunjungan
+        );
 
-    el.addEventListener(
-        'input',
-        vvalid
-    );
+        el.addEventListener(
+            'change',
+            validasiKunjungan
+        );
 
-    el.addEventListener(
-        'change',
-        vvalid
-    );
-
-});
+    });
 
 
-/*
-|--------------------------------------------------------------------------
-| JALANKAN
-|--------------------------------------------------------------------------
-*/
+/* ==================== MULAI ==================== */
 
 render();
-
 show(0);
 
 </script>
 
-
 </body>
-
 </html>

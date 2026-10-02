@@ -1,14 +1,14 @@
 <?php
 session_start();
-require_once __DIR__ . '/koneksi.php';
+include 'koneksi.php';
 
 $pesan = '';
 
 if (isset($_POST['login'])) {
     $nama = trim($_POST['nama']);
     $password = $_POST['password'];
-
-    $stmt = mysqli_prepare($conn, "SELECT * FROM user WHERE nama = ? AND status = 'aktif'");
+    global $koneksi;
+    $stmt = mysqli_prepare($koneksi, "SELECT * FROM user WHERE nama = ? AND status = 'aktif'");
     mysqli_stmt_bind_param($stmt, "s", $nama);
     mysqli_stmt_execute($stmt);
 
@@ -25,10 +25,9 @@ if (isset($_POST['login'])) {
 
             $passwordBaru = password_hash($password, PASSWORD_DEFAULT);
 
-            $update = mysqli_prepare($conn, "UPDATE user SET password = ? WHERE UserID = ?");
+            $update = mysqli_prepare($koneksi, "UPDATE user SET password = ? WHERE UserID = ?");
             mysqli_stmt_bind_param($update, "si", $passwordBaru, $data['UserID']);
             mysqli_stmt_execute($update);
-            mysqli_stmt_close($update);
         }
 
         if ($loginBerhasil) {
@@ -42,8 +41,6 @@ if (isset($_POST['login'])) {
         }
     }
 
-    mysqli_stmt_close($stmt);
-
     if ($loginBerhasil) {
         header("Location: index.php");
         exit;
@@ -51,7 +48,7 @@ if (isset($_POST['login'])) {
         $pesan = "Nama atau password salah.";
     }
 }
-?>
+?>  
 <!DOCTYPE html>
 <html lang="id">
 <head>
