@@ -1,8 +1,8 @@
 <?php
 session_start();
 
-require_once __DIR__ . '/koneksi.php';
-global $koneksi;
+require_once __DIR__ . '/conn.php';
+global $conn;
 header('Content-Type: application/json; charset=utf-8');
 
 /*
@@ -38,8 +38,8 @@ if ($bukuID <= 0) {
     jsonResponse(false, 'Buku tidak valid.');
 }
 
-if (!isset($koneksi) || !($koneksi instanceof mysqli)) {
-    jsonResponse(false, 'koneksi database tidak tersedia.');
+if (!isset($conn) || !($conn instanceof mysqli)) {
+    jsonResponse(false, 'conn database tidak tersedia.');
 }
 
 try {
@@ -47,7 +47,7 @@ try {
      * 1. Cek buku.
      */
     $stmt = mysqli_prepare(
-        $koneksi,
+        $conn,
         "SELECT BukuID, judul, stok
          FROM buku
          WHERE BukuID = ?
@@ -55,7 +55,7 @@ try {
     );
 
     if (!$stmt) {
-        throw new Exception('Gagal menyiapkan pengecekan buku: ' . mysqli_error($koneksi));
+        throw new Exception('Gagal menyiapkan pengecekan buku: ' . mysqli_error($conn));
     }
 
     mysqli_stmt_bind_param($stmt, 'i', $bukuID);
@@ -91,7 +91,7 @@ try {
      * Ditolak dan kembali boleh mengajukan lagi.
      */
     $stmt = mysqli_prepare(
-        $koneksi,
+        $conn,
         "SELECT PeminjamanID, status_peminjaman
          FROM peminjaman
          WHERE UserID = ?
@@ -104,7 +104,7 @@ try {
     if (!$stmt) {
         throw new Exception(
             'Gagal menyiapkan pengecekan pengajuan: ' .
-            mysqli_error($koneksi)
+            mysqli_error($conn)
         );
     }
 
@@ -156,7 +156,7 @@ try {
     $status = 'pending';
 
     $stmt = mysqli_prepare(
-        $koneksi,
+        $conn,
         "INSERT INTO peminjaman
             (UserID, BukuID, tgl_pinjam, tgl_jatuh_tempo, tgl_kembali, status_peminjaman)
          VALUES
@@ -166,7 +166,7 @@ try {
     if (!$stmt) {
         throw new Exception(
             'Gagal menyiapkan pengajuan: ' .
-            mysqli_error($koneksi)
+            mysqli_error($conn)
         );
     }
 

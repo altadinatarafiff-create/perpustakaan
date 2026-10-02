@@ -1,8 +1,8 @@
 <?php
 session_start();
 
-require_once __DIR__ . '/koneksi.php';
-global $koneksi;
+require_once __DIR__ . '/conn.php';
+global $conn;
 header('Content-Type: application/json; charset=utf-8');
 
 function jsonResponse(bool $success, string $message, array $extra = []): void
@@ -32,12 +32,12 @@ if ($bukuID <= 0) {
     jsonResponse(false, 'Buku tidak valid.');
 }
 
-if (!isset($koneksi) || !($koneksi instanceof mysqli)) {
-    jsonResponse(false, 'koneksi database tidak tersedia.');
+if (!isset($conn) || !($conn instanceof mysqli)) {
+    jsonResponse(false, 'conn database tidak tersedia.');
 }
 
 $stmt = mysqli_prepare(
-    $koneksi,
+    $conn,
     "DELETE FROM peminjaman
      WHERE UserID = ?
        AND BukuID = ?
@@ -48,7 +48,7 @@ $stmt = mysqli_prepare(
 if (!$stmt) {
     jsonResponse(
         false,
-        'Gagal menyiapkan pembatalan: ' . mysqli_error($koneksi)
+        'Gagal menyiapkan pembatalan: ' . mysqli_error($conn)
     );
 }
 

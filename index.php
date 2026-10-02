@@ -1,12 +1,12 @@
 <?php
 session_start();
-require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/conn.php';
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     header("Location: login.php");
     exit;
 }
 
-global $koneksi;
+global $conn;
 
 $userID = (int)($_SESSION['UserID'] ?? 0);
 $username = $_SESSION['username'] ?? 'Pengunjung';
@@ -30,7 +30,7 @@ function aman($data)
 /* ==================== DATA BUKU ==================== */
 
 $queryBuku = mysqli_query(
-    $koneksi,
+    $conn,
     "SELECT * FROM buku ORDER BY BukuID DESC"
 );
 
@@ -93,7 +93,7 @@ if (
         $statusKunjungan = 'Menunggu';
 
         $stmt = mysqli_prepare(
-            $koneksi,
+            $conn,
             "INSERT INTO kunjungan
             (
                 UserID,
@@ -152,7 +152,7 @@ $loanStatusByBook = [];
 
 if ($userID > 0) {
     $stmtStatus = mysqli_prepare(
-        $koneksi,
+        $conn,
         "SELECT BukuID, status_peminjaman
          FROM peminjaman
          WHERE UserID = ?
@@ -198,10 +198,10 @@ if ($userID > 0) {
 
 <title>Perpustakaan SKaju</title>
 
-<link rel="prekoneksiect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 
 <link
-    rel="prekoneksiect"
+    rel="preconnect"
     href="https://fonts.gstatic.com"
     crossorigin
 >
