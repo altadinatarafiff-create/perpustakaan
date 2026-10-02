@@ -1603,6 +1603,22 @@ function setCat(c)
 }
 
 
+/* ==================== EVENT KATEGORI ==================== */
+
+document
+    .querySelectorAll('.cat-btn')
+    .forEach(btn => {
+
+        btn.addEventListener(
+            'click',
+            () => {
+                setCat(btn.dataset.cat);
+            }
+        );
+
+    });
+
+
 /* ==================== PEMINJAMAN ==================== */
 
 grid.addEventListener(
