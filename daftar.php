@@ -920,7 +920,7 @@ input:focus, select:focus {
     <div class="field">
         <label>NIS</label>
         <input
-            type="text"
+            type="number"
             name="nis"
             placeholder="Nomor induk siswa"
             value="<?php echo htmlspecialchars($_POST["nis"] ?? ""); ?>"
