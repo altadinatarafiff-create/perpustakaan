@@ -2025,3 +2025,109 @@ table.data tr:first-child td {
         scroll-behavior: auto;
     }
 }
+
+/* ============================================================
+   STATUS PEMINJAMAN BUKU - SISWA
+   ============================================================ */
+
+.book-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+}
+
+.loan-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: 0 0 auto;
+    padding: 7px 11px;
+    border-radius: 999px;
+    border: 1px solid;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.loan-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex: 0 0 8px;
+}
+
+/* ORANYE = MENUNGGU */
+.loan-status.pending {
+    color: #9A5B00;
+    background: #FFF7E6;
+    border-color: #F4B740;
+}
+
+.loan-status.pending .loan-status-dot {
+    background: #F59E0B;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14);
+}
+
+/* HIJAU = DITERIMA */
+.loan-status.diterima {
+    color: #16704A;
+    background: #ECFDF5;
+    border-color: #6EE7B7;
+}
+
+.loan-status.diterima .loan-status-dot {
+    background: #16A34A;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14);
+}
+
+/* MERAH = DITOLAK */
+.loan-status.ditolak {
+    color: #B42318;
+    background: #FEF2F2;
+    border-color: #FCA5A5;
+}
+
+.loan-status.ditolak .loan-status-dot {
+    background: #DC2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+/* Tombol Batalkan pengajuan di bawah */
+.btn-cancel-bottom {
+    background: #FEF2F2 !important;
+    color: #DC2626 !important;
+    border: 1px solid #FCA5A5 !important;
+    box-shadow: none !important;
+}
+
+.btn-cancel-bottom:hover {
+    background: #FEE2E2 !important;
+    border-color: #EF4444 !important;
+    color: #B91C1C !important;
+}
+
+/* Tombol setelah diterima */
+.btn-borrow-accepted {
+    background: #ECFDF5 !important;
+    color: #15803D !important;
+    border: 1px solid #86EFAC !important;
+    box-shadow: none !important;
+}
+
+@media (max-width: 600px) {
+    .loan-status {
+        padding: 6px 9px;
+        font-size: 11px;
+    }
+
+    .loan-status-dot {
+        width: 7px;
+        height: 7px;
+        flex-basis: 7px;
+    }
+}
+

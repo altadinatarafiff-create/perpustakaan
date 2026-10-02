@@ -1,12 +1,12 @@
 <?php
 session_start();
-require_once __DIR__ . '/koneksi.php';
+include 'koneksi.php';
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     header("Location: login.php");
     exit;
 }
 
-global $conn;
+global $koneksi;
 
 $userID = (int)($_SESSION['UserID'] ?? 0);
 $username = $_SESSION['username'] ?? 'Pengunjung';
@@ -30,7 +30,7 @@ function aman($data)
 /* ==================== DATA BUKU ==================== */
 
 $queryBuku = mysqli_query(
-    $conn,
+    $koneksi,
     "SELECT * FROM buku ORDER BY BukuID DESC"
 );
 
@@ -93,7 +93,7 @@ if (
         $statusKunjungan = 'Menunggu';
 
         $stmt = mysqli_prepare(
-            $conn,
+            $koneksi,
             "INSERT INTO kunjungan
             (
                 UserID,
@@ -152,7 +152,7 @@ $loanStatusByBook = [];
 
 if ($userID > 0) {
     $stmtStatus = mysqli_prepare(
-        $conn,
+        $koneksi,
         "SELECT BukuID, status_peminjaman
          FROM peminjaman
          WHERE UserID = ?
@@ -198,10 +198,10 @@ if ($userID > 0) {
 
 <title>Perpustakaan SKaju</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="prekoneksiect" href="https://fonts.googleapis.com">
 
 <link
-    rel="preconnect"
+    rel="prekoneksiect"
     href="https://fonts.gstatic.com"
     crossorigin
 >
@@ -213,7 +213,7 @@ if ($userID > 0) {
 
 <link
     rel="stylesheet"
-    href="style-skaju-murni.css?v=20261002"
+    href="style-skaju-murni.css?v=20261002-status"
 >
 
 </head>
