@@ -864,20 +864,13 @@ input:focus, select:focus {
 
 <section class="left">
 
-<header class="nav">
-    <a href="landing page.php" class="brand">
-        <div class="brand-icon">P</div>
-        <div>
-            <div class="brand-name">Perpus Skaju</div>
-            <span class="brand-sub">Perpustakaan Digital</span>
-        </div>
-    </a>
-
-    <nav class="nav-links">
-        <a href="landing page.php">Home</a>
-        <a href="#" class="active">Daftar</a>
-    </nav>
-</header>
+<?php
+// Navbar guest varian auth (logo gambar dipertahankan).
+$guest_variant = 'auth';
+$auth_page = 'daftar';
+$home_url = 'landing page.php';
+require __DIR__ . '/navbar-guest.php';
+?>
 
 <div class="form-content">
 

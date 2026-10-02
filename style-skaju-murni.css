@@ -2294,3 +2294,20 @@ table.data tr:first-child td {
         margin-right: 140px;
     }
 }
+
+/* ============================================================
+   LOGO NAVBAR — gambar dari navbaruser.php (pic/logobuk.jpg)
+   Dipakai di navbar-user, navbar-guest, navbar-admin.
+   Ukuran disamakan dengan .brand-logo (40x40, rounded 10px).
+   ============================================================ */
+
+.brand-logo-img {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    object-fit: cover;
+    display: block;
+    background: #fff;
+    box-shadow: 0 10px 15px -3px rgb(191 219 254 / .7);
+}
