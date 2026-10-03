@@ -4,6 +4,7 @@
    ============================================================ */
 
 :root {
+    /* Biru + putih tetap dominan (seperti semula) */
     --ink: #101828;
     --muted: #64748B;
     --line: #DCE7F3;
@@ -20,6 +21,22 @@
     --sky-200: #BAE6FD;
 
     --red-700: #B91C1C;
+
+    /* Warna kecil tambahan dari D:/perpus-landing-kinokuniya.html
+       (hanya dipakai sebagai aksen kecil, bukan warna dominan) */
+    --paper: #FFFFFF;
+    --navy: #1E3A5F;
+    --navy-deep: #142844;
+    --navy-tint: #EAF0F7;
+    --accent: #C2410C;
+    --accent-tint: #FBE9E1;
+    --gold: #C9A86A;
+    --gold-bright: #FBBF24;
+
+    /* Dot legenda kategori kecil (kinokuniya) */
+    --dot-green: #16A34A;
+    --dot-blue: #2563EB;
+    --dot-orange: #C2410C;
 
     --grad: linear-gradient(135deg, #1D4ED8, #0EA5E9);
     --grad-dark: linear-gradient(135deg, #123D78, #087FAE);
@@ -430,6 +447,140 @@ img {
     margin: 0;
 }
 
+/* Warna kecil Kinokuniya (opsional, hanya untuk aksen kecil:
+   pill label, garis emas ganda, dot legenda, tombol aksen) */
+.pill {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 9999px;
+}
+
+.pill-navy {
+    background: var(--blue-50);
+    color: var(--blue-700);
+}
+
+.pill-accent {
+    background: var(--accent-tint);
+    color: var(--accent);
+}
+
+.gold-rule {
+    border-top: 2px solid var(--gold);
+    position: relative;
+}
+
+.gold-rule::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--gold);
+    opacity: .55;
+}
+
+.dot-legend {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.dot-legend.green { background: var(--dot-green); }
+.dot-legend.blue { background: var(--dot-blue); }
+.dot-legend.orange { background: var(--dot-orange); }
+.dot-legend.gold { background: var(--gold); }
+
+/* Aksen kecil Kinokuniya: badge BARU emas, rel rak, top-border kolaborasi.
+   Dominan tetap putih + biru sebelumnya, ini hanya sentuhan kecil. */
+.cover-wrap {
+    position: relative;
+}
+
+.cover-wrap .c1 {
+    display: block;
+}
+
+.badge-baru {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--gold);
+    color: var(--navy-deep);
+    line-height: 1.4;
+}
+
+.rail-head {
+    border-bottom: 2px solid var(--line);
+    padding-bottom: 4px;
+}
+
+.rail-fiksi .rail-head {
+    border-bottom-color: rgb(37 99 235 / .25);
+}
+
+.rail-klasik .rail-head {
+    border-bottom-color: rgb(194 65 12 / .25);
+}
+
+.rail-anak .rail-head {
+    border-bottom-color: rgb(201 168 106 / .65);
+}
+
+.rail-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.collab-blue {
+    border-top: 4px solid var(--blue-600);
+}
+
+.collab-orange {
+    border-top: 4px solid var(--accent);
+}
+
+.collab-gold {
+    border-top: 4px solid var(--gold);
+}
+
+.section-head .pill,
+#baru .pill {
+    margin: 0 0 8px;
+}
+
+.site-footer .gold-rule {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.btn-accent {
+    background: var(--accent);
+    color: #fff;
+}
+
+.btn-accent:hover {
+    background: #A5360A;
+}
+
+.btn-navy {
+    background: var(--navy);
+    color: #fff;
+}
+
+.btn-navy:hover {
+    background: var(--navy-deep);
+}
+
 .hero-title {
     font-family: var(--font-display);
     font-weight: 700;
@@ -464,6 +615,7 @@ img {
     padding: 24px;
     display: flex;
     align-items: center;
+    border-top: 4px solid var(--gold);
 }
 
 @media (min-width: 640px) {
@@ -1122,7 +1274,7 @@ img {
     font-weight: 600;
     letter-spacing: .025em;
     text-transform: uppercase;
-    color: var(--sky-300);
+    color: var(--gold-bright);
     margin: 0;
 }
 
@@ -1143,6 +1295,17 @@ img {
 
 .picks-side .btn {
     margin-top: 20px;
+}
+
+.btn-gold {
+    border: 1px solid var(--gold);
+    color: var(--gold-bright);
+    background: transparent;
+}
+
+.btn-gold:hover {
+    background: rgb(201 168 106 / .15);
+    border-color: var(--gold-bright);
 }
 
 .picks-grid-wrap {
@@ -1273,6 +1436,19 @@ img {
     color: var(--blue-50);
 }
 
+/* Garis kecil kontras foto 1: top-border tetap menang atas border shorthand */
+.collab-card.collab-blue {
+    border-top: 4px solid var(--blue-600);
+}
+
+.collab-card.collab-orange {
+    border-top: 4px solid var(--accent);
+}
+
+.collab-card.collab-gold {
+    border-top: 4px solid var(--gold);
+}
+
 
 /* ============================================================
    RAILS
@@ -1364,8 +1540,9 @@ img {
 
 .visit-card {
     border-radius: var(--radius-3xl);
-    border: 1px solid var(--line);
-    background: var(--cream);
+    border: 1px solid transparent;
+    background: var(--grad-dark);
+    color: #fff;
     padding: 24px;
     display: grid;
     gap: 32px;
@@ -1389,6 +1566,7 @@ img {
     font-size: 28px;
     line-height: 1.25;
     margin: 0;
+    color: #fff;
 }
 
 @media (min-width: 640px) {
@@ -1397,8 +1575,17 @@ img {
     }
 }
 
+.visit-eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .025em;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    margin: 0 0 8px;
+}
+
 .visit-sub {
-    color: var(--muted);
+    color: #DBEAFE;
     font-size: 15px;
     margin: 8px 0 0;
 }
@@ -1406,7 +1593,7 @@ img {
 .visit-list {
     margin: 16px 0 0;
     font-size: 14px;
-    color: var(--muted);
+    color: #DBEAFE;
     list-style-type: disc;
     padding-left: 20px;
     display: grid;
@@ -1416,7 +1603,8 @@ img {
 .visit-note {
     margin-top: 20px;
     border-radius: 12px;
-    background: var(--grad-dark);
+    background: rgb(255 255 255 / .08);
+    border: 1px solid rgb(201 168 106 / .6);
     color: #fff;
     padding: 20px;
 }
@@ -1437,6 +1625,7 @@ img {
 
 .visit-form {
     background: #fff;
+    color: var(--ink);
     border-radius: 14px;
     border: 1px solid var(--line);
     padding: 20px;
@@ -2293,4 +2482,21 @@ table.data tr:first-child td {
         max-width: calc(100% - 140px);
         margin-right: 140px;
     }
+}
+
+/* ============================================================
+   LOGO NAVBAR — gambar dari navbaruser.php (pic/logobuk.jpg)
+   Dipakai di navbar-user, navbar-guest, navbar-admin.
+   Ukuran disamakan dengan .brand-logo (40x40, rounded 10px).
+   ============================================================ */
+
+.brand-logo-img {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    object-fit: cover;
+    display: block;
+    background: #fff;
+    box-shadow: 0 10px 15px -3px rgb(191 219 254 / .7);
 }

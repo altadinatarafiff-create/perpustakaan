@@ -776,21 +776,13 @@ if (isset($_POST['login'])) {
 
         <section class="right">
 
-            <header class="nav">
-                <a href="index.php" class="brand">
-                    <div class="brand-icon">P</div>
-
-                    <div>
-                        <div class="brand-name">Perpus Skaju</div>
-                        <span class="brand-sub">Perpustakaan Digital</span>
-                    </div>
-                </a>
-
-                <nav class="nav-links">
-                    <a href="index.php">Home</a>
-                    <a href="login.php" class="active">Masuk</a>
-                </nav>
-            </header>
+            <?php
+            // Navbar guest varian auth (logo gambar dipertahankan).
+            $guest_variant = 'auth';
+            $auth_page = 'login';
+            $home_url = 'index.php';
+            require __DIR__ . '/navbar-guest.php';
+            ?>
 
             <div class="form-content">
 

@@ -224,6 +224,7 @@ if ($userID > 0) {
     Lompat ke katalog
 </a>
 
+<<<<<<< HEAD
 <!-- ==================== TOPBAR ==================== -->
 
 <div class="topbar">
@@ -394,6 +395,11 @@ if ($userID > 0) {
     </div>
 
 </header>
+=======
+<!-- Navbar user/siswa: file terpisah, logo dipertahankan (pic/logobuk.jpg).
+     Memakai $username, $hurufProfil, $linkProfile dari atas file ini. -->
+<?php require __DIR__ . '/navbaruser.php'; ?>
+>>>>>>> 030e5e4a572d6b2a5cbbd098b0668d33b711bbf7
 
 <main id="atas">
 
@@ -431,7 +437,6 @@ if ($userID > 0) {
                             pelajaran, pengetahuan, dan
                             bacaan menarik di perpustakaan sekolah.
                         </p>
-
                         <div class="hero-cta">
 
                             <a
@@ -456,11 +461,14 @@ if ($userID > 0) {
 
                         <div class="covers">
 
-                            <img
-                                src="perpus-images/buku-01.jpg"
-                                alt="Cover buku"
-                                class="c1"
-                            >
+                            <div class="cover-wrap">
+                                <img
+                                    src="perpus-images/buku-01.jpg"
+                                    alt="Cover buku"
+                                    class="c1"
+                                >
+                                <span class="badge-baru">BARU</span>
+                            </div>
 
                             <img
                                 src="perpus-images/buku-02.jpg"
@@ -861,7 +869,7 @@ if ($userID > 0) {
 
                 <a
                     href="#kunjungan"
-                    class="btn btn-outline-light on-dark"
+                    class="btn btn-gold on-dark"
                 >
                     Minta sesi bedah buku
                 </a>
@@ -890,9 +898,13 @@ if ($userID > 0) {
 
         <div class="section-head">
 
-            <h2 class="section-title">
-                Kolaborasi sekolah
-            </h2>
+            <div>
+                <p class="pill pill-navy">Komunitas</p>
+
+                <h2 class="section-title">
+                    Kolaborasi sekolah
+                </h2>
+            </div>
 
             <a
                 href="#kunjungan"
@@ -907,7 +919,7 @@ if ($userID > 0) {
 
             <a
                 href="#kunjungan"
-                class="collab-card"
+                class="collab-card collab-blue"
             >
 
                 <p class="collab-title">
@@ -923,7 +935,7 @@ if ($userID > 0) {
 
             <a
                 href="#kunjungan"
-                class="collab-card"
+                class="collab-card collab-orange"
             >
 
                 <p class="collab-title">
@@ -955,7 +967,7 @@ if ($userID > 0) {
 
             <a
                 href="#kunjungan"
-                class="collab-card"
+                class="collab-card collab-gold"
             >
 
                 <p class="collab-title">
@@ -983,6 +995,8 @@ if ($userID > 0) {
 >
 
     <div class="container">
+
+        <p class="pill pill-accent">Katalog</p>
 
         <h2 class="section-title">
             Buku baru per rak
@@ -1014,6 +1028,8 @@ if ($userID > 0) {
         <div class="visit-card">
 
             <div>
+
+                <p class="visit-eyebrow">Kunjungi perpus</p>
 
                 <h2 class="visit-title">
                     Daftar kunjungan kelas
@@ -1178,7 +1194,7 @@ if ($userID > 0) {
                     name="kirim_kunjungan"
                     value="1"
                     type="submit"
-                    class="btn btn-primary btn-block on-dark"
+                    class="btn btn-accent btn-block on-dark"
                 >
                     Kirim pendaftaran
                 </button>
@@ -1203,6 +1219,8 @@ if ($userID > 0) {
 <!-- ==================== FOOTER ==================== -->
 
 <footer class="site-footer">
+
+    <div class="gold-rule" aria-hidden="true"></div>
 
     <div class="container footer-inner">
 
@@ -1570,16 +1588,16 @@ function render()
 function renderRails()
 {
     const groups = [
-        ['fiksi', 'Fiksi Populer'],
-        ['klasik', 'Klasik dan Tugas'],
-        ['anak', 'Bacaan Anak']
+        ['fiksi', 'Fiksi Populer', 'blue', 'rail-fiksi'],
+        ['klasik', 'Klasik dan Tugas', 'orange', 'rail-klasik'],
+        ['anak', 'Bacaan Anak', 'gold', 'rail-anak']
     ];
 
     const box =
         document.getElementById('rails');
 
     box.innerHTML =
-        groups.map(([key, label]) => {
+        groups.map(([key, label, dot, railCls]) => {
 
             const items =
                 books
@@ -1587,11 +1605,12 @@ function renderRails()
                     .slice(0, 5);
 
             return `
-                <div class="rail">
+                <div class="rail ${railCls}">
 
                     <div class="rail-head">
 
                         <h3 class="rail-title">
+                            <span class="dot-legend ${dot}" aria-hidden="true"></span>
                             ${label}
                         </h3>
 
