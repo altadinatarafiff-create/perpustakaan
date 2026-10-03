@@ -303,7 +303,7 @@ if ($userID > 0) {
         <div class="header-actions">
 
             <a
-                href="#katalog"
+                href="katalog.php"
                 class="btn btn-outline btn-sm-inline"
             >
                 Cari buku
@@ -793,6 +793,15 @@ if ($userID > 0) {
             id="grid"
             class="book-grid"
         ></div>
+
+        <div class="catalog-more">
+            <a
+                href="katalog.php"
+                class="link-more"
+            >
+                Lihat semua buku →
+            </a>
+        </div>
 
         <div
             id="empty"
@@ -1512,7 +1521,20 @@ function card(b)
 
 function render()
 {
-    const data = list();
+    // Ambil semua buku yang sesuai dengan kategori dan pencarian.
+    let data = list();
+
+    /*
+     * KATALOG CEPAT:
+     * Saat tidak mencari, tampilkan maksimal 5 buku.
+     * Saat mencari, tampilkan SEMUA hasil yang cocok.
+     */
+    const sedangMencari =
+        q.trim() !== '';
+
+    if (!sedangMencari) {
+        data = data.slice(0, 5);
+    }
 
     grid.innerHTML =
         data.map(card).join('');
