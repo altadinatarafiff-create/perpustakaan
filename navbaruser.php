@@ -58,7 +58,7 @@ $navProfile = $linkProfile ?? 'dashboard_siswa.php';
         </nav>
 
         <div class="header-actions">
-            <a href="#katalog" class="btn btn-outline btn-sm-inline">
+            <a href="katalog.php" class="btn btn-outline btn-sm-inline">
                 Cari buku
             </a>
 
