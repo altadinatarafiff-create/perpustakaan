@@ -6,7 +6,6 @@ require_once __DIR__ . '/koneksi.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     
-    // Aksi Persetujuan Kunjungan
     if ($action === 'kunjungan') {
         $kunjunganID = (int)($_POST['kunjungan_id'] ?? 0);
         $statusBuku = $_POST['status_kunjungan'] ?? 'Disetujui';
@@ -14,20 +13,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($kunjunganID > 0) {
             $stmt = $conn->prepare("UPDATE kunjungan SET status = ? WHERE KunjunganID = ?");
             $stmt->bind_param("si", $statusBuku, $kunjunganID);
-            $stmt->execute();
-            $stmt->close();
-            header("Location: admin-transaksi.php");
-            exit;
-        }
-    }
-    // Aksi Status Peminjaman Buku
-    elseif ($action === 'peminjaman') {
-        $peminjamanID = (int)($_POST['peminjaman_id'] ?? 0);
-        $statusPinjam = $_POST['status_peminjaman'] ?? 'dipinjam';
-        
-        if ($peminjamanID > 0) {
-            $stmt = $conn->prepare("UPDATE peminjaman SET status_peminjaman = ? WHERE PeminjamanID = ?");
-            $stmt->bind_param("si", $statusPinjam, $peminjamanID);
             $stmt->execute();
             $stmt->close();
             header("Location: admin-transaksi.php");
@@ -194,6 +179,37 @@ if ($resPList) {
         .dark .badge-menunggu { background: rgba(180, 83, 9, 0.3); color: #fcd34d; }
         .badge-disetujui { background: #dcfce7; color: #166534; }
         .dark .badge-disetujui { background: rgba(22, 101, 52, 0.3); color: #4ade80; }
+
+        /* Styling Grafik Batang Sesuai Referensi */
+        .chart-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 140px;
+            padding-top: 20px;
+            border-bottom: 1px solid var(--line);
+            gap: 12px;
+        }
+        .chart-bar-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            height: 100%;
+            justify-content: flex-end;
+        }
+        .chart-bar {
+            width: 24px;
+            background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+            border-radius: 6px 6px 0 0;
+            transition: height 0.4s ease;
+        }
+        .chart-label {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 6px;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
@@ -230,26 +246,48 @@ if ($resPList) {
             </div>
         </div>
 
-        <!-- STATISTIK & TARGET LITERASI -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 28px;">
-            <!-- Kartu Info Kunjungan -->
+        <!-- KARTU PERSETUJUAN KUNJUNGAN RINGKAS -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 24px;">
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); position:relative; overflow:hidden;">
                 <div style="position:absolute; top:0; left:0; width:4px; height:100%; background:#d97706;"></div>
                 <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Persetujuan Kunjungan</div>
                 <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 10px; color: #d97706;"><?= $kunjunganMenunggu; ?></div>
-                <div style="font-size: 12px; color: var(--muted); margin-top: 6px;">Permohonan kunjungan kelas/siswa</div>
+                <div style="font-size: 12px; color: var(--muted); margin-top: 6px;">Menunggu konfirmasi admin</div>
+            </div>
+        </div>
+
+        <!-- STATISTIK PEMINJAMAN BUKU (GRAFIK) & TARGET LITERASI -->
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 28px; flex-wrap: wrap;">
+            
+            <!-- Grafik Batang Statistik -->
+            <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                    <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700;">Statistik Peminjaman Buku [Contoh]</h3>
+                    <span style="font-size: 12px; color: var(--muted);">6 Bulan Terakhir</span>
+                </div>
+                
+                <div class="chart-container">
+                    <div class="chart-bar-group"><div class="chart-bar" style="height: 45%;"></div><span class="chart-label">May</span></div>
+                    <div class="chart-bar-group"><div class="chart-bar" style="height: 65%;"></div><span class="chart-label">Jun</span></div>
+                    <div class="chart-bar-group"><div class="chart-bar" style="height: 40%;"></div><span class="chart-label">Jul</span></div>
+                    <div class="chart-bar-group"><div class="chart-bar" style="height: 85%;"></div><span class="chart-label">Aug</span></div>
+                    <div class="chart-bar-group"><div class="chart-bar" style="height: 60%;"></div><span class="chart-label">Sep</span></div>
+                    <div class="chart-bar-group"><div class="chart-bar" style="height: 90%;"></div><span class="chart-label">Oct</span></div>
+                </div>
             </div>
 
-            <!-- Kartu Target Literasi -->
-            <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); display: flex; align-items: center; justify-content: space-between;">
+            <!-- Target Literasi Siswa -->
+            <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
-                    <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Target Literasi Siswa</div>
-                    <div style="font-family: var(--font-display); font-size: 20px; font-weight: 800; margin-top: 6px;">Pencapaian Semester Ini</div>
-                    <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Berdasarkan laporan kunjungan & peminjaman</div>
+                    <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; margin-bottom: 4px;">Target Literasi Siswa</h3>
+                    <p style="font-size: 11px; color: var(--muted);">Pencapaian kunjungan & bacaan semester ini.</p>
                 </div>
-                <div style="text-align: center; background: rgba(37, 99, 235, 0.1); padding: 12px 18px; border-radius: 14px; color: #2563eb; font-weight: 800; font-size: 20px;">
-                    75%
+                <div style="text-align: center; margin: 16px 0;">
+                    <div style="display: inline-flex; align-items: center; justify-content: center; width: 85px; height: 85px; border-radius: 50%; background: conic-gradient(#2563eb 0% 75%, #e2e8f0 75% 100%); font-weight: 800; font-size: 18px; color: #2563eb;">
+                        75%
+                    </div>
                 </div>
+                <div style="text-align: center; font-size: 12px; font-weight: 600; color: var(--muted);">Target Bulanan Tercapai</div>
             </div>
         </div>
 
