@@ -271,6 +271,8 @@ img {
 .main-nav {
     display: none;
     align-items: center;
+    font-family: var(--font-body);
+    opacity: 0.9;
     gap: 4px;
     font-size: 15px;
 }

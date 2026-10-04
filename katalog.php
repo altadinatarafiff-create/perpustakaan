@@ -153,196 +153,12 @@ if ($userID > 0) {
 
 <link
     rel="stylesheet"
-    href="style-skaju-murni.css"
+    href="style-skaju-murni.css?v=20261002-status"
 >
 
 <style>
-*{
-    box-sizing:border-box;
-}
-
-body{
-    margin:0;
-    font-family:'Inter',sans-serif;
-    color:#101828;
-    background:#fff;
-}
-
-
-/* =====================================================
-   TOPBAR
-   ===================================================== */
-
-.topbar{
-    background:#0d6fa5;
-    color:#fff;
-}
-
-.topbar .container,
-.site-header .container{
-    max-width:1200px;
-    margin:0 auto;
-}
-
-.topbar-inner{
-    min-height:44px;
-
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-
-    gap:20px;
-    padding:0 20px;
-}
-
-.topbar p{
-    margin:0;
-
-    font-size:13px;
-    font-weight:600;
-}
-
-
-/* =====================================================
-   HEADER
-   ===================================================== */
-
-.site-header{
-    background:#fff;
-    border-bottom:1px solid #e3ebf4;
-}
-
-.header-inner{
-    min-height:90px;
-
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-
-    gap:28px;
-    padding:0 20px;
-}
-
-
-/* LOGO */
-
-.brand{
-    display:flex;
-    align-items:center;
-
-    gap:12px;
-
-    color:inherit;
-    text-decoration:none;
-}
-
-.brand-logo{
-    width:48px;
-    height:48px;
-
-    display:grid;
-    place-items:center;
-
-    border-radius:13px;
-
-    background:linear-gradient(
-        135deg,
-        #2454dc,
-        #149fe0
-    );
-
-    color:#fff;
-
-    font-size:22px;
-    font-weight:800;
-}
-
-.brand-text{
-    display:flex;
-    flex-direction:column;
-}
-
-.brand-title{
-    font-family:'Plus Jakarta Sans',sans-serif;
-
-    font-size:20px;
-    font-weight:800;
-}
-
-.brand-sub{
-    margin-top:2px;
-
-    color:#718096;
-
-    font-size:11px;
-    letter-spacing:.4px;
-}
-
-
-/* NAVIGASI */
-
-.main-nav{
-    display:flex;
-    align-items:center;
-
-     gap: 4px;  
-}
-
-.main-nav a{
-    color:#172033;
-
-    text-decoration:none;
-
-    font-size:14px;
-    font-weight:600;
-}
-
-.main-nav a:hover{
-    color:#2454dc;
-}
-
-
-/* PROFILE */
-
-.profile-btn{
-     display: flex;
-    align-items: center;
-    gap: 10px;
-
-    min-height: 48px;
-
-    padding: 0;
-
-    border: 0;
-    border-radius: 9999px;
-
-    background: transparent;
-
-    color: #2563eb;
-
-    text-decoration: none;
-
-    font-weight: 700;
-
-    transition: .2s;
-}
-
-.profile-letter{
-   width: 38px;
-    height: 38px;
-
-    border-radius: 50%;
-
-    background: var(--grad);
-
-    color: #fff;
-
-    display: grid;
-    place-items: center;
-
-    font-weight: 700;
-    font-size: 15px;
-}
+/* Navbar katalog ikut style-skaju-murni.css (sama dengan navbaruser.php).
+   Tidak ada override topbar/site-header/brand/main-nav/profile di sini. */
 
 
 /* =====================================================
@@ -436,7 +252,8 @@ body{
 }
 
 .catalog-search button{
-    height:52px;
+    height:42px;
+    width: 125px;
 
     padding:0 27px;
 
@@ -849,10 +666,10 @@ body{
 
 @media(max-width:950px){
 
-    .main-nav{
+    /* .main-nav{
         display:none;
       
-    }
+    } */
 
     .catalog-page>.container{
         width:calc(100% - 40px);
@@ -898,27 +715,6 @@ body{
    ===================================================== */
 
 @media(max-width:560px){
-
-    .topbar-sub{
-        display:none;
-    }
-
-    .header-inner{
-        min-height:75px;
-    }
-
-    .brand-title{
-        font-size:17px;
-    }
-
-    .brand-sub{
-        font-size:9px;
-    }
-
-    .profile-name{
-        display:none;
-    }
-
 
     /* KONTEN */
 
@@ -1052,7 +848,7 @@ body{
         >
 
         <button type="submit">
-            🔍 Cari buku
+            Cari buku
         </button>
 
     </form>
@@ -1760,6 +1556,32 @@ grid.addEventListener(
 
     }
 );
+
+
+/* =====================================================
+   MOBILE MENU (sama dengan index.php)
+   ===================================================== */
+
+const menuBtn = document.getElementById('menu-btn');
+const mobileMenu = document.getElementById('menu-mobile');
+
+function setMenu(open) {
+    if (!menuBtn || !mobileMenu) return;
+    mobileMenu.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+}
+
+if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', function() {
+        setMenu(!mobileMenu.classList.contains('open'));
+    });
+
+    mobileMenu.querySelectorAll('a').forEach(function(a) {
+        a.addEventListener('click', function() {
+            setMenu(false);
+        });
+    });
+}
 
 
 /* =====================================================
