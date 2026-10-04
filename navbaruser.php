@@ -50,7 +50,7 @@ $navProfile = $linkProfile ?? 'dashboard_siswa.php';
         </a>
 
         <nav class="main-nav" aria-label="Navigasi utama">
-            <a href="#katalog">Katalog</a>
+            <a href="#baru">Katalog</a>
             <a href="#pilihan">Pilihan Pustakawan</a>
             <a href="#kolaborasi">Kolaborasi</a>
             <a href="#baru">Buku Baru</a>
@@ -92,7 +92,7 @@ $navProfile = $linkProfile ?? 'dashboard_siswa.php';
 
     <div id="menu-mobile" class="mobile-menu">
         <nav class="mobile-nav" aria-label="Navigasi seluler">
-            <a href="#katalog">Katalog</a>
+            <a href="#baru">Katalog</a>
             <a href="#pilihan">Pilihan Pustakawan</a>
             <a href="#kolaborasi">Kolaborasi</a>
             <a href="#baru">Buku Baru</a>

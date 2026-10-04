@@ -335,7 +335,7 @@ if ($userID > 0) {
 
 <body>
 
-<a href="#katalog" class="skip-link">
+<a href="#baru" class="skip-link">
     Lompat ke katalog
 </a>
 
@@ -389,7 +389,7 @@ if ($userID > 0) {
                             </a>
 
                             <a
-                                href="#katalog"
+                                href="katalog.php"
                                 class="btn btn-outline"
                             >
                                 Cari di katalog
@@ -648,7 +648,7 @@ if ($userID > 0) {
 
 <!-- ==================== KATALOG ==================== -->
 
-<section
+<!-- <section
     id="katalog"
     class="section"
 >
@@ -801,7 +801,7 @@ if ($userID > 0) {
 
     </div>
 
-</section>
+</section> -->
 
 
 <!-- ==================== PILIHAN PUSTAKAWAN ==================== -->
@@ -856,7 +856,7 @@ if ($userID > 0) {
 
 <!-- ==================== KOLABORASI ==================== -->
 
-<section
+<!-- <section
     id="kolaborasi"
     class="section large"
 >
@@ -960,7 +960,7 @@ if ($userID > 0) {
 
     </div>
 
-</section>
+</section> -->
 
 
 <!-- ==================== BUKU BARU ==================== -->
@@ -1234,7 +1234,7 @@ if ($userID > 0) {
 
         <nav class="footer-nav">
 
-            <a href="#katalog">
+            <a href="katalog.php">
                 Katalog
             </a>
 
@@ -1590,29 +1590,41 @@ function card(b)
 
 function render()
 {
-    let data =
-        list();
+    // Section #katalog atas sudah dihapus dari HTML.
+    // Semua akses elemen dibuat aman agar #baru/#rails tetap tampil.
+    if (grid) {
+        let data =
+            list();
 
 
-    const sedangMencari =
-        q.trim() !== '';
+        const sedangMencari =
+            q.trim() !== '';
 
 
-    if (!sedangMencari) {
+        if (!sedangMencari) {
 
-        data =
-            data.slice(0, 5);
+            data =
+                data.slice(0, 5);
+        }
+
+
+        grid.innerHTML =
+            data
+                .map(card)
+                .join('');
+
+
+        grid.classList.toggle(
+            'hidden',
+            data.length === 0
+        );
     }
 
-
-    grid.innerHTML =
-        data
-            .map(card)
-            .join('');
-
-
-    count.textContent =
-        `Menampilkan ${data.length} dari ${books.length} judul buku.`;
+    if (count) {
+        const data = list();
+        count.textContent =
+            `Menampilkan ${data.length} dari ${books.length} judul buku.`;
+    }
 
 
     const sedangFilter =
@@ -1620,22 +1632,21 @@ function render()
         q.trim() !== '';
 
 
-    emptyBox.classList.toggle(
-        'hidden',
-        data.length !== 0
-    );
+    if (emptyBox) {
+        const data = list();
+        emptyBox.classList.toggle(
+            'hidden',
+            data.length !== 0
+        );
+    }
 
 
-    grid.classList.toggle(
-        'hidden',
-        data.length === 0
-    );
-
-
-    resetBtn.classList.toggle(
-        'hidden',
-        !sedangFilter
-    );
+    if (resetBtn) {
+        resetBtn.classList.toggle(
+            'hidden',
+            !sedangFilter
+        );
+    }
 
 
     renderRails();
@@ -1675,6 +1686,10 @@ function renderRails()
             'rails'
         );
 
+    if (!box) {
+        return;
+    }
+
 
     box.innerHTML =
         groups.map(
@@ -1712,8 +1727,7 @@ function renderRails()
 
 
                             <a
-                                href="#katalog"
-                                data-goto="${key}"
+                                href="katalog.php"
                                 class="rail-link"
                             >
                                 Lihat semua &gt;&gt;
@@ -1769,20 +1783,8 @@ function renderRails()
         ).join('');
 
 
-    box.querySelectorAll(
-        '[data-goto]'
-    ).forEach(
-        a => {
-
-            a.addEventListener(
-                'click',
-                () => setCat(
-                    a.dataset.goto
-                )
-            );
-
-        }
-    );
+    // data-goto/setCat tidak dipakai lagi karena
+    // section #katalog atas sudah dihapus.
 }
 
 
@@ -1840,6 +1842,7 @@ document
 
 /* ==================== PEMINJAMAN ==================== */
 
+if (grid) {
 grid.addEventListener(
     'click',
     async e => {
@@ -2082,15 +2085,20 @@ grid.addEventListener(
         }
     }
 );
+}
 
 
 /* ==================== SEARCH ==================== */
 
-document
-    .getElementById(
+// Elemen search hanya ada di section #katalog atas yang sudah dihapus.
+// Dibuat aman agar tidak error dan mematikan renderRails().
+const searchFormEl =
+    document.getElementById(
         'search-form'
-    )
-    .addEventListener(
+    );
+
+if (searchFormEl) {
+    searchFormEl.addEventListener(
         'submit',
         e => {
 
@@ -2108,13 +2116,16 @@ document
             render();
         }
     );
+}
 
 
-document
-    .getElementById(
+const qEl =
+    document.getElementById(
         'q'
-    )
-    .addEventListener(
+    );
+
+if (qEl) {
+    qEl.addEventListener(
         'input',
         e => {
 
@@ -2125,6 +2136,7 @@ document
             render();
         }
     );
+}
 
 
 /* ==================== RESET ==================== */
@@ -2135,12 +2147,15 @@ function resetAll()
         '';
 
 
-    document
-        .getElementById(
+    const qInputReset =
+        document.getElementById(
             'q'
-        )
-        .value =
-        '';
+        );
+
+    if (qInputReset) {
+        qInputReset.value =
+            '';
+    }
 
 
     setCat(
@@ -2149,20 +2164,25 @@ function resetAll()
 }
 
 
-resetBtn.addEventListener(
-    'click',
-    resetAll
-);
-
-
-document
-    .getElementById(
-        'empty-reset'
-    )
-    .addEventListener(
+if (resetBtn) {
+    resetBtn.addEventListener(
         'click',
         resetAll
-);
+    );
+}
+
+
+const emptyResetEl =
+    document.getElementById(
+        'empty-reset'
+    );
+
+if (emptyResetEl) {
+    emptyResetEl.addEventListener(
+        'click',
+        resetAll
+    );
+}
 
 
 /* ==================== PILIHAN PUSTAKAWAN ==================== */
@@ -2207,7 +2227,7 @@ document.getElementById(
                     </p>
 
                     <a
-                        href="#katalog"
+                        href="katalog.php"
                         class="pick-link"
                     >
                         Cek di katalog
