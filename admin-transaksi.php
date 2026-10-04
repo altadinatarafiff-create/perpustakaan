@@ -1,0 +1,364 @@
+<?php
+session_start();
+require_once __DIR__ . '/koneksi.php';
+
+// Proses aksi persetujuan admin (Kunjungan / Peminjaman)
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+    
+    // Aksi Persetujuan Kunjungan
+    if ($action === 'kunjungan') {
+        $kunjunganID = (int)($_POST['kunjungan_id'] ?? 0);
+        $statusBuku = $_POST['status_kunjungan'] ?? 'Disetujui';
+        
+        if ($kunjunganID > 0) {
+            $stmt = $conn->prepare("UPDATE kunjungan SET status = ? WHERE KunjunganID = ?");
+            $stmt->bind_param("si", $statusBuku, $kunjunganID);
+            $stmt->execute();
+            $stmt->close();
+            header("Location: admin-transaksi.php");
+            exit;
+        }
+    }
+    // Aksi Status Peminjaman Buku
+    elseif ($action === 'peminjaman') {
+        $peminjamanID = (int)($_POST['peminjaman_id'] ?? 0);
+        $statusPinjam = $_POST['status_peminjaman'] ?? 'dipinjam';
+        
+        if ($peminjamanID > 0) {
+            $stmt = $conn->prepare("UPDATE peminjaman SET status_peminjaman = ? WHERE PeminjamanID = ?");
+            $stmt->bind_param("si", $statusPinjam, $peminjamanID);
+            $stmt->execute();
+            $stmt->close();
+            header("Location: admin-transaksi.php");
+            exit;
+        }
+    }
+}
+
+$username = $_SESSION['username'] ?? 'Admin Skaju';
+
+// Hitung data kunjungan menunggu
+$kunjunganMenunggu = 0;
+$resKunjung = mysqli_query($conn, "SELECT COUNT(*) as total FROM kunjungan WHERE status = 'Menunggu'");
+if ($resKunjung) {
+    $kunjunganMenunggu = (int)mysqli_fetch_assoc($resKunjung)['total'];
+}
+
+// Ambil daftar kunjungan
+$kunjunganList = [];
+$resKList = mysqli_query($conn, "SELECT k.*, u.nama as nama_user FROM kunjungan k JOIN user u ON k.UserID = u.UserID ORDER BY k.KunjunganID DESC");
+if ($resKList) {
+    while ($row = mysqli_fetch_assoc($resKList)) {
+        $kunjunganList[] = $row;
+    }
+}
+
+// Ambil daftar transaksi peminjaman
+$peminjamanList = [];
+$resPList = mysqli_query($conn, "SELECT p.*, u.nama as nama_user, b.judul FROM peminjaman p JOIN user u ON p.UserID = u.UserID JOIN buku b ON p.BukuID = b.BukuID ORDER BY p.PeminjamanID DESC");
+if ($resPList) {
+    while ($row = mysqli_fetch_assoc($resPList)) {
+        $peminjamanList[] = $row;
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Transaksi | Admin Perpustakaan Skaju</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- CSS Kustom Skaju Murni -->
+    <link rel="stylesheet" href="style-skaju-murni.css">
+    <script>
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <style>
+        :root {
+            --bg-body: #f0f6ff;
+            --card-bg: #ffffff;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --line: #dbeafe;
+            --yellow-accent: #facc15;
+        }
+
+        .dark {
+            --bg-body: #0f172a;
+            --card-bg: #1e293b;
+            --ink: #f1f5f9;
+            --muted: #94a3b8;
+            --line: #334155;
+            --yellow-accent: #facc15;
+        }
+
+        body {
+            background: var(--bg-body) !important;
+            color: var(--ink) !important;
+            font-family: var(--font-body);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .site-header {
+            background: rgba(255, 255, 255, 0.9) !important;
+            border-bottom: 1px solid var(--line) !important;
+        }
+        .dark .site-header {
+            background: rgba(30, 41, 59, 0.9) !important;
+        }
+
+        /* Navigasi & Menu Aktif */
+        .main-nav a {
+            padding: 6px 12px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        .main-nav a:hover {
+            color: #2563eb;
+            background: rgba(37, 99, 235, 0.08);
+        }
+        .dark .main-nav a:hover {
+            color: var(--yellow-accent) !important;
+            background: rgba(250, 204, 21, 0.1) !important;
+        }
+        .main-nav a.active, .main-nav a[aria-current="page"] {
+            color: #2563eb;
+            background: rgba(37, 99, 235, 0.1);
+            font-weight: 700;
+        }
+        .dark .main-nav a.active, .dark .main-nav a[aria-current="page"] {
+            color: var(--yellow-accent) !important;
+            background: rgba(250, 204, 21, 0.15) !important;
+        }
+
+        /* KHUSUS MODE GELAP: Judul Utama, H3, dan Header Tabel Jadi Kuning */
+        .dark h1,
+        .dark h3,
+        .dark .card-table-title,
+        .dark table.data th {
+            color: var(--yellow-accent) !important;
+        }
+
+        .card-table, .stat-card {
+            background: var(--card-bg) !important;
+            border-color: var(--line) !important;
+            color: var(--ink) !important;
+        }
+
+        table.data th {
+            background: rgba(0,0,0,0.02);
+            color: var(--muted);
+            border-bottom: 1px solid var(--line);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: .5px;
+        }
+        .dark table.data th {
+            background: #111827 !important;
+            border-bottom: 1px solid #334155 !important;
+        }
+        table.data td {
+            border-bottom: 1px solid var(--line);
+            color: var(--ink) !important;
+        }
+        .dark table.data td {
+            background: #1e293b !important;
+            color: #f1f5f9 !important;
+            border-bottom: 1px solid #334155 !important;
+        }
+        .dark table.data tr:hover td {
+            background: #273548 !important;
+        }
+
+        .badge-status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .badge-menunggu { background: #fef3c7; color: #b45309; }
+        .dark .badge-menunggu { background: rgba(180, 83, 9, 0.3); color: #fcd34d; }
+        .badge-disetujui { background: #dcfce7; color: #166534; }
+        .dark .badge-disetujui { background: rgba(22, 101, 52, 0.3); color: #4ade80; }
+    </style>
+</head>
+<body>
+
+    <!-- Tombol Toggle Mode Terang/Gelap -->
+    <div style="position:fixed; top:20px; right:20px; z-index:99;">
+        <button id="themeToggle" onclick="toggleTheme()" class="p-3 bg-white dark:bg-slate-800 text-blue-600 dark:text-yellow-400 border border-blue-200 dark:border-slate-700 rounded-full shadow-lg hover:scale-105 transition-all flex items-center justify-center focus:outline-none" aria-label="Toggle Mode" style="width:45px; height:45px; cursor:pointer; border-radius:50%; border:1px solid var(--line); background:var(--card-bg);">
+            <svg id="sunIcon" class="hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="moonIcon" class="block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- NAVBAR ADMIN KONSISTEN -->
+    <?php 
+    $adminNama = $username;
+    $activePage = 'transaksi';
+    require __DIR__ . '/Navbar-admin.php'; 
+    ?>
+
+    <!-- CONTENT -->
+    <main class="container" style="flex:1; padding: 36px 0;">
+        
+        <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap:wrap; gap:16px;">
+            <div>
+                <h1 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">Kelola Transaksi & Persetujuan</h1>
+                <p style="color: var(--muted); font-size: 13px; margin-top: 4px;">Persetujuan kunjungan perpustakaan dan peminjaman buku siswa.</p>
+            </div>
+            <div style="background: var(--card-bg); border: 1px solid var(--line); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #d97706;">
+                🔔 Menunggu Konfirmasi: <?= $kunjunganMenunggu; ?>
+            </div>
+        </div>
+
+        <!-- STATISTIK & TARGET LITERASI -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 28px;">
+            <!-- Kartu Info Kunjungan -->
+            <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); position:relative; overflow:hidden;">
+                <div style="position:absolute; top:0; left:0; width:4px; height:100%; background:#d97706;"></div>
+                <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Persetujuan Kunjungan</div>
+                <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 10px; color: #d97706;"><?= $kunjunganMenunggu; ?></div>
+                <div style="font-size: 12px; color: var(--muted); margin-top: 6px;">Permohonan kunjungan kelas/siswa</div>
+            </div>
+
+            <!-- Kartu Target Literasi -->
+            <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Target Literasi Siswa</div>
+                    <div style="font-family: var(--font-display); font-size: 20px; font-weight: 800; margin-top: 6px;">Pencapaian Semester Ini</div>
+                    <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Berdasarkan laporan kunjungan & peminjaman</div>
+                </div>
+                <div style="text-align: center; background: rgba(37, 99, 235, 0.1); padding: 12px 18px; border-radius: 14px; color: #2563eb; font-weight: 800; font-size: 20px;">
+                    75%
+                </div>
+            </div>
+        </div>
+
+        <!-- TABEL PERSETUJUAN KUNJUNGAN -->
+        <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 28px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
+            <h3 style="font-family: var(--font-display); font-size: 17px; font-weight: 700; margin-bottom: 16px;">Daftar Persetujuan Kunjungan Kelas</h3>
+
+            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Anggota</th>
+                            <th>Keperluan / Tanggal</th>
+                            <th>Status</th>
+                            <th style="text-align: center;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($kunjunganList)): ?>
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 20px; color: var(--muted);">Belum ada permohonan kunjungan.</td>
+                        </tr>
+                        <?php else: ?>
+                            <?php foreach ($kunjunganList as $knj): ?>
+                            <tr>
+                                <td><strong>KNJ-0<?= $knj['KunjunganID']; ?></strong></td>
+                                <td><?= htmlspecialchars($knj['nama_user']); ?></td>
+                                <td><?= htmlspecialchars($knj['keperluan'] ?? 'Kunjungan Perpustakaan'); ?> (<?= htmlspecialchars($knj['tgl_kunjungan'] ?? date('Y-m-d')); ?>)</td>
+                                <td>
+                                    <?php $statusK = strtolower($knj['status'] ?? 'Menunggu'); ?>
+                                    <span class="badge-status badge-<?= $statusK === 'disetujui' ? 'disetujui' : 'menunggu'; ?>">
+                                        <?= ucfirst($statusK); ?>
+                                    </span>
+                                </td>
+                                <td style="text-align: center; white-space: nowrap;">
+                                    <form action="" method="POST" style="display:inline;">
+                                        <input type="hidden" name="action" value="kunjungan">
+                                        <input type="hidden" name="kunjungan_id" value="<?= $knj['KunjunganID']; ?>">
+                                        <input type="hidden" name="status_kunjungan" value="Disetujui">
+                                        <button type="submit" style="padding: 6px 12px; background: #dcfce7; color: #166534; border: none; border-radius: 6px; font-weight: 600; font-size: 11px; cursor: pointer;">Setujui</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TABEL TRANSAKSI PEMINJAMAN BUKU -->
+        <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
+            <h3 style="font-family: var(--font-display); font-size: 17px; font-weight: 700; margin-bottom: 16px;">Semua Transaksi Peminjaman Buku</h3>
+
+            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Anggota</th>
+                            <th>Buku</th>
+                            <th>Tanggal Pinjam</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($peminjamanList)): ?>
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 20px; color: var(--muted);">Belum ada riwayat transaksi peminjaman.</td>
+                        </tr>
+                        <?php else: ?>
+                            <?php foreach ($peminjamanList as $trx): ?>
+                            <tr>
+                                <td><strong>TRX-0<?= $trx['PeminjamanID']; ?></strong></td>
+                                <td><?= htmlspecialchars($trx['nama_user']); ?></td>
+                                <td><?= htmlspecialchars($trx['judul']); ?></td>
+                                <td><?= htmlspecialchars($trx['tgl_pinjam']); ?></td>
+                                <td>
+                                    <span class="badge-status badge-disetujui">
+                                        <?= ucfirst($trx['status_peminjaman']); ?>
+                                    </span>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer" style="border-top: 1px solid var(--line); background: var(--card-bg); padding: 24px 0; text-align: center; margin-top: auto;">
+        <div class="container">
+            <p style="font-size: 12px; color: var(--muted);">© 2026 Perpustakaan Skaju · Sistem Perpustakaan Digital</p>
+        </div>
+    </footer>
+
+    <script>
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+        }
+    </script>
+</body>
+</html>
