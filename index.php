@@ -1143,29 +1143,14 @@ if ($userID > 0) {
                         Keperluan
                     </label>
 
-                    <select
+                    <input
                         id="perlu"
                         name="perlu"
+                        type="text"
+                        placeholder="Contoh: Pinjam untuk tugas"
                         required
                     >
-
-                        <option value="">
-                            Pilih satu
-                        </option>
-
-                        <option>
-                            Pinjam untuk tugas
-                        </option>
-
-                        <option>
-                            Sesi literasi 1 jam
-                        </option>
-
-                        <option>
-                            Bedah buku dengan pustakawan
-                        </option>
-
-                    </select>
+                    
 
                     <p
                         id="e-perlu"
