@@ -1,0 +1,442 @@
+<?php
+session_start();
+require_once __DIR__ . '/koneksi.php';
+
+// Proses simpan data (Tambah / Edit) jika form disubmit
+$pesan = "";
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+    
+    if ($action === 'tambah') {
+        $judul = trim($_POST['judul'] ?? '');
+        $penulis = trim($_POST['penulis'] ?? '');
+        $kategori = trim($_POST['kategori'] ?? '');
+        $stok = (int)($_POST['stok'] ?? 0);
+        $cover = trim($_POST['cover_path'] ?? 'perpus-images/no-cover.jpg');
+
+        if (!empty($judul) && !empty($penulis)) {
+            $stmt = $conn->prepare("INSERT INTO buku (judul, penulis, kategori, stok, cover_path) VALUES (?, ?, ?, ?, ?)");
+            $stmt->bind_param("sssis", $judul, $penulis, $kategori, $stok, $cover);
+            $stmt->execute();
+            $stmt->close();
+            header("Location: admin-buku.php");
+            exit;
+        }
+    } elseif ($action === 'edit') {
+        $bukuID = (int)($_POST['buku_id'] ?? 0);
+        $judul = trim($_POST['judul'] ?? '');
+        $penulis = trim($_POST['penulis'] ?? '');
+        $kategori = trim($_POST['kategori'] ?? '');
+        $stok = (int)($_POST['stok'] ?? 0);
+
+        if ($bukuID > 0 && !empty($judul)) {
+            $stmt = $conn->prepare("UPDATE buku SET judul = ?, penulis = ?, kategori = ?, stok = ? WHERE BukuID = ?");
+            $stmt->bind_param("sssii", $judul, $penulis, $kategori, $stok, $bukuID);
+            $stmt->execute();
+            $stmt->close();
+            header("Location: admin-buku.php");
+            exit;
+        }
+    } elseif ($action === 'hapus') {
+        $bukuID = (int)($_POST['buku_id'] ?? 0);
+        if ($bukuID > 0) {
+            $stmt = $conn->prepare("DELETE FROM buku WHERE BukuID = ?");
+            $stmt->bind_param("i", $bukuID);
+            $stmt->execute();
+            $stmt->close();
+            header("Location: admin-buku.php");
+            exit;
+        }
+    }
+}
+
+$username = $_SESSION['username'] ?? 'Admin Skaju';
+
+// Ambil data buku dari database
+$bukuList = [];
+$query = mysqli_query($conn, "SELECT * FROM buku ORDER BY BukuID DESC");
+if ($query) {
+    while ($row = mysqli_fetch_assoc($query)) {
+        $bukuList[] = $row;
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Buku | Admin Perpustakaan Skaju</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- CSS Kustom Skaju Murni -->
+    <link rel="stylesheet" href="style-skaju-murni.css">
+    <script>
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <style>
+        :root {
+            --bg-body: #f0f6ff;
+            --card-bg: #ffffff;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --line: #dbeafe;
+        }
+
+        .dark {
+            --bg-body: #0f172a;
+            --card-bg: #1e293b;
+            --ink: #f1f5f9;
+            --muted: #94a3b8;
+            --line: #334155;
+        }
+
+        body {
+            background: var(--bg-body) !important;
+            color: var(--ink) !important;
+            font-family: var(--font-body);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .site-header {
+            background: rgba(255, 255, 255, 0.9) !important;
+            border-bottom: 1px solid var(--line) !important;
+        }
+        .dark .site-header {
+            background: rgba(30, 41, 59, 0.9) !important;
+        }
+
+        .dark .main-nav a {
+            color: #94a3b8 !important;
+        }
+        .dark .main-nav a:hover, 
+        .dark .main-nav a.active {
+            color: #38bdf8 !important;
+        }
+
+        .card-table {
+            background: var(--card-bg) !important;
+            border-color: var(--line) !important;
+            color: var(--ink) !important;
+        }
+
+        table.data th {
+            background: rgba(0,0,0,0.02);
+            color: var(--muted);
+            border-bottom: 1px solid var(--line);
+        }
+        .dark table.data th {
+            background: rgba(255,255,255,0.02) !important;
+            color: #94a3b8 !important;
+        }
+        table.data td {
+            border-bottom: 1px solid var(--line);
+            color: var(--ink) !important;
+        }
+
+        .search-input-box {
+            width: 100%;
+            max-width: 340px;
+            padding: 10px 14px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--card-bg);
+            color: var(--ink);
+            outline: none;
+            font-size: 13px;
+        }
+
+        .btn-primary-skaju {
+            background: linear-gradient(135deg, #1d4ed8, #2563eb, #0ea5e9);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: .2s;
+        }
+        .btn-primary-skaju:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+        }
+
+        .cover-img {
+            width: 45px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            background: #e2e8f0;
+        }
+
+        /* Styling Modal Kustom */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+        .modal-card {
+            background: var(--card-bg);
+            color: var(--ink);
+            width: 100%;
+            max-width: 450px;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: modalPop .3s ease;
+        }
+        @keyframes modalPop {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .modal-group {
+            margin-bottom: 14px;
+        }
+        .modal-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+        .modal-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card-bg);
+            color: var(--ink);
+            outline: none;
+            font-size: 13px;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Tombol Toggle Mode Terang/Gelap -->
+    <div style="position:fixed; top:20px; right:20px; z-index:99;">
+        <button id="themeToggle" onclick="toggleTheme()" class="p-3 bg-white dark:bg-slate-800 text-blue-600 dark:text-yellow-400 border border-blue-200 dark:border-slate-700 rounded-full shadow-lg hover:scale-105 transition-all flex items-center justify-center focus:outline-none" aria-label="Toggle Mode" style="width:45px; height:45px; cursor:pointer; border-radius:50%; border:1px solid var(--line); background:var(--card-bg);">
+            <svg id="sunIcon" class="hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="moonIcon" class="block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- NAVBAR ADMIN KONSISTEN -->
+    <?php 
+    $adminNama = $username;
+    $activePage = 'buku';
+    require __DIR__ . '/Navbar-admin.php'; 
+    ?>
+
+    <!-- CONTENT -->
+    <main class="container" style="flex:1; padding: 36px 0;">
+        
+        <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap:wrap; gap:16px;">
+            <div>
+                <h1 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">Kelola Data Buku</h1>
+                <p style="color: var(--muted); font-size: 13px; margin-top: 4px;">CRUD buku khusus Admin. Tambah, ubah, atau hapus koleksi.</p>
+            </div>
+            <button onclick="bukaModalTambah()" class="btn-primary-skaju">
+                + Tambah Buku
+            </button>
+        </div>
+
+        <!-- PENCARIAN & TABEL BUKU -->
+        <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
+            
+            <div style="margin-bottom: 20px;">
+                <input type="text" id="searchBuku" placeholder="Cari judul, penulis, atau kategori..." class="search-input-box" onkeyup="filterTabelBuku()">
+            </div>
+
+            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
+                <table class="data" id="tabelBuku">
+                    <thead>
+                        <tr>
+                            <th>Cover</th>
+                            <th>Judul</th>
+                            <th>Penulis</th>
+                            <th>Kategori</th>
+                            <th>Stok</th>
+                            <th style="text-align: center;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($bukuList)): ?>
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 24px; color: var(--muted);">Belum ada koleksi buku di database.</td>
+                        </tr>
+                        <?php else: ?>
+                            <?php foreach ($bukuList as $buku): ?>
+                            <tr>
+                                <td>
+                                    <img src="<?= htmlspecialchars($buku['cover_path'] ?? 'perpus-images/no-cover.jpg'); ?>" alt="Cover" class="cover-img" onerror="this.src='perpus-images/no-cover.jpg'">
+                                </td>
+                                <td><strong><?= htmlspecialchars($buku['judul']); ?></strong></td>
+                                <td><?= htmlspecialchars($buku['penulis']); ?></td>
+                                <td><?= htmlspecialchars($buku['kategori']); ?></td>
+                                <td><span style="font-weight:700; color: #2563eb;"><?= (int)$buku['stok']; ?></span></td>
+                                <td style="text-align: center; white-space: nowrap;">
+                                    <button onclick="bukaModalEdit(<?= htmlspecialchars(json_encode($buku)); ?>)" style="padding: 6px 12px; background: #e0f2fe; color: #0369a1; border: none; border-radius: 6px; font-weight: 600; font-size: 11px; cursor: pointer; margin-right: 4px;">Edit</button>
+                                    
+                                    <form action="" method="POST" style="display:inline;" onsubmit="return confirm('Yakin ingin menghapus buku <?= htmlspecialchars($buku['judul']); ?>?')">
+                                        <input type="hidden" name="action" value="hapus">
+                                        <input type="hidden" name="buku_id" value="<?= $buku['BukuID']; ?>">
+                                        <button type="submit" style="padding: 6px 12px; background: #fee2e2; color: #991b1b; border: none; border-radius: 6px; font-weight: 600; font-size: 11px; cursor: pointer;">Hapus</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODAL FORM TAMBAH / EDIT BUKU -->
+    <div id="modalBuku" class="modal-overlay">
+        <div class="modal-card">
+            <h3 id="modalTitle" style="font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 16px;">Tambah Buku Baru</h3>
+            
+            <form action="" method="POST">
+                <input type="hidden" name="action" id="formAction" value="tambah">
+                <input type="hidden" name="buku_id" id="formBukuID" value="">
+
+                <div class="modal-group">
+                    <label>Judul Buku</label>
+                    <input type="text" name="judul" id="inputJudul" placeholder="Contoh: Laskar Pelangi" required>
+                </div>
+
+                <div class="modal-group">
+                    <label>Penulis</label>
+                    <input type="text" name="penulis" id="inputPenulis" placeholder="Contoh: Andrea Hirata" required>
+                </div>
+
+                <div class="modal-group">
+                    <label>Kategori</label>
+                    <input type="text" name="kategori" id="inputKategori" placeholder="Contoh: Fiksi Populer" required>
+                </div>
+
+                <div class="modal-group">
+                    <label>Stok</label>
+                    <input type="number" name="stok" id="inputStok" placeholder="Contoh: 5" min="0" required>
+                </div>
+
+                <div class="modal-group" id="groupCover">
+                    <label>Path Cover (Opsional)</label>
+                    <input type="text" name="cover_path" id="inputCover" placeholder="buku/namafile.jpg">
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" onclick="tutupModal()" style="padding: 9px 16px; background: #f1f5f9; color: #64748b; border: none; border-radius: 8px; font-weight: 600; font-size: 12px; cursor: pointer;">Batal</button>
+                    <button type="submit" class="btn-primary-skaju" style="padding: 9px 18px; font-size: 12px;">Simpan Buku</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="site-footer" style="border-top: 1px solid var(--line); background: var(--card-bg); padding: 24px 0; text-align: center; margin-top: auto;">
+        <div class="container">
+            <p style="font-size: 12px; color: var(--muted);">© 2026 Perpustakaan Skaju · Sistem Perpustakaan Digital</p>
+        </div>
+    </footer>
+
+    <script>
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+        }
+
+        function filterTabelBuku() {
+            let input = document.getElementById('searchBuku').value.toLowerCase();
+            let rows = document.getElementById('tabelBuku').getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+            
+            for (let i = 0; i < rows.length; i++) {
+                let text = rows[i].textContent.toLowerCase();
+                rows[i].style.display = text.includes(input) ? '' : 'none';
+            }
+        }
+
+        // Fungsi Modal
+        const modal = document.getElementById('modalBuku');
+        const modalTitle = document.getElementById('modalTitle');
+        const formAction = document.getElementById('formAction');
+        const formBukuID = document.getElementById('formBukuID');
+        const inputJudul = document.getElementById('inputJudul');
+        const inputPenulis = document.getElementById('inputPenulis');
+        const inputKategori = document.getElementById('inputKategori');
+        const inputStok = document.getElementById('inputStok');
+        const groupCover = document.getElementById('groupCover');
+
+        function bukaModalTambah() {
+            modalTitle.textContent = "Tambah Buku Baru";
+            formAction.value = "tambah";
+            formBukuID.value = "";
+            inputJudul.value = "";
+            inputPenulis.value = "";
+            inputKategori.value = "";
+            inputStok.value = "";
+            groupCover.style.display = "block";
+            modal.style.display = "flex";
+        }
+
+        function bukaModalEdit(buku) {
+            modalTitle.textContent = "Edit Data Buku";
+            formAction.value = "edit";
+            formBukuID.value = buku.BukuID;
+            inputJudul.value = buku.judul;
+            inputPenulis.value = buku.penulis;
+            inputKategori.value = buku.kategori;
+            inputStok.value = buku.stok;
+            groupCover.style.display = "none"; // Sembunyikan saat edit agar fokus ke data teks
+            modal.style.display = "flex";
+        }
+
+        function tutupModal() {
+            modal.style.display = "none";
+        }
+
+        // Tutup modal jika klik di luar kotak modal
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                tutupModal();
+            }
+        }
+    </script>
+</body>
+</html>
