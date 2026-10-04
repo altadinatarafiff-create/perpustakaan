@@ -180,7 +180,7 @@ if ($resPList) {
         .badge-disetujui { background: #dcfce7; color: #166534; }
         .dark .badge-disetujui { background: rgba(22, 101, 52, 0.3); color: #4ade80; }
 
-        /* Styling Grafik Batang Sesuai Referensi */
+        /* Styling Grafik Batang */
         .chart-container {
             display: flex;
             align-items: flex-end;
@@ -276,17 +276,21 @@ if ($resPList) {
                 </div>
             </div>
 
-            <!-- Target Literasi Siswa -->
+            <!-- Target Literasi Siswa (Dengan Cincin Grafik & Angka Jelas) -->
             <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
                     <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; margin-bottom: 4px;">Target Literasi Siswa</h3>
                     <p style="font-size: 11px; color: var(--muted);">Pencapaian kunjungan & bacaan semester ini.</p>
                 </div>
+                
                 <div style="text-align: center; margin: 16px 0;">
-                    <div style="display: inline-flex; align-items: center; justify-content: center; width: 85px; height: 85px; border-radius: 50%; background: conic-gradient(#2563eb 0% 75%, #e2e8f0 75% 100%); font-weight: 800; font-size: 18px; color: #2563eb;">
-                        75%
+                    <div style="display: inline-flex; align-items: center; justify-content: center; width: 90px; height: 90px; border-radius: 50%; background: conic-gradient(#38bdf8 0% 75%, #334155 75% 100%); position: relative;">
+                        <div style="width: 70px; height: 70px; border-radius: 50%; background: var(--card-bg); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: var(--ink);">
+                            75%
+                        </div>
                     </div>
                 </div>
+
                 <div style="text-align: center; font-size: 12px; font-weight: 600; color: var(--muted);">Target Bulanan Tercapai</div>
             </div>
         </div>
