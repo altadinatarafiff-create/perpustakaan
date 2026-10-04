@@ -128,8 +128,9 @@ if ($resTrx) {
             background: rgba(250, 204, 21, 0.15) !important;
         }
 
-        /* KHUSUS MODE GELAP: Tulisan Utama, Kartu Statistik, dan Header Tabel Jadi Kuning */
+        /* KHUSUS MODE GELAP: Judul Utama, H3, Label Statistik, dan Header Tabel Jadi Kuning */
         .dark h1,
+        .dark h3,
         .dark .card-table-title,
         .dark .stat-card .stat-title,
         .dark .stat-card div[style*="font-size: 11px"],
@@ -143,7 +144,6 @@ if ($resTrx) {
             color: var(--ink) !important;
         }
 
-        /* Styling Tabel di Mode Terang & Gelap */
         table.data th {
             background: rgba(0,0,0,0.02);
             color: var(--muted);
