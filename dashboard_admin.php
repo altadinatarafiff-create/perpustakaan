@@ -102,19 +102,32 @@ if ($resTrx) {
             background: rgba(30, 41, 59, 0.9) !important;
         }
 
+        /* Perbaikan Total Navigasi & Hover di Dark Mode */
+        .dark .main-nav a {
+            color: #94a3b8 !important;
+            background: transparent !important;
+        }
+        .dark .main-nav a:hover, 
+        .dark .main-nav a.active {
+            color: #38bdf8 !important;
+            background: rgba(56, 189, 248, 0.15) !important;
+            border-radius: 8px;
+        }
+
         .stat-card, .card-table {
             background: var(--card-bg) !important;
             border-color: var(--line) !important;
             color: var(--ink) !important;
         }
 
+        /* Perbaikan Total Tabel di Mode Gelap (Header & Baris) */
         table.data th {
             background: rgba(0,0,0,0.02);
             color: var(--muted);
             border-bottom: 1px solid var(--line);
         }
         .dark table.data th {
-            background: rgba(255, 255, 255, 0.05) !important;
+            background: #111827 !important;
             color: #94a3b8 !important;
             border-bottom: 1px solid #334155 !important;
         }
