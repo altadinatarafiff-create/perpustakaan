@@ -1,29 +1,46 @@
 <?php
-// Tanpa session_start() & tanpa cek login sementara untuk uji coba di Chrome
-// Data dummy / contoh untuk melihat hasil tampilan
-$username = "Admin Skaju";
-$totalBuku = 10;
-$totalAnggota = 3;
-$peminjamanAktif = 0;
-$kunjunganMenunggu = 2;
+session_start();
+require_once __DIR__ . '/koneksi.php';
 
-// Data contoh transaksi terakhir
-$transaksiTerakhir = [
-    [
-        'PeminjamanID' => 2,
-        'nama_user' => 'Siswa Contoh',
-        'judul' => 'Matilda',
-        'tgl_pinjam' => '2026-09-02',
-        'status_peminjaman' => 'kembali'
-    ],
-    [
-        'PeminjamanID' => 1,
-        'nama_user' => 'Siswa Contoh',
-        'judul' => '1984',
-        'tgl_pinjam' => '2026-09-10',
-        'status_peminjaman' => 'kembali'
-    ]
-];
+if (!isset($_SESSION['login']) || $_SESSION['login'] !== true || ($_SESSION['level'] ?? '') !== 'admin') {
+    header("Location: login.php");
+    exit;
+}
+
+$username = $_SESSION['username'] ?? 'Admin Skaju';
+$hurufProfil = strtoupper(substr($username, 0, 1));
+
+$totalBuku = 0;
+$resBuku = mysqli_query($conn, "SELECT COUNT(*) as total FROM buku");
+if ($resBuku) {
+    $totalBuku = (int)mysqli_fetch_assoc($resBuku)['total'];
+}
+
+$totalAnggota = 0;
+$resAnggota = mysqli_query($conn, "SELECT COUNT(*) as total FROM user WHERE role = 'siswa'");
+if ($resAnggota) {
+    $totalAnggota = (int)mysqli_fetch_assoc($resAnggota)['total'];
+}
+
+$peminjamanAktif = 0;
+$resPinjam = mysqli_query($conn, "SELECT COUNT(*) as total FROM peminjaman WHERE status_peminjaman = 'dipinjam'");
+if ($resPinjam) {
+    $peminjamanAktif = (int)mysqli_fetch_assoc($resPinjam)['total'];
+}
+
+$kunjunganMenunggu = 0;
+$resKunjung = mysqli_query($conn, "SELECT COUNT(*) as total FROM kunjungan WHERE status = 'Menunggu'");
+if ($resKunjung) {
+    $kunjunganMenunggu = (int)mysqli_fetch_assoc($resKunjung)['total'];
+}
+
+$transaksiTerakhir = [];
+$resTrx = mysqli_query($conn, "SELECT p.PeminjamanID, u.nama as nama_user, b.judul, p.tgl_pinjam, p.status_peminjaman FROM peminjaman p JOIN user u ON p.UserID = u.UserID JOIN buku b ON p.BukuID = b.BukuID ORDER BY p.PeminjamanID DESC LIMIT 5");
+if ($resTrx) {
+    while ($row = mysqli_fetch_assoc($resTrx)) {
+        $transaksiTerakhir[] = $row;
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -36,10 +53,9 @@ $transaksiTerakhir = [
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- CSS Kustom Skaju Murni -->
     <link rel="stylesheet" href="style-skaju-murni.css">
     <script>
-        // Inisialisasi Tema sebelum konten dimuat untuk mencegah efek 'flicker'
+       
         if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
         } else {
@@ -103,7 +119,6 @@ $transaksiTerakhir = [
 </head>
 <body>
 
-    <!-- Tombol Toggle Mode Terang/Gelap -->
     <div style="position:fixed; top:20px; right:20px; z-index:99;">
         <button id="themeToggle" onclick="toggleTheme()" class="p-3 bg-white dark:bg-slate-800 text-blue-600 dark:text-yellow-400 border border-blue-200 dark:border-slate-700 rounded-full shadow-lg hover:scale-105 transition-all flex items-center justify-center focus:outline-none" aria-label="Toggle Mode" style="width:45px; height:45px; cursor:pointer; border-radius:50%; border:1px solid #dbeafe; background:var(--card-bg);">
             <svg id="sunIcon" class="hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
@@ -115,42 +130,39 @@ $transaksiTerakhir = [
         </button>
     </div>
 
-    <!-- NAVBAR ADMIN KONSISTEN -->
     <?php 
     $adminNama = $username;
     $activePage = 'dashboard';
     require __DIR__ . '/Navbar-admin.php'; 
     ?>
 
-    <!-- CONTENT -->
     <main class="container" style="flex:1; padding: 36px 0;">
         
         <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap:wrap; gap:12px;">
             <div>
                 <h1 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">Dashboard Admin</h1>
-                <p style="color: var(--muted); font-size: 13px; margin-top: 4px;">Ringkasan data perpustakaan digital SMK Negeri 7 Batam. [CONTOH]</p>
+                <p style="color: var(--muted); font-size: 13px; margin-top: 4px;">Ringkasan data perpustakaan digital SMK Negeri 7 Batam.</p>
             </div>
             <div style="background: var(--card-bg); border: 1px solid var(--line); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;">
                 📅 <?= date('d M Y'); ?>
             </div>
         </div>
 
-        <!-- STATS CARDS -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 28px;">
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
-                <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Total Buku [contoh]</div>
+                <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Total Buku</div>
                 <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 10px;"><?= $totalBuku; ?></div>
                 <div style="font-size: 12px; color: var(--muted); margin-top: 6px;">Koleksi terdaftar di sistem</div>
             </div>
 
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
-                <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Anggota [contoh]</div>
+                <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Anggota Aktif</div>
                 <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 10px;"><?= $totalAnggota; ?></div>
                 <div style="font-size: 12px; color: var(--muted); margin-top: 6px;">Siswa terdaftar</div>
             </div>
 
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
-                <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Pinjam Aktif [contoh]</div>
+                <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Peminjaman Aktif</div>
                 <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 10px;"><?= $peminjamanAktif; ?></div>
                 <div style="font-size: 12px; color: var(--muted); margin-top: 6px;">Buku sedang dipinjam</div>
             </div>
@@ -163,10 +175,9 @@ $transaksiTerakhir = [
             </div>
         </div>
 
-        <!-- TABEL TRANSAKSI TERAKHIR -->
         <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 28px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
-                <h3 style="font-family: var(--font-display); font-size: 17px; font-weight: 700;">Transaksi Terakhir [contoh]</h3>
+                <h3 style="font-family: var(--font-display); font-size: 17px; font-weight: 700;">Transaksi Terakhir</h3>
                 <a href="admin-transaksi.php" style="font-size: 13px; font-weight: 600; color: #2563eb;">Kelola Transaksi &gt;&gt;</a>
             </div>
 
@@ -182,26 +193,31 @@ $transaksiTerakhir = [
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($transaksiTerakhir as $trx): ?>
+                        <?php if (empty($transaksiTerakhir)): ?>
                         <tr>
-                            <td><strong>TRX-0<?= $trx['PeminjamanID']; ?></strong></td>
-                            <td><?= htmlspecialchars($trx['nama_user']); ?></td>
-                            <td><?= htmlspecialchars($trx['judul']); ?></td>
-                            <td><?= htmlspecialchars($trx['tgl_pinjam']); ?></td>
-                            <td>
-                                <span class="status <?= strtolower($trx['status_peminjaman']); ?>">
-                                    <?= ucfirst($trx['status_peminjaman']); ?>
-                                </span>
-                            </td>
+                            <td colspan="5" style="text-align: center; padding: 20px; color: var(--muted);">Belum ada catatan transaksi peminjaman.</td>
                         </tr>
-                        <?php endforeach; ?>
+                        <?php else: ?>
+                            <?php foreach ($transaksiTerakhir as $trx): ?>
+                            <tr>
+                                <td><strong>TRX-0<?= $trx['PeminjamanID']; ?></strong></td>
+                                <td><?= htmlspecialchars($trx['nama_user']); ?></td>
+                                <td><?= htmlspecialchars($trx['judul']); ?></td>
+                                <td><?= htmlspecialchars($trx['tgl_pinjam']); ?></td>
+                                <td>
+                                    <span class="status <?= strtolower($trx['status_peminjaman']); ?>">
+                                        <?= ucfirst($trx['status_peminjaman']); ?>
+                                    </span>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                     </tbody>
                 </table>
             </div>
         </div>
     </main>
 
-    <!-- FOOTER -->
     <footer class="site-footer" style="border-top: 1px solid var(--line); background: var(--card-bg); padding: 24px 0; text-align: center;">
         <div class="container">
             <p style="font-size: 12px; color: var(--muted);">© 2026 Perpustakaan Skaju · Sistem Perpustakaan Digital</p>
