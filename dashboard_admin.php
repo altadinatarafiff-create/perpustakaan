@@ -2,14 +2,18 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 
+// Cek autentikasi admin (buka komentar di bawah jika ingin wajib login)
+/*
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true || ($_SESSION['level'] ?? '') !== 'admin') {
     header("Location: login.php");
     exit;
 }
+*/
 
 $username = $_SESSION['username'] ?? 'Admin Skaju';
 $hurufProfil = strtoupper(substr($username, 0, 1));
 
+// Ambil data statistik riil dari database
 $totalBuku = 0;
 $resBuku = mysqli_query($conn, "SELECT COUNT(*) as total FROM buku");
 if ($resBuku) {
@@ -34,6 +38,7 @@ if ($resKunjung) {
     $kunjunganMenunggu = (int)mysqli_fetch_assoc($resKunjung)['total'];
 }
 
+// Ambil data transaksi terakhir dari database
 $transaksiTerakhir = [];
 $resTrx = mysqli_query($conn, "SELECT p.PeminjamanID, u.nama as nama_user, b.judul, p.tgl_pinjam, p.status_peminjaman FROM peminjaman p JOIN user u ON p.UserID = u.UserID JOIN buku b ON p.BukuID = b.BukuID ORDER BY p.PeminjamanID DESC LIMIT 5");
 if ($resTrx) {
@@ -53,9 +58,9 @@ if ($resTrx) {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <!-- CSS Kustom Skaju Murni -->
     <link rel="stylesheet" href="style-skaju-murni.css">
     <script>
-       
         if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
         } else {
@@ -97,31 +102,9 @@ if ($resTrx) {
             background: rgba(30, 41, 59, 0.9) !important;
         }
 
-        /* Perbaikan Navigasi & Teks di Dark Mode */
-        .dark .main-nav a {
-            color: #94a3b8 !important;
-        }
-        .dark .main-nav a:hover, 
-        .dark .main-nav a[aria-current="page"],
-        .dark .main-nav a.active {
-            color: #38bdf8 !important;
-            background: rgba(56, 189, 248, 0.1);
-            border-radius: 6px;
-            padding: 4px 8px;
-        }
-
         .stat-card, .card-table {
             background: var(--card-bg) !important;
             border-color: var(--line) !important;
-            color: var(--ink) !important;
-        }
-
-        /* Warna teks di dalam kartu statistik agar aman di kedua mode */
-        .stat-card div[style*="font-size: 11px"],
-        .stat-card div[style*="font-size: 12px"] {
-            color: var(--muted) !important;
-        }
-        .stat-card div[style*="font-family"] {
             color: var(--ink) !important;
         }
 
@@ -131,24 +114,29 @@ if ($resTrx) {
             border-bottom: 1px solid var(--line);
         }
         .dark table.data th {
-            background: rgba(255,255,255,0.02) !important;
+            background: rgba(255, 255, 255, 0.05) !important;
             color: #94a3b8 !important;
+            border-bottom: 1px solid #334155 !important;
         }
         table.data td {
             border-bottom: 1px solid var(--line);
             color: var(--ink) !important;
         }
-        
-        .dark .site-footer {
+        .dark table.data td {
             background: #1e293b !important;
-            border-top-color: #334155 !important;
+            color: #f1f5f9 !important;
+            border-bottom: 1px solid #334155 !important;
+        }
+        .dark table.data tr:hover td {
+            background: #273548 !important;
         }
     </style>
 </head>
 <body>
 
+    <!-- Tombol Toggle Mode Terang/Gelap -->
     <div style="position:fixed; top:20px; right:20px; z-index:99;">
-        <button id="themeToggle" onclick="toggleTheme()" class="p-3 bg-white dark:bg-slate-800 text-blue-600 dark:text-yellow-400 border border-blue-200 dark:border-slate-700 rounded-full shadow-lg hover:scale-105 transition-all flex items-center justify-center focus:outline-none" aria-label="Toggle Mode" style="width:45px; height:45px; cursor:pointer; border-radius:50%; border:1px solid #dbeafe; background:var(--card-bg);">
+        <button id="themeToggle" onclick="toggleTheme()" class="p-3 bg-white dark:bg-slate-800 text-blue-600 dark:text-yellow-400 border border-blue-200 dark:border-slate-700 rounded-full shadow-lg hover:scale-105 transition-all flex items-center justify-center focus:outline-none" aria-label="Toggle Mode" style="width:45px; height:45px; cursor:pointer; border-radius:50%; border:1px solid var(--line); background:var(--card-bg);">
             <svg id="sunIcon" class="hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
@@ -158,12 +146,14 @@ if ($resTrx) {
         </button>
     </div>
 
+    <!-- NAVBAR ADMIN KONSISTEN -->
     <?php 
     $adminNama = $username;
     $activePage = 'dashboard';
     require __DIR__ . '/Navbar-admin.php'; 
     ?>
 
+    <!-- CONTENT -->
     <main class="container" style="flex:1; padding: 36px 0;">
         
         <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap:wrap; gap:12px;">
@@ -176,6 +166,7 @@ if ($resTrx) {
             </div>
         </div>
 
+        <!-- STATS CARDS -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 28px;">
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
                 <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Total Buku</div>
@@ -203,6 +194,7 @@ if ($resTrx) {
             </div>
         </div>
 
+        <!-- TABEL TRANSAKSI TERAKHIR -->
         <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 28px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
                 <h3 style="font-family: var(--font-display); font-size: 17px; font-weight: 700;">Transaksi Terakhir</h3>
@@ -246,6 +238,7 @@ if ($resTrx) {
         </div>
     </main>
 
+    <!-- FOOTER -->
     <footer class="site-footer" style="border-top: 1px solid var(--line); background: var(--card-bg); padding: 24px 0; text-align: center;">
         <div class="container">
             <p style="font-size: 12px; color: var(--muted);">© 2026 Perpustakaan Skaju · Sistem Perpustakaan Digital</p>
