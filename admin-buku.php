@@ -3,7 +3,6 @@ session_start();
 require_once __DIR__ . '/koneksi.php';
 
 // Proses simpan data (Tambah / Edit / Hapus)
-$pesan = "";
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     
@@ -12,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $penulis = trim($_POST['penulis'] ?? '');
         $kategori = trim($_POST['kategori'] ?? '');
         $stok = (int)($_POST['stok'] ?? 0);
-        $coverPath = 'perpus-images/no-cover.jpg'; // Default
+        $coverPath = 'perpus-images/no-cover.jpg';
 
         if (isset($_FILES['cover_file']) && $_FILES['cover_file']['error'] === UPLOAD_ERR_OK) {
             $fileTmpPath = $_FILES['cover_file']['tmp_name'];
@@ -134,6 +133,7 @@ if ($query) {
             --ink: #0f172a;
             --muted: #64748b;
             --line: #dbeafe;
+            --yellow-accent: #facc15;
         }
 
         .dark {
@@ -142,6 +142,7 @@ if ($query) {
             --ink: #f1f5f9;
             --muted: #94a3b8;
             --line: #334155;
+            --yellow-accent: #facc15;
         }
 
         body {
@@ -162,12 +163,36 @@ if ($query) {
             background: rgba(30, 41, 59, 0.9) !important;
         }
 
-        .dark .main-nav a {
-            color: #94a3b8 !important;
+        /* Navigasi & Menu Aktif */
+        .main-nav a {
+            padding: 6px 12px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
         }
-        .dark .main-nav a:hover, 
-        .dark .main-nav a.active {
-            color: #38bdf8 !important;
+        .main-nav a:hover {
+            color: #2563eb;
+            background: rgba(37, 99, 235, 0.08);
+        }
+        .dark .main-nav a:hover {
+            color: var(--yellow-accent) !important;
+            background: rgba(250, 204, 21, 0.1) !important;
+        }
+        .main-nav a.active, .main-nav a[aria-current="page"] {
+            color: #2563eb;
+            background: rgba(37, 99, 235, 0.1);
+            font-weight: 700;
+        }
+        .dark .main-nav a.active, .dark .main-nav a[aria-current="page"] {
+            color: var(--yellow-accent) !important;
+            background: rgba(250, 204, 21, 0.15) !important;
+        }
+
+        /* KHUSUS MODE GELAP: Judul Utama, H3, dan Header Tabel Jadi Kuning */
+        .dark h1,
+        .dark h3,
+        .dark .card-table-title,
+        .dark table.data th {
+            color: var(--yellow-accent) !important;
         }
 
         .card-table {
@@ -180,10 +205,12 @@ if ($query) {
             background: rgba(0,0,0,0.02);
             color: var(--muted);
             border-bottom: 1px solid var(--line);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: .5px;
         }
         .dark table.data th {
-            background: rgba(255, 255, 255, 0.05) !important;
-            color: #94a3b8 !important;
+            background: #111827 !important;
             border-bottom: 1px solid #334155 !important;
         }
         table.data td {
