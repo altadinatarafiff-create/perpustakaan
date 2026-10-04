@@ -104,7 +104,7 @@ if ($resTrx) {
             background: rgba(30, 41, 59, 0.9) !important;
         }
 
-        /* Styling Navigasi & Menu Aktif yang Menyala */
+        /* Navigasi & Menu Aktif */
         .main-nav a {
             padding: 6px 12px;
             border-radius: 8px;
@@ -118,24 +118,23 @@ if ($resTrx) {
             color: var(--yellow-accent) !important;
             background: rgba(250, 204, 21, 0.1) !important;
         }
-        /* Menu Aktif saat halaman sedang dibuka */
         .main-nav a.active, .main-nav a[aria-current="page"] {
+            color: #2563eb;
+            background: rgba(37, 99, 235, 0.1);
+            font-weight: 700;
+        }
+        .dark .main-nav a.active, .dark .main-nav a[aria-current="page"] {
             color: var(--yellow-accent) !important;
             background: rgba(250, 204, 21, 0.15) !important;
-            font-weight: 700;
         }
 
-        /* Judul Utama Halaman Menjadi Kuning Elegan */
-        .page-title- kuning, h1 {
+        /* KHUSUS MODE GELAP: Tulisan Utama, Kartu Statistik, dan Header Tabel Jadi Kuning */
+        .dark h1,
+        .dark .card-table-title,
+        .dark .stat-card .stat-title,
+        .dark .stat-card div[style*="font-size: 11px"],
+        .dark table.data th {
             color: var(--yellow-accent) !important;
-        }
-
-        /* Judul Kecil Kartu Statistik Menjadi Kuning */
-        .stat-card .stat-title,
-        .stat-card div[style*="font-size: 11px"] {
-            color: var(--yellow-accent) !important;
-            font-weight: 700;
-            letter-spacing: 0.5px;
         }
 
         .stat-card, .card-table {
@@ -144,15 +143,17 @@ if ($resTrx) {
             color: var(--ink) !important;
         }
 
-        /* Tabel di Mode Gelap */
+        /* Styling Tabel di Mode Terang & Gelap */
         table.data th {
             background: rgba(0,0,0,0.02);
             color: var(--muted);
             border-bottom: 1px solid var(--line);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: .5px;
         }
         .dark table.data th {
             background: #111827 !important;
-            color: #94a3b8 !important;
             border-bottom: 1px solid #334155 !important;
         }
         table.data td {
