@@ -74,6 +74,7 @@ if ($resTrx) {
             --ink: #0f172a;
             --muted: #64748b;
             --line: #dbeafe;
+            --yellow-accent: #facc15;
         }
 
         .dark {
@@ -82,6 +83,7 @@ if ($resTrx) {
             --ink: #f1f5f9;
             --muted: #94a3b8;
             --line: #334155;
+            --yellow-accent: #facc15;
         }
 
         body {
@@ -102,16 +104,38 @@ if ($resTrx) {
             background: rgba(30, 41, 59, 0.9) !important;
         }
 
-        /* Perbaikan Total Navigasi & Hover di Dark Mode */
-        .dark .main-nav a {
-            color: #94a3b8 !important;
-            background: transparent !important;
-        }
-        .dark .main-nav a:hover, 
-        .dark .main-nav a.active {
-            color: #38bdf8 !important;
-            background: rgba(56, 189, 248, 0.15) !important;
+        /* Styling Navigasi & Menu Aktif yang Menyala */
+        .main-nav a {
+            padding: 6px 12px;
             border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        .main-nav a:hover {
+            color: #2563eb;
+            background: rgba(37, 99, 235, 0.08);
+        }
+        .dark .main-nav a:hover {
+            color: var(--yellow-accent) !important;
+            background: rgba(250, 204, 21, 0.1) !important;
+        }
+        /* Menu Aktif saat halaman sedang dibuka */
+        .main-nav a.active, .main-nav a[aria-current="page"] {
+            color: var(--yellow-accent) !important;
+            background: rgba(250, 204, 21, 0.15) !important;
+            font-weight: 700;
+        }
+
+        /* Judul Utama Halaman Menjadi Kuning Elegan */
+        .page-title- kuning, h1 {
+            color: var(--yellow-accent) !important;
+        }
+
+        /* Judul Kecil Kartu Statistik Menjadi Kuning */
+        .stat-card .stat-title,
+        .stat-card div[style*="font-size: 11px"] {
+            color: var(--yellow-accent) !important;
+            font-weight: 700;
+            letter-spacing: 0.5px;
         }
 
         .stat-card, .card-table {
@@ -120,7 +144,7 @@ if ($resTrx) {
             color: var(--ink) !important;
         }
 
-        /* Perbaikan Total Tabel di Mode Gelap (Header & Baris) */
+        /* Tabel di Mode Gelap */
         table.data th {
             background: rgba(0,0,0,0.02);
             color: var(--muted);
