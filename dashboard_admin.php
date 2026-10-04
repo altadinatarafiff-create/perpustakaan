@@ -80,8 +80,8 @@ if ($resTrx) {
         }
 
         body {
-            background: var(--bg-body);
-            color: var(--ink);
+            background: var(--bg-body) !important;
+            color: var(--ink) !important;
             font-family: var(--font-body);
             min-height: 100vh;
             display: flex;
@@ -90,17 +90,39 @@ if ($resTrx) {
         }
 
         .site-header {
-            background: rgba(255, 255, 255, 0.9);
-            border-bottom: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.9) !important;
+            border-bottom: 1px solid var(--line) !important;
         }
         .dark .site-header {
-            background: rgba(30, 41, 59, 0.9);
+            background: rgba(30, 41, 59, 0.9) !important;
         }
 
-        .stat-card, .chart-card, .summary-card, .card-table {
-            background: var(--card-bg);
-            border-color: var(--line);
-            color: var(--ink);
+        /* Perbaikan Navigasi & Teks di Dark Mode */
+        .dark .main-nav a {
+            color: #94a3b8 !important;
+        }
+        .dark .main-nav a:hover, 
+        .dark .main-nav a[aria-current="page"],
+        .dark .main-nav a.active {
+            color: #38bdf8 !important;
+            background: rgba(56, 189, 248, 0.1);
+            border-radius: 6px;
+            padding: 4px 8px;
+        }
+
+        .stat-card, .card-table {
+            background: var(--card-bg) !important;
+            border-color: var(--line) !important;
+            color: var(--ink) !important;
+        }
+
+        /* Warna teks di dalam kartu statistik agar aman di kedua mode */
+        .stat-card div[style*="font-size: 11px"],
+        .stat-card div[style*="font-size: 12px"] {
+            color: var(--muted) !important;
+        }
+        .stat-card div[style*="font-family"] {
+            color: var(--ink) !important;
         }
 
         table.data th {
@@ -109,11 +131,17 @@ if ($resTrx) {
             border-bottom: 1px solid var(--line);
         }
         .dark table.data th {
-            background: rgba(255,255,255,0.02);
+            background: rgba(255,255,255,0.02) !important;
+            color: #94a3b8 !important;
         }
         table.data td {
             border-bottom: 1px solid var(--line);
-            color: var(--ink);
+            color: var(--ink) !important;
+        }
+        
+        .dark .site-footer {
+            background: #1e293b !important;
+            border-top-color: #334155 !important;
         }
     </style>
 </head>
