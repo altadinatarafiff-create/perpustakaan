@@ -51,7 +51,7 @@ $navProfile = $linkProfile ?? 'dashboard_siswa.php';
 
         <nav class="main-nav" aria-label="Navigasi utama">
             <a href="index.php">beranda</a>
-            <a href="kunjungan.php">Kunjungan</a>
+            <a href="pilihan.php">Pilihan Pustakawan</a>
         </nav>
 
         <div class="header-actions">
