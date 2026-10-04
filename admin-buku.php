@@ -2,7 +2,7 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 
-// Proses simpan data (Tambah / Edit) jika form disubmit
+// Proses simpan data (Tambah / Edit / Hapus)
 $pesan = "";
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
@@ -12,11 +12,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $penulis = trim($_POST['penulis'] ?? '');
         $kategori = trim($_POST['kategori'] ?? '');
         $stok = (int)($_POST['stok'] ?? 0);
-        $cover = trim($_POST['cover_path'] ?? 'perpus-images/no-cover.jpg');
+        $coverPath = 'perpus-images/no-cover.jpg'; // Default
+
+        // Tangani Upload File Cover
+        if (isset($_FILES['cover_file']) && $_FILES['cover_file']['error'] === UPLOAD_ERR_OK) {
+            $fileTmpPath = $_FILES['cover_file']['tmp_name'];
+            $fileName = $_FILES['cover_file']['name'];
+            $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+            
+            $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+            if (in_array($fileExtension, $allowedExtensions)) {
+                // Pastikan folder 'buku/' ada
+                $uploadFileDir = __DIR__ . '/buku/';
+                if (!is_dir($uploadFileDir)) {
+                    mkdir($uploadFileDir, 0755, true);
+                }
+                
+                $newFileName = md5(time() . $fileName) . '.' . $fileExtension;
+                $dest_path = $uploadFileDir . $newFileName;
+                
+                if (move_uploaded_file($fileTmpPath, $dest_path)) {
+                    $coverPath = 'buku/' . $newFileName;
+                }
+            }
+        }
 
         if (!empty($judul) && !empty($penulis)) {
             $stmt = $conn->prepare("INSERT INTO buku (judul, penulis, kategori, stok, cover_path) VALUES (?, ?, ?, ?, ?)");
-            $stmt->bind_param("sssis", $judul, $penulis, $kategori, $stok, $cover);
+            $stmt->bind_param("sssis", $judul, $penulis, $kategori, $stok, $coverPath);
             $stmt->execute();
             $stmt->close();
             header("Location: admin-buku.php");
@@ -30,6 +53,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stok = (int)($_POST['stok'] ?? 0);
 
         if ($bukuID > 0 && !empty($judul)) {
+            // Cek apakah ada file cover baru yang di-upload saat edit
+            if (isset($_FILES['cover_file']) && $_FILES['cover_file']['error'] === UPLOAD_ERR_OK) {
+                $fileTmpPath = $_FILES['cover_file']['tmp_name'];
+                $fileName = $_FILES['cover_file']['name'];
+                $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+                
+                $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+                if (in_array($fileExtension, $allowedExtensions)) {
+                    $uploadFileDir = __DIR__ . '/buku/';
+                    if (!is_dir($uploadFileDir)) {
+                        mkdir($uploadFileDir, 0755, true);
+                    }
+                    $newFileName = md5(time() . $fileName) . '.' . $fileExtension;
+                    $dest_path = $uploadFileDir . $newFileName;
+                    
+                    if (move_uploaded_file($fileTmpPath, $dest_path)) {
+                        $coverPath = 'buku/' . $newFileName;
+                        $stmt = $conn->prepare("UPDATE buku SET judul = ?, penulis = ?, kategori = ?, stok = ?, cover_path = ? WHERE BukuID = ?");
+                        $stmt->bind_param("sssisi", $judul, $penulis, $kategori, $stok, $coverPath, $bukuID);
+                        $stmt->execute();
+                        $stmt->close();
+                        header("Location: admin-buku.php");
+                        exit;
+                    }
+                }
+            }
+
+            // Update tanpa ganti cover
             $stmt = $conn->prepare("UPDATE buku SET judul = ?, penulis = ?, kategori = ?, stok = ? WHERE BukuID = ?");
             $stmt->bind_param("sssii", $judul, $penulis, $kategori, $stok, $bukuID);
             $stmt->execute();
@@ -322,12 +373,12 @@ if ($query) {
         </div>
     </main>
 
-    <!-- MODAL FORM TAMBAH / EDIT BUKU -->
+    <!-- MODAL FORM TAMBAH / EDIT BUKU (DENGAN UPLOAD FILE) -->
     <div id="modalBuku" class="modal-overlay">
         <div class="modal-card">
             <h3 id="modalTitle" style="font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 16px;">Tambah Buku Baru</h3>
             
-            <form action="" method="POST">
+            <form action="" method="POST" enctype="multipart/form-data">
                 <input type="hidden" name="action" id="formAction" value="tambah">
                 <input type="hidden" name="buku_id" id="formBukuID" value="">
 
@@ -351,9 +402,10 @@ if ($query) {
                     <input type="number" name="stok" id="inputStok" placeholder="Contoh: 5" min="0" required>
                 </div>
 
-                <div class="modal-group" id="groupCover">
-                    <label>Path Cover (Opsional)</label>
-                    <input type="text" name="cover_path" id="inputCover" placeholder="buku/namafile.jpg">
+                <div class="modal-group">
+                    <label>File Cover Buku (Gambar)</label>
+                    <input type="file" name="cover_file" id="inputFileCover" accept="image/jpeg,image/png,image/webp" style="padding: 7px; cursor: pointer;">
+                    <small style="font-size: 11px; color: var(--muted); display: block; margin-top: 4px;">Format: JPG, PNG, atau WEBP.</small>
                 </div>
 
                 <div class="modal-actions">
@@ -401,7 +453,6 @@ if ($query) {
         const inputPenulis = document.getElementById('inputPenulis');
         const inputKategori = document.getElementById('inputKategori');
         const inputStok = document.getElementById('inputStok');
-        const groupCover = document.getElementById('groupCover');
 
         function bukaModalTambah() {
             modalTitle.textContent = "Tambah Buku Baru";
@@ -411,7 +462,7 @@ if ($query) {
             inputPenulis.value = "";
             inputKategori.value = "";
             inputStok.value = "";
-            groupCover.style.display = "block";
+            document.getElementById('inputFileCover').value = "";
             modal.style.display = "flex";
         }
 
@@ -423,7 +474,7 @@ if ($query) {
             inputPenulis.value = buku.penulis;
             inputKategori.value = buku.kategori;
             inputStok.value = buku.stok;
-            groupCover.style.display = "none"; // Sembunyikan saat edit agar fokus ke data teks
+            document.getElementById('inputFileCover').value = ""; // Reset file input
             modal.style.display = "flex";
         }
 
@@ -431,7 +482,6 @@ if ($query) {
             modal.style.display = "none";
         }
 
-        // Tutup modal jika klik di luar kotak modal
         window.onclick = function(event) {
             if (event.target == modal) {
                 tutupModal();
