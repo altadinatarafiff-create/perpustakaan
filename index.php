@@ -3,7 +3,7 @@ session_start();
 require_once __DIR__ . '/koneksi.php';
 
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
-    header("Location: login.php");
+    header("Location: landing.php");
     exit;
 }
 
@@ -142,8 +142,10 @@ if (
 
     $keperluan =
         trim(
-            $_POST['perlu'] ?? ''
+            $_POST['keperluan'] ?? ''
         );
+
+        $catatan = null;
 
     if (
         $nama === '' ||
@@ -175,31 +177,34 @@ if (
             'Menunggu';
 
         $stmt =
-            mysqli_prepare(
-                $conn,
-                "INSERT INTO kunjungan
-                (
-                    UserID,
-                    nama,
-                    kelas,
-                    tanggal_rencana,
-                    keperluan,
-                    status
-                )
-                VALUES (?, ?, ?, ?, ?, ?)"
-            );
+            $stmt =
+    mysqli_prepare(
+        $conn,
+        "INSERT INTO kunjungan
+        (
+            UserID,
+            nama,
+            kelas,
+            tgl_rencana,
+            keperluan,
+            status,
+            catatan
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?)"
+    );
 
         if ($stmt) {
 
             mysqli_stmt_bind_param(
                 $stmt,
-                "isssss",
+                "issssss",
                 $userID,
                 $nama,
                 $kelas,
                 $tanggal,
                 $keperluan,
-                $statusKunjungan
+                $statusKunjungan,
+                $catatan
             );
 
             if (
@@ -330,11 +335,478 @@ if ($userID > 0) {
     rel="stylesheet"
     href="style-skaju-murni.css?v=20261002-status"
 >
+<!-- DARK MODE -->
+<script>
+(function () {
+    const savedTheme = localStorage.getItem('theme');
+
+    const darkMode =
+        savedTheme === 'dark' ||
+        (
+            !savedTheme &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches
+        );
+
+    if (darkMode) {
+        document.documentElement.classList.add('dark-mode');
+    }
+})();
+</script>
+
+<style>
+/* =========================================================
+   DARK MODE - INDEX.PHP
+   ========================================================= */
+
+html.dark-mode {
+    background: #0F172A;
+}
+
+html.dark-mode body {
+    background: #0F172A !important;
+    color: #F1F5F9 !important;
+}
+
+/* HEADER */
+
+html.dark-mode .site-header {
+    background: rgba(15, 23, 42, .96) !important;
+    border-bottom-color: #334155 !important;
+}
+
+html.dark-mode .brand-title,
+html.dark-mode .brand-sub,
+html.dark-mode .main-nav a,
+html.dark-mode .profile-name {
+    color: #F1F5F9 !important;
+}
+
+html.dark-mode .main-nav a:hover {
+    color: #7DD3FC !important;
+}
+
+/* SECTION / CARD */
+
+html.dark-mode .hero-card,
+html.dark-mode .visit-card,
+html.dark-mode .visit-form,
+html.dark-mode .collab-card,
+html.dark-mode .rail-item,
+html.dark-mode .card,
+html.dark-mode .book-card {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+}
+
+/* Background putih umum */
+
+html.dark-mode section,
+html.dark-mode main {
+    background-color: #0F172A;
+}
+
+/* TEKS */
+
+html.dark-mode h1,
+html.dark-mode h2,
+html.dark-mode h3,
+html.dark-mode h4,
+html.dark-mode p,
+html.dark-mode label,
+html.dark-mode .section-title,
+html.dark-mode .hero-title,
+html.dark-mode .visit-title,
+html.dark-mode .rail-title,
+html.dark-mode .collab-title,
+html.dark-mode .book-title,
+html.dark-mode .book-name {
+    color: #F1F5F9 !important;
+}
+
+html.dark-mode .hero-desc,
+html.dark-mode .visit-sub,
+html.dark-mode .visit-list,
+html.dark-mode .collab-desc,
+html.dark-mode .rail-item-status,
+html.dark-mode .book-author,
+html.dark-mode .muted {
+    color: #94A3B8 !important;
+}
+
+/* LINK */
+
+html.dark-mode a {
+    color: #CBD5E1;
+}
+
+html.dark-mode a:hover {
+    color: #7DD3FC;
+}
+
+/* INPUT / SELECT / TEXTAREA */
+
+html.dark-mode input,
+html.dark-mode select,
+html.dark-mode textarea {
+    background: #1E293B !important;
+    color: #F1F5F9 !important;
+    border-color: #475569 !important;
+}
+
+html.dark-mode input::placeholder,
+html.dark-mode textarea::placeholder {
+    color: #94A3B8 !important;
+}
+
+html.dark-mode select option {
+    background: #1E293B;
+    color: #F1F5F9;
+}
+
+/* KARTU KUNJUNGAN */
+
+html.dark-mode .visit-note {
+    background: linear-gradient(
+        135deg,
+        #1E3A5F,
+        #0369A1
+    ) !important;
+}
+
+html.dark-mode .visit-note-desc {
+    color: #BAE6FD !important;
+}
+
+/* KARTU BUKU */
+
+html.dark-mode .rail-item {
+    box-shadow: none;
+}
+
+html.dark-mode .rail-item:hover,
+html.dark-mode .collab-card:hover {
+    border-color: #38BDF8 !important;
+}
+
+/* FOOTER */
+
+html.dark-mode .site-footer {
+    background: #0F172A !important;
+    border-top-color: #334155 !important;
+}
+
+html.dark-mode .footer-title {
+    color: #F1F5F9 !important;
+}
+
+html.dark-mode .footer-desc,
+html.dark-mode .footer-nav a {
+    color: #94A3B8 !important;
+}
+
+/* DARK MODE BUTTON */
+
+.theme-toggle {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 48px;
+    height: 48px;
+
+    border: 1px solid #CBD5E1;
+    border-radius: 50%;
+
+    background: #FFFFFF;
+    color: #1E3A5F;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 21px;
+    cursor: pointer;
+
+    z-index: 100;
+
+    box-shadow:
+        0 8px 20px rgba(0,0,0,.15);
+
+    transition:
+        .2s ease;
+}
+
+.theme-toggle:hover {
+    transform: scale(1.08);
+}
+
+html.dark-mode .theme-toggle {
+    background: #1E293B;
+    color: #FACC15;
+    border-color: #475569;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .theme-toggle {
+        right: 16px;
+        bottom: 16px;
+    }
+
+}
+
+/* =========================================================
+   DARK MODE - CARD INDEX.PHP
+   ========================================================= */
+
+//* =========================================================
+   DARK MODE INDEX - MENGIKUTI DASHBOARD ADMIN
+   ========================================================= */
+
+html.dark-mode body {
+    background: #0f172a !important;
+    color: #f1f5f9 !important;
+}
+
+/* Semua section utama */
+html.dark-mode .section,
+html.dark-mode main {
+    background: #0f172a !important;
+}
+
+/* =========================================================
+   PILIHAN PUSTAKAWAN
+   ========================================================= */
+
+/* Pembungkus seluruh bagian pilihan pustakawan */
+html.dark-mode #pilihan .picks {
+    background: #1e2a3d !important;
+    border-color: #34445c !important;
+}
+
+/* Bagian kiri */
+html.dark-mode #pilihan .picks-side {
+    background: #155e8a !important;
+    color: #ffffff !important;
+}
+
+/* Judul kecil */
+html.dark-mode #pilihan .picks-eyebrow {
+    color: #facc15 !important;
+}
+
+/* Judul utama */
+html.dark-mode #pilihan .picks-title {
+    color: #ffffff !important;
+}
+
+/* Deskripsi */
+html.dark-mode #pilihan .picks-desc {
+    color: #dbeafe !important;
+}
+
+/* Area kanan */
+html.dark-mode #pilihan .picks-grid-wrap {
+    background: #1e2a3d !important;
+    border-color: #34445c !important;
+}
+
+/* Card buku pilihan */
+html.dark-mode #pilihan .pick-card {
+    background: #1e2a3d !important;
+    border: 1px solid #34445c !important;
+    color: #f1f5f9 !important;
+    box-shadow: none !important;
+}
+
+/* Judul buku */
+html.dark-mode #pilihan .pick-card .pick-title {
+    color: #f8fafc !important;
+}
+
+/* Label */
+html.dark-mode #pilihan .pick-card .pick-label {
+    color: #94a3b8 !important;
+}
+
+/* Deskripsi buku */
+html.dark-mode #pilihan .pick-card .pick-desc {
+    color: #94a3b8 !important;
+}
+
+/* Link cek katalog */
+html.dark-mode #pilihan .pick-card .pick-link {
+    color: #93c5fd !important;
+}
+
+/* Hover card */
+html.dark-mode #pilihan .pick-card:hover {
+    background: #26364d !important;
+    border-color: #3b82f6 !important;
+}
+
+
+/* =========================================================
+   KATALOG CEPAT
+   ========================================================= */
+
+html.dark-mode #katalog {
+    background: #0f172a !important;
+}
+
+html.dark-mode #katalog .book-card {
+    background: #1e2a3d !important;
+    border-color: #34445c !important;
+    color: #f1f5f9 !important;
+    box-shadow: none !important;
+}
+
+html.dark-mode #katalog .book-title {
+    color: #f8fafc !important;
+}
+
+html.dark-mode #katalog .book-author {
+    color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   KOLABORASI
+   ========================================================= */
+
+html.dark-mode #kolaborasi .collab-card {
+    background: #1e2a3d !important;
+    border-color: #34445c !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark-mode #kolaborasi .collab-card h3,
+html.dark-mode #kolaborasi .collab-title {
+    color: #f8fafc !important;
+}
+
+html.dark-mode #kolaborasi .collab-card p,
+html.dark-mode #kolaborasi .collab-desc {
+    color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   BUKU BARU
+   ========================================================= */
+
+html.dark-mode #baru {
+    background: #0f172a !important;
+}
+
+html.dark-mode #baru .book-card {
+    background: #1e2a3d !important;
+    border-color: #34445c !important;
+    color: #f1f5f9 !important;
+}
+
+
+/* =========================================================
+   KUNJUNGAN
+   ========================================================= */
+
+html.dark-mode #kunjungan {
+    background: #0f172a !important;
+}
+
+html.dark-mode #kunjungan .visit-card,
+html.dark-mode #kunjungan .visit-form {
+    background: #1e2a3d !important;
+    border-color: #34445c !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark-mode #kunjungan h2,
+html.dark-mode #kunjungan h3,
+html.dark-mode #kunjungan .visit-title {
+    color: #f8fafc !important;
+}
+
+html.dark-mode #kunjungan p,
+html.dark-mode #kunjungan label {
+    color: #cbd5e1 !important;
+}
+
+html.dark-mode #kunjungan input,
+html.dark-mode #kunjungan textarea,
+html.dark-mode #kunjungan select {
+    background: #111827 !important;
+    color: #f8fafc !important;
+    border-color: #475569 !important;
+}
+
+
+/* =========================================================
+   HERO
+   ========================================================= */
+
+html.dark-mode .hero-card {
+    background: #1e2a3d !important;
+    border-color: #34445c !important;
+}
+
+html.dark-mode .hero-title {
+    color: #f8fafc !important;
+}
+
+html.dark-mode .hero-desc {
+    color: #cbd5e1 !important;
+}
+
+
+/* =========================================================
+   TEKS SECTION
+   ========================================================= */
+
+html.dark-mode .section-title {
+    color: #facc15 !important;
+}
+
+html.dark-mode .section-sub {
+    color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+html.dark-mode .site-footer {
+    background: #0b1120 !important;
+    border-top-color: #334155 !important;
+}
+
+html.dark-mode .footer-title {
+    color: #f8fafc !important;
+}
+
+html.dark-mode .footer-desc,
+html.dark-mode .footer-nav a {
+    color: #94a3b8 !important;
+}
+
+
+</style>
 
 </head>
 
 <body>
-
+<!-- DARK MODE BUTTON -->
+<button
+    type="button"
+    id="themeToggle"
+    class="theme-toggle"
+    onclick="toggleTheme()"
+    aria-label="Ganti mode tampilan"
+>
+    <span id="themeIcon">🌙</span>
+</button>
 <a href="#baru" class="skip-link">
     Lompat ke katalog
 </a>
@@ -1139,13 +1611,13 @@ if ($userID > 0) {
 
                 <div class="field">
 
-                    <label for="perlu">
+                    <label for="keperluan">
                         Keperluan
                     </label>
 
                     <input
-                        id="perlu"
-                        name="perlu"
+                        id="keperluan"
+                        name="keperluan"
                         type="text"
                         placeholder="Contoh: Pinjam untuk tugas"
                         required
@@ -1153,7 +1625,7 @@ if ($userID > 0) {
                     
 
                     <p
-                        id="e-perlu"
+                        id="e-keperluan"
                         class="field-error"
                     >
                         Pilih keperluan dulu.
@@ -2468,3 +2940,56 @@ show(0);
 
 </body>
 </html>
+<script>
+function updateThemeIcon() {
+
+    const icon =
+        document.getElementById('themeIcon');
+
+    if (!icon) return;
+
+    if (
+        document.documentElement
+            .classList
+            .contains('dark-mode')
+    ) {
+        icon.textContent = '☀️';
+    } else {
+        icon.textContent = '🌙';
+    }
+}
+
+
+function toggleTheme() {
+
+    const html =
+        document.documentElement;
+
+    const isDark =
+        html.classList.contains('dark-mode');
+
+    if (isDark) {
+
+        html.classList.remove('dark-mode');
+
+        localStorage.setItem(
+            'theme',
+            'light'
+        );
+
+    } else {
+
+        html.classList.add('dark-mode');
+
+        localStorage.setItem(
+            'theme',
+            'dark'
+        );
+    }
+
+    updateThemeIcon();
+}
+
+
+updateThemeIcon();
+</script>
