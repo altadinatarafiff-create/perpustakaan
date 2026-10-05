@@ -42,9 +42,30 @@
             document.documentElement.classList.remove('dark');
         }
     </script>
-</head>
-<body class="bg-white dark:bg-darkbg text-ink dark:text-darktext font-body antialiased selection:bg-navytint selection:text-navy transition-colors duration-300">
+</head> 
 
+<body class="bg-white dark:bg-darkbg text-ink dark:text-darktext font-body antialiased selection:bg-navytint selection:text-navy transition-colors duration-300">
+    <nav>
+        <div class="max-w-6xl mx-auto px-4 sm:px-4 py-6 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div>
+                    <img src="pic/logobuk.png" alt="" width="50px">
+                </div>
+                <div class="flex flex-col">
+                    <a href="#" class="font-display font-bold text-md text-navy dark:text-white">Perpustakaan Skaju</a>
+                    <a href="#" class="font-display font-extralight text-sm text-navy dark:text-white">Perpustakaan DIGITAL</a>
+                </div>
+            </div>
+            <div class="flex items-center gap-6">
+                <a href="#katalog" class="text-navy dark:text-white hover:underline">Katalog</a>
+                <a href="#program" class="text-navy dark:text-white hover:underline">Program</a>
+                <a href="#informasi" class="text-navy dark:text-white hover:underline">Informasi</a>
+            </div>
+            <div>
+                <a href="daftar.php" class="px-4 py-2 bg-accent dark:bg-orange-500 text-white font-semibold rounded-lg hover:bg-accentdark dark:hover:bg-orange-600 transition-colors">Daftar</a>
+                <a href="login.php" class="px-4 py-2 bg-accent dark:bg-orange-500 text-white font-semibold rounded-lg hover:bg-accentdark dark:hover:bg-orange-600 transition-colors">Login</a>
+            </div>
+    </nav>
     <div class="fixed top-4 right-4 z-50">
         <button id="themeToggle" onclick="toggleTheme()" class="p-3 bg-white dark:bg-darkcard text-navy dark:text-yellow-400 border border-line dark:border-darkborder rounded-full shadow-lg hover:scale-105 transition-all flex items-center justify-center focus:outline-none" aria-label="Toggle Mode">
             <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
