@@ -21,7 +21,6 @@
                         line: '#E2DDD3',
                         ink: '#1A202C',
                         muted: '#4A5568',
-                        // Warna tambahan khusus Dark Mode
                         darkbg: '#0F172A',
                         darkcard: '#1E293B',
                         darkborder: '#334155',
@@ -37,7 +36,6 @@
         }
     </script>
     <script>
-        // Inisialisasi Tema sebelum konten dimuat untuk mencegah efek 'flicker'
         if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
         } else {
@@ -47,14 +45,11 @@
 </head>
 <body class="bg-white dark:bg-darkbg text-ink dark:text-darktext font-body antialiased selection:bg-navytint selection:text-navy transition-colors duration-300">
 
-    <!-- Tombol Toggle Mode Terang/Gelap -->
     <div class="fixed top-4 right-4 z-50">
         <button id="themeToggle" onclick="toggleTheme()" class="p-3 bg-white dark:bg-darkcard text-navy dark:text-yellow-400 border border-line dark:border-darkborder rounded-full shadow-lg hover:scale-105 transition-all flex items-center justify-center focus:outline-none" aria-label="Toggle Mode">
-            <!-- Ikon Matahari (Tampil saat Dark Mode) -->
             <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
-            <!-- Ikon Bulan (Tampil saat Light Mode) -->
             <svg id="moonIcon" class="w-5 h-5 block dark:hidden text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
             </svg>
@@ -298,7 +293,6 @@
         </section>
     </main>
 
-    <!-- Modal Detail Buku -->
     <div id="bookModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50 backdrop-blur-sm">
         <div class="bg-white dark:bg-darkcard dark:text-white rounded-2xl max-w-md w-full p-6 relative border dark:border-darkborder">
             <button onclick="closeBookModal()" class="absolute top-4 right-4 text-muted dark:text-darkmuted hover:text-navy dark:hover:text-white">
@@ -334,7 +328,6 @@
     </footer>
 
     <script>
-        // Fungsi Toggle Mode Terang/Gelap
         function toggleTheme() {
             if (document.documentElement.classList.contains('dark')) {
                 document.documentElement.classList.remove('dark');
