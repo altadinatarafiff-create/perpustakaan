@@ -205,6 +205,70 @@ if ($stmtTransaksi) {
             --line: #334155;
         }
 
+        /* Tombol tema: ringkas, rapi, dan tetap terlihat di atas konten */
+        .theme-toggle {
+            position: fixed;
+            top: 92px;
+            right: 24px;
+            z-index: 100;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 44px;
+            padding: 0 15px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--card-bg);
+            color: var(--ink);
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+            font: 600 12px/1 var(--font-body);
+            cursor: pointer;
+            transition: background-color .25s ease, color .25s ease,
+                        border-color .25s ease, box-shadow .25s ease,
+                        transform .25s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(37, 99, 235, 0.18);
+            border-color: #93c5fd;
+        }
+
+        .theme-toggle:focus-visible {
+            outline: 3px solid rgba(59, 130, 246, .35);
+            outline-offset: 3px;
+        }
+
+        .theme-icon {
+            width: 18px;
+            height: 18px;
+            flex: 0 0 18px;
+        }
+
+        #sunIcon { display: none; }
+        .dark #moonIcon { display: none; }
+        .dark #sunIcon { display: block; }
+        .dark .theme-toggle {
+            color: #fbbf24;
+            border-color: #475569;
+            background: #1e293b;
+        }
+
+        @media (max-width: 600px) {
+            .theme-toggle {
+                top: 82px;
+                right: 14px;
+                min-height: 40px;
+                padding: 0 12px;
+                gap: 7px;
+            }
+
+            .theme-label {
+                font-size: 11px;
+            }
+        }
+
         body {
             background: var(--bg-body) !important;
             color: var(--ink) !important;
@@ -388,30 +452,25 @@ if ($stmtTransaksi) {
 
 <body>
 
-    <!-- Tombol Dark Mode -->
-    <div style="position:fixed; top:20px; right:20px; z-index:99;">
-        <button
-            id="themeToggle"
-            onclick="toggleTheme()"
-            class="p-3 bg-white dark:bg-slate-800 text-blue-600 dark:text-yellow-400 border border-blue-200 dark:border-slate-700 rounded-full shadow-lg hover:scale-105 transition-all flex items-center justify-center focus:outline-none"
-            aria-label="Ganti mode tampilan"
-            style="width:45px; height:45px; cursor:pointer; border-radius:50%; border:1px solid #dbeafe; background:var(--card-bg);">
-
-            <svg id="sunIcon" class="hidden dark:block" fill="none"
-                stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
-
-            <svg id="moonIcon" class="block dark:hidden" fill="none"
-                stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-            </svg>
-        </button>
-    </div>
+    <!-- Tombol Tema -->
+    <button
+        type="button"
+        id="themeToggle"
+        class="theme-toggle"
+        onclick="toggleTheme()"
+        aria-label="Aktifkan tema gelap"
+        title="Ganti tema">
+        <svg id="moonIcon" class="theme-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20.35 15.35A9 9 0 0 1 8.65 3.65 9 9 0 1 0 20.35 15.35Z"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <svg id="sunIcon" class="theme-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2.5 12h2M19.5 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span id="themeLabel" class="theme-label">Mode Gelap</span>
+    </button>
 
     <?php
     $siswaNama = $username;
@@ -648,15 +707,33 @@ if ($stmtTransaksi) {
     </footer>
 
     <script>
-        function toggleTheme() {
-            if (document.documentElement.classList.contains('dark')) {
-                document.documentElement.classList.remove('dark');
-                localStorage.theme = 'light';
-            } else {
-                document.documentElement.classList.add('dark');
-                localStorage.theme = 'dark';
-            }
+        function syncThemeButton() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const button = document.getElementById('themeToggle');
+            const label = document.getElementById('themeLabel');
+
+            if (!button || !label) return;
+
+            label.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+            button.setAttribute(
+                'aria-label',
+                isDark ? 'Aktifkan tema terang' : 'Aktifkan tema gelap'
+            );
+            button.setAttribute(
+                'title',
+                isDark ? 'Beralih ke tema terang' : 'Beralih ke tema gelap'
+            );
         }
+
+        function toggleTheme() {
+            const root = document.documentElement;
+            const isDark = root.classList.toggle('dark');
+
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            syncThemeButton();
+        }
+
+        document.addEventListener('DOMContentLoaded', syncThemeButton);
     </script>
 
 </body>
