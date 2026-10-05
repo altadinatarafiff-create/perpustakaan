@@ -224,7 +224,7 @@
                     <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="remaja" onclick="openBookModal('Wonder', 'Fiksi Motivasi', 'R.J. Palacio', 'Tersedia', 'buku/buku-10.jpg')">
                         <div class="relative">
                             <span class="absolute top-2 right-2 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Tersedia</span>
-                            <img src="buku/buku-010.jpg" alt="Wonder" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=Wonder'">
+                            <img src="buku/buku-10.jpg" alt="Wonder" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=Wonder'">
                         </div>
                         <div class="mt-3">
                             <h4 class="book-title font-display font-bold text-sm leading-snug dark:text-white">Wonder</h4>
