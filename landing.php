@@ -85,16 +85,16 @@
                 </div>
                 <div class="grid grid-cols-3 gap-3">
                     <div class="space-y-3">
-                        <img src="perpus-images/buku-01.jpg" alt="Cover Harry Potter" class="w-full h-48 sm:h-64 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+1'">
-                        <img src="perpus-images/buku-02.jpg" alt="Cover The Hobbit" class="w-full h-36 sm:h-48 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+2'">
+                        <img src="buku/buku-07.jpg" alt="Cover Harry Potter" class="w-full h-48 sm:h-64 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+1'">
+                        <img src="buku/buku-02.jpg" alt="Cover The Hobbit" class="w-full h-36 sm:h-48 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+2'">
                     </div>
                     <div class="space-y-3 pt-6">
-                        <img src="perpus-images/buku-03.jpg" alt="Cover Mockingbird" class="w-full h-36 sm:h-48 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+3'">
-                        <img src="perpus-images/buku-05.jpg" alt="Cover Little Prince" class="w-full h-48 sm:h-64 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+4'">
+                        <img src="buku/buku-03.jpg" alt="Cover Mockingbird" class="w-full h-36 sm:h-48 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+3'">
+                        <img src="buku/buku-05.jpg" alt="Cover Little Prince" class="w-full h-48 sm:h-64 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+4'">
                     </div>
                     <div class="space-y-3">
-                        <img src="perpus-images/buku-08.jpg" alt="Cover Matilda" class="w-full h-48 sm:h-64 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+5'">
-                        <img src="perpus-images/buku-10.jpg" alt="Cover Wonder" class="w-full h-36 sm:h-48 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+6'">
+                        <img src="buku/buku-08.jpg" alt="Cover Matilda" class="w-full h-48 sm:h-64 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+5'">
+                        <img src="buku/buku-10.jpg" alt="Cover Wonder" class="w-full h-36 sm:h-48 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+6'">
                     </div>
                 </div>
             </div>
@@ -150,10 +150,10 @@
                 </div>
 
                 <div id="bookGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="fiksi" onclick="openBookModal('Harry Potter', 'Fiksi / Fantasi', 'J.K. Rowling', 'Tersedia', 'perpus-images/buku-01.jpg')">
+                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="fiksi" onclick="openBookModal('Harry Potter', 'Fiksi / Fantasi', 'J.K. Rowling', 'Tersedia', 'buku/buku-01.jpg')">
                         <div class="relative">
                             <span class="absolute top-2 right-2 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Tersedia</span>
-                            <img src="perpus-images/buku-01.jpg" alt="Harry Potter" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=Harry+Potter'">
+                            <img src="buku/buku-02.jpg" alt="Harry Potter" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=Harry+Potter'">
                         </div>
                         <div class="mt-3">
                             <h4 class="book-title font-display font-bold text-sm leading-snug dark:text-white">Harry Potter</h4>
@@ -161,10 +161,10 @@
                         </div>
                     </div>
 
-                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="fiksi" onclick="openBookModal('The Hobbit', 'Fiksi / Adventure', 'J.R.R. Tolkien', 'Tersedia', 'perpus-images/buku-02.jpg')">
+                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="fiksi" onclick="openBookModal('The Hobbit', 'Fiksi / Adventure', 'J.R.R. Tolkien', 'Tersedia', 'buku/buku-02.jpg')">
                         <div class="relative">
                             <span class="absolute top-2 right-2 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Tersedia</span>
-                            <img src="perpus-images/buku-02.jpg" alt="The Hobbit" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=The+Hobbit'">
+                            <img src="buku/buku-03.jpg" alt="The Hobbit" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=The+Hobbit'">
                         </div>
                         <div class="mt-3">
                             <h4 class="book-title font-display font-bold text-sm leading-snug dark:text-white">The Hobbit</h4>
@@ -172,10 +172,10 @@
                         </div>
                     </div>
 
-                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="klasik" onclick="openBookModal('To Kill a Mockingbird', 'Sastra / Klasik', 'Harper Lee', 'Dipinjam', 'perpus-images/buku-03.jpg')">
+                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="klasik" onclick="openBookModal('To Kill a Mockingbird', 'Sastra / Klasik', 'Harper Lee', 'Dipinjam', 'buku/buku-03.jpg')">
                         <div class="relative">
                             <span class="absolute top-2 right-2 bg-amber-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Dipinjam</span>
-                            <img src="perpus-images/buku-03.jpg" alt="To Kill a Mockingbird" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=Mockingbird'">
+                            <img src="buku/buku-04.jpg" alt="To Kill a Mockingbird" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=Mockingbird'">
                         </div>
                         <div class="mt-3">
                             <h4 class="book-title font-display font-bold text-sm leading-snug dark:text-white">Mockingbird</h4>
@@ -183,10 +183,10 @@
                         </div>
                     </div>
 
-                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="klasik" onclick="openBookModal('The Little Prince', 'Klasik / Dongeng', 'Antoine de Saint-Exupéry', 'Tersedia', 'perpus-images/buku-05.jpg')">
+                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="klasik" onclick="openBookModal('The Little Prince', 'Klasik / Dongeng', 'Antoine de Saint-Exupéry', 'Tersedia', 'buku/buku-05.jpg')">
                         <div class="relative">
                             <span class="absolute top-2 right-2 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Tersedia</span>
-                            <img src="perpus-images/buku-05.jpg" alt="The Little Prince" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=Little+Prince'">
+                            <img src="buku/buku-06.jpg" alt="The Little Prince" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=Little+Prince'">
                         </div>
                         <div class="mt-3">
                             <h4 class="book-title font-display font-bold text-sm leading-snug dark:text-white">Little Prince</h4>
@@ -194,10 +194,14 @@
                         </div>
                     </div>
 
-                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="remaja" onclick="openBookModal('Matilda', 'Anak & Remaja', 'Roald Dahl', 'Tersedia', 'perpus-images/buku-08.jpg')">
+                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="remaja" onclick="openBookModal('Matilda', 'Anak & Remaja', 'Roald Dahl', 'Tersedia', 'buku/buku-08.jpg')">
                         <div class="relative">
                             <span class="absolute top-2 right-2 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Tersedia</span>
+<<<<<<< HEAD
                             <img src="perpus-images/buku-08.jpg" alt="Matilda" class="w-full h-44 object-cover rounded-lg" onerror="this.src='buku-08.jpg'">
+=======
+                            <img src="buku/buku-09.jpg" alt="Matilda" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=Matilda'">
+>>>>>>> 0863854f9f87294a443e044cc75785ea6da44c08
                         </div>
                         <div class="mt-3">
                             <h4 class="book-title font-display font-bold text-sm leading-snug dark:text-white">Matilda</h4>
@@ -205,10 +209,10 @@
                         </div>
                     </div>
 
-                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="remaja" onclick="openBookModal('Wonder', 'Fiksi Motivasi', 'R.J. Palacio', 'Tersedia', 'perpus-images/buku-10.jpg')">
+                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="remaja" onclick="openBookModal('Wonder', 'Fiksi Motivasi', 'R.J. Palacio', 'Tersedia', 'buku/buku-10.jpg')">
                         <div class="relative">
                             <span class="absolute top-2 right-2 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Tersedia</span>
-                            <img src="perpus-images/buku-10.jpg" alt="Wonder" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=Wonder'">
+                            <img src="buku/buku-010.jpg" alt="Wonder" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=Wonder'">
                         </div>
                         <div class="mt-3">
                             <h4 class="book-title font-display font-bold text-sm leading-snug dark:text-white">Wonder</h4>
