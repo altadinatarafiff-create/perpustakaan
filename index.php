@@ -504,61 +504,146 @@ html.dark-mode .footer-nav a {
     color: #94A3B8 !important;
 }
 
-/* DARK MODE BUTTON */
+/* ================================
+   DARK MODE BUTTON
+   ================================ */
+
+.theme-toggle-wrap {
+    position: fixed;
+    top: 66px;
+    right: 14px;
+
+    width: 54px;
+    height: 54px;
+
+    z-index: 99999;
+
+    margin: 0;
+    padding: 0;
+
+    display: block;
+
+    pointer-events: none;
+}
 
 .theme-toggle {
-    position: fixed;
-    right: 24px;
-    bottom: 24px;
-    width: 48px;
-    height: 48px;
+    pointer-events: auto !important;
+}
+.theme-toggle {
+    position: absolute;
+    right: 85px;
+    top: 50%;
+    transform: translateY(-50%);
 
-    border: 1px solid #CBD5E1;
+    width: 64px;
+    height: 64px;
+
     border-radius: 50%;
+    border: 1px solid #d7e2ef;
 
-    background: #FFFFFF;
-    color: #1E3A5F;
+    background: #ffffff;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    font-size: 21px;
     cursor: pointer;
+    z-index: 9999;
 
-    z-index: 100;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+
+    transition: 0.25s ease;
+}
+.theme-toggle:hover {
+    transform: scale(1.05);
+}
+
+
+/* ICON */
+
+.theme-icon {
+    width: 26px;
+    height: 26px;
+
+    min-width: 26px;
+    max-width: 26px;
+
+    min-height: 26px;
+    max-height: 26px;
+
+    display: block;
+}
+
+
+/* DARK MODE = MATAHARI */
+
+html.dark-mode .sun-icon {
+    display: block;
+    color: #FDBA3B;
+}
+
+html.dark-mode .moon-icon {
+    display: none;
+}
+
+
+/* LIGHT MODE = BULAN */
+
+html:not(.dark-mode) .sun-icon {
+    display: none;
+}
+
+html:not(.dark-mode) .moon-icon {
+    display: block;
+    color: #111827;
+}
+
+
+/* LIGHT MODE BUTTON */
+
+html:not(.dark-mode) .theme-toggle {
+    background: #ffffff;
+    border-color: #d9e2ec;
 
     box-shadow:
-        0 8px 20px rgba(0,0,0,.15);
-
-    transition:
-        .2s ease;
+        0 5px 18px rgba(15, 23, 42, 0.15);
 }
 
-.theme-toggle:hover {
-    transform: scale(1.08);
-}
-
-html.dark-mode .theme-toggle {
-    background: #1E293B;
-    color: #FACC15;
-    border-color: #475569;
-}
 
 /* MOBILE */
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
 
-    .theme-toggle {
-        right: 16px;
-        bottom: 16px;
+    .theme-toggle-wrap {
+        top: 68px;
+        right: 10px;
+
+        width: 52px;
+        height: 52px;
     }
 
-}
+    .theme-toggle {
+        width: 52px;
+        height: 52px;
 
-/* =========================================================
-   DARK MODE - CARD INDEX.PHP
-   ========================================================= */
+        min-width: 52px;
+        max-width: 52px;
+
+        min-height: 52px;
+        max-height: 52px;
+    }
+
+    .theme-icon {
+        width: 25px;
+        height: 25px;
+
+        min-width: 25px;
+        max-width: 25px;
+
+        min-height: 25px;
+        max-height: 25px;
+    }
+}
 
 /* =========================================================
    DARK MODE INDEX - MENGIKUTI DASHBOARD ADMIN
@@ -791,25 +876,251 @@ html.dark-mode .footer-nav a {
     color: #94a3b8 !important;
 }
 
+/* =========================================================
+   POSISI TOMBOL DARK MODE - POJOK KANAN
+   ========================================================= */
 
+#theme-toggle,
+#dark-mode-toggle,
+.dark-mode-toggle,
+.theme-toggle {
+    position: fixed !important;
+    top: 75px !important;
+    right: 10px !important;
+
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+    min-height: 52px !important;
+
+    border-radius: 50% !important;
+
+    z-index: 99999 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    cursor: pointer !important;
+
+    background: #ffffff !important;
+    color: #0f172a !important;
+
+    border: 1px solid #dbe5f0 !important;
+
+    box-shadow:
+        0 4px 15px rgba(15, 23, 42, 0.18) !important;
+}
+/* ICON */
+
+.theme-icon {
+    width: 26px !important;
+    height: 26px !important;
+
+    min-width: 26px !important;
+    max-width: 26px !important;
+
+    min-height: 26px !important;
+    max-height: 26px !important;
+}
+
+
+/* LIGHT MODE */
+
+html:not(.dark-mode) .theme-toggle {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border-color: #d9e2ec !important;
+}
+
+
+/* DARK MODE */
+
+html.dark-mode .theme-toggle {
+    background: #172033 !important;
+    color: #facc15 !important;
+    border-color: #355071 !important;
+
+    box-shadow:
+        0 4px 18px rgba(0, 0, 0, 0.35) !important;
+}
+
+
+/* =========================================================
+   MOBILE - TETAP POJOK KANAN
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    #theme-toggle,
+    #dark-mode-toggle,
+    .dark-mode-toggle,
+    .theme-toggle {
+        top: 78px !important;
+
+        right: 10px !important;
+
+        width: 58px !important;
+        height: 58px !important;
+
+        min-width: 58px !important;
+        min-height: 58px !important;
+
+        font-size: 24px !important;
+    }
+
+    .theme-icon {
+        width: 25px !important;
+        height: 25px !important;
+
+        min-width: 25px !important;
+        max-width: 25px !important;
+
+        min-height: 25px !important;
+        max-height: 25px !important;
+    }
+}
+
+/* =========================================================
+   DARK MODE - SLIDER BAR HERO
+   ========================================================= */
+
+html.dark-mode .slider-bar {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+html.dark-mode .arrow-btn {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #475569 !important;
+}
+
+html.dark-mode .arrow-btn:hover {
+    background: #334155 !important;
+    color: #ffffff !important;
+}
+
+html.dark-mode .dot-btn {
+    background: transparent !important;
+}
+
+html.dark-mode .dot-indicator {
+    background: #475569 !important;
+}
+
+html.dark-mode .dot-btn.active .dot-indicator {
+    background: #2563eb !important;
+}
+
+.dark-mode .pill.pill-accent {
+    background: #000000 !important;
+}
 </style>
 
 </head>
 
 <body>
 <!-- DARK MODE BUTTON -->
-<button
-    type="button"
-    id="themeToggle"
-    class="theme-toggle"
-    onclick="toggleTheme()"
-    aria-label="Ganti mode tampilan"
->
-    <span id="themeIcon">🌙</span>
-</button>
-<a href="#baru" class="skip-link">
-    Lompat ke katalog
-</a>
+<!-- ==================== DARK MODE TOGGLE ==================== -->
+<div class="theme-toggle-wrap">
+    <button
+        id="themeToggle"
+        type="button"
+        onclick="toggleTheme()"
+        class="theme-toggle"
+        aria-label="Ganti mode tampilan"
+    >
+
+        <!-- ICON MATAHARI -->
+        <svg
+            id="sunIcon"
+            class="theme-icon sun-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+        >
+            <circle
+                cx="12"
+                cy="12"
+                r="4"
+                fill="currentColor"
+            />
+
+            <path
+                d="M12 2V4"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M12 20V22"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M4.93 4.93L6.34 6.34"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M17.66 17.66L19.07 19.07"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M2 12H4"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M20 12H22"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M4.93 19.07L6.34 17.66"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M17.66 6.34L19.07 4.93"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+        </svg>
+
+
+        <!-- ICON BULAN -->
+        <svg
+            id="moonIcon"
+            class="theme-icon moon-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+        >
+            <path
+                d="M21 12.79C20.37 17.4 16.4 21 11.61 21C6.39 21 2.16 16.77 2.16 11.55C2.16 6.76 5.76 2.79 10.37 2.16C9.37 3.5 8.78 5.16 8.78 6.96C8.78 11.38 12.36 14.96 16.78 14.96C18.58 14.96 20.24 14.37 21.58 13.37C21.4 13.17 21.21 12.98 21 12.79Z"
+                fill="currentColor"
+            />
+        </svg>
+
+    </button>
+</div>
 
 <?php require __DIR__ . '/navbaruser.php'; ?>
 
@@ -1119,161 +1430,6 @@ html.dark-mode .footer-nav a {
 
 
 <!-- ==================== KATALOG ==================== -->
-
-<!-- <section
-    id="katalog"
-    class="section"
->
-
-    <div class="container">
-
-        <div class="section-head">
-
-            <div>
-
-                <h2 class="section-title">
-                    Katalog cepat
-                </h2>
-
-                <p class="section-sub">
-                    Ketik judul atau penulis
-                    untuk mencari buku.
-                </p>
-
-            </div>
-
-            <button
-                id="reset-btn"
-                type="button"
-                class="link-more hidden"
-            >
-                Atur ulang
-            </button>
-
-        </div>
-
-
-        <form
-            id="search-form"
-            class="search-form"
-        >
-
-            <label
-                for="q"
-                class="sr-only"
-            >
-                Cari buku
-            </label>
-
-            <input
-                id="q"
-                class="search-input"
-                type="search"
-                placeholder="Contoh: judul atau nama penulis"
-                autocomplete="off"
-            >
-
-            <button
-                type="submit"
-                class="search-btn on-dark"
-            >
-                Cari buku
-            </button>
-
-        </form>
-
-
-        <div
-            class="filter-group"
-            role="group"
-        >
-
-            <button
-                type="button"
-                data-cat="semua"
-                class="cat-btn active"
-            >
-                Semua
-            </button>
-
-            <button
-                type="button"
-                data-cat="fiksi"
-                class="cat-btn"
-            >
-                Fiksi Populer
-            </button>
-
-            <button
-                type="button"
-                data-cat="klasik"
-                class="cat-btn"
-            >
-                Klasik dan Tugas
-            </button>
-
-            <button
-                type="button"
-                data-cat="anak"
-                class="cat-btn"
-            >
-                Bacaan Anak
-            </button>
-
-        </div>
-
-
-        <p
-            id="count"
-            class="count"
-        ></p>
-
-
-        <div
-            id="grid"
-            class="book-grid"
-        ></div>
-
-
-        <div class="catalog-more">
-
-            <a
-                href="katalog.php"
-                class="link-more"
-            >
-                Lihat semua buku →
-            </a>
-
-        </div>
-
-
-        <div
-            id="empty"
-            class="empty hidden"
-        >
-
-            <p class="empty-title">
-                Tidak ketemu.
-            </p>
-
-            <p class="empty-sub">
-                Coba kata lebih pendek
-                atau tanya pustakawan.
-            </p>
-
-            <button
-                id="empty-reset"
-                type="button"
-                class="btn btn-primary on-dark"
-            >
-                Tampilkan semua
-            </button>
-
-        </div>
-
-    </div>
-
-</section> -->
 
 
 <!-- ==================== PILIHAN PUSTAKAWAN ==================== -->
@@ -2798,61 +2954,61 @@ dots.forEach(
 
 /* ==================== MOBILE MENU ==================== */
 
-const menuBtn =
-    document.getElementById(
-        'menu-btn'
+/* ==================== MOBILE MENU ==================== */
+
+const menuBtn = 
+    document.getElementById( 
+        'menu-btn' 
+    ); 
+
+
+const mobileMenu = 
+    document.getElementById( 
+        'menu-mobile' 
+    ); 
+
+
+function setMenu(open) 
+{ 
+    mobileMenu.classList.toggle( 
+        'open', 
+        open 
+    ); 
+
+
+    menuBtn.setAttribute( 
+        'aria-expanded', 
+        String(open) 
+    ); 
+} 
+
+
+menuBtn.addEventListener( 
+    'click', 
+    () => { 
+
+        setMenu( 
+            !mobileMenu.classList.contains( 
+                'open' 
+            ) 
+        ); 
+
+    } 
+); 
+
+
+mobileMenu 
+    .querySelectorAll('a') 
+    .forEach( 
+        a => { 
+
+            a.addEventListener( 
+                'click', 
+                () => setMenu(false) 
+            ); 
+
+        } 
     );
-
-
-const mobileMenu =
-    document.getElementById(
-        'menu-mobile'
-    );
-
-
-function setMenu(open)
-{
-    mobileMenu.classList.toggle(
-        'open',
-        open
-    );
-
-
-    menuBtn.setAttribute(
-        'aria-expanded',
-        String(open)
-    );
-}
-
-
-menuBtn.addEventListener(
-    'click',
-    () => {
-
-        setMenu(
-            !mobileMenu.classList.contains(
-                'open'
-            )
-        );
-
-    }
-);
-
-
-mobileMenu
-    .querySelectorAll('a')
-    .forEach(
-        a => {
-
-            a.addEventListener(
-                'click',
-                () => setMenu(false)
-            );
-
-        }
-    );
-
-
 /* ==================== VALIDASI KUNJUNGAN ==================== */
 
 const nama =
@@ -2875,7 +3031,7 @@ const tanggal =
 
 const perlu =
     document.getElementById(
-        'perlu'
+        'keperluan'
     );
 
 
