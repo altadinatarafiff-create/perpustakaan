@@ -1012,6 +1012,10 @@ html.dark-mode .dot-indicator {
 html.dark-mode .dot-btn.active .dot-indicator {
     background: #2563eb !important;
 }
+
+.dark-mode .pill.pill-accent {
+    background: #000000 !important;
+}
 </style>
 
 </head>
@@ -1426,161 +1430,6 @@ html.dark-mode .dot-btn.active .dot-indicator {
 
 
 <!-- ==================== KATALOG ==================== -->
-
-<!-- <section
-    id="katalog"
-    class="section"
->
-
-    <div class="container">
-
-        <div class="section-head">
-
-            <div>
-
-                <h2 class="section-title">
-                    Katalog cepat
-                </h2>
-
-                <p class="section-sub">
-                    Ketik judul atau penulis
-                    untuk mencari buku.
-                </p>
-
-            </div>
-
-            <button
-                id="reset-btn"
-                type="button"
-                class="link-more hidden"
-            >
-                Atur ulang
-            </button>
-
-        </div>
-
-
-        <form
-            id="search-form"
-            class="search-form"
-        >
-
-            <label
-                for="q"
-                class="sr-only"
-            >
-                Cari buku
-            </label>
-
-            <input
-                id="q"
-                class="search-input"
-                type="search"
-                placeholder="Contoh: judul atau nama penulis"
-                autocomplete="off"
-            >
-
-            <button
-                type="submit"
-                class="search-btn on-dark"
-            >
-                Cari buku
-            </button>
-
-        </form>
-
-
-        <div
-            class="filter-group"
-            role="group"
-        >
-
-            <button
-                type="button"
-                data-cat="semua"
-                class="cat-btn active"
-            >
-                Semua
-            </button>
-
-            <button
-                type="button"
-                data-cat="fiksi"
-                class="cat-btn"
-            >
-                Fiksi Populer
-            </button>
-
-            <button
-                type="button"
-                data-cat="klasik"
-                class="cat-btn"
-            >
-                Klasik dan Tugas
-            </button>
-
-            <button
-                type="button"
-                data-cat="anak"
-                class="cat-btn"
-            >
-                Bacaan Anak
-            </button>
-
-        </div>
-
-
-        <p
-            id="count"
-            class="count"
-        ></p>
-
-
-        <div
-            id="grid"
-            class="book-grid"
-        ></div>
-
-
-        <div class="catalog-more">
-
-            <a
-                href="katalog.php"
-                class="link-more"
-            >
-                Lihat semua buku →
-            </a>
-
-        </div>
-
-
-        <div
-            id="empty"
-            class="empty hidden"
-        >
-
-            <p class="empty-title">
-                Tidak ketemu.
-            </p>
-
-            <p class="empty-sub">
-                Coba kata lebih pendek
-                atau tanya pustakawan.
-            </p>
-
-            <button
-                id="empty-reset"
-                type="button"
-                class="btn btn-primary on-dark"
-            >
-                Tampilkan semua
-            </button>
-
-        </div>
-
-    </div>
-
-</section> -->
 
 
 <!-- ==================== PILIHAN PUSTAKAWAN ==================== -->
@@ -3105,61 +2954,61 @@ dots.forEach(
 
 /* ==================== MOBILE MENU ==================== */
 
-const menuBtn =
-    document.getElementById(
-        'menu-btn'
+/* ==================== MOBILE MENU ==================== */
+
+const menuBtn = 
+    document.getElementById( 
+        'menu-btn' 
+    ); 
+
+
+const mobileMenu = 
+    document.getElementById( 
+        'menu-mobile' 
+    ); 
+
+
+function setMenu(open) 
+{ 
+    mobileMenu.classList.toggle( 
+        'open', 
+        open 
+    ); 
+
+
+    menuBtn.setAttribute( 
+        'aria-expanded', 
+        String(open) 
+    ); 
+} 
+
+
+menuBtn.addEventListener( 
+    'click', 
+    () => { 
+
+        setMenu( 
+            !mobileMenu.classList.contains( 
+                'open' 
+            ) 
+        ); 
+
+    } 
+); 
+
+
+mobileMenu 
+    .querySelectorAll('a') 
+    .forEach( 
+        a => { 
+
+            a.addEventListener( 
+                'click', 
+                () => setMenu(false) 
+            ); 
+
+        } 
     );
-
-
-const mobileMenu =
-    document.getElementById(
-        'menu-mobile'
-    );
-
-
-function setMenu(open)
-{
-    mobileMenu.classList.toggle(
-        'open',
-        open
-    );
-
-
-    menuBtn.setAttribute(
-        'aria-expanded',
-        String(open)
-    );
-}
-
-
-menuBtn.addEventListener(
-    'click',
-    () => {
-
-        setMenu(
-            !mobileMenu.classList.contains(
-                'open'
-            )
-        );
-
-    }
-);
-
-
-mobileMenu
-    .querySelectorAll('a')
-    .forEach(
-        a => {
-
-            a.addEventListener(
-                'click',
-                () => setMenu(false)
-            );
-
-        }
-    );
-
-
 /* ==================== VALIDASI KUNJUNGAN ==================== */
 
 const nama =
@@ -3182,7 +3031,7 @@ const tanggal =
 
 const perlu =
     document.getElementById(
-        'perlu'
+        'keperluan'
     );
 
 
