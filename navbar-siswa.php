@@ -1,11 +1,17 @@
+
 <?php
 $siswaNama = $siswaNama ?? ($_SESSION['username'] ?? 'Siswa');
 $activePage = $activePage ?? 'dashboard';
 
 $menuSiswa = [
+    'beranda' => [
+        'label' => 'Beranda',
+        'icon' => '⌂',
+        'url' => 'index.php'
+    ],
     'dashboard' => [
         'label' => 'Dashboard',
-        'icon' => '⌂',
+        'icon' => '▦',
         'url' => 'dashboard_siswa.php'
     ],
     'buku' => [
@@ -30,7 +36,7 @@ $menuSiswa = [
     ]
 ];
 
-$inisialSiswa = strtoupper(substr($siswaNama, 0, 1));
+$inisialSiswa = strtoupper(substr(trim($siswaNama), 0, 1));
 ?>
 
 <style>
@@ -43,11 +49,18 @@ $inisialSiswa = strtoupper(substr($siswaNama, 0, 1));
         border-bottom: 1px solid #dbeafe;
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
+        box-sizing: border-box;
     }
 
     .dark .student-navbar {
         background: rgba(30, 41, 59, .94);
         border-color: #334155;
+    }
+
+    .student-navbar *,
+    .student-navbar *::before,
+    .student-navbar *::after {
+        box-sizing: border-box;
     }
 
     .student-navbar-inner {
@@ -60,6 +73,7 @@ $inisialSiswa = strtoupper(substr($siswaNama, 0, 1));
         gap: 22px;
     }
 
+    /* BRAND */
     .student-brand {
         display: flex;
         align-items: center;
@@ -100,6 +114,11 @@ $inisialSiswa = strtoupper(substr($siswaNama, 0, 1));
         color: #7dd3fc;
     }
 
+    .dark .student-brand-caption {
+        color: #94a3b8;
+    }
+
+    /* NAVIGATION */
     .student-nav-links {
         display: flex;
         align-items: center;
@@ -109,6 +128,8 @@ $inisialSiswa = strtoupper(substr($siswaNama, 0, 1));
     }
 
     .student-nav-links a {
+        display: inline-flex;
+        align-items: center;
         text-decoration: none;
         padding: 10px 13px;
         border-radius: 9px;
@@ -129,6 +150,12 @@ $inisialSiswa = strtoupper(substr($siswaNama, 0, 1));
         color: #1d4ed8;
     }
 
+    .student-nav-icon {
+        margin-right: 5px;
+        font-size: 15px;
+        line-height: 1;
+    }
+
     .dark .student-nav-links a {
         color: #cbd5e1;
     }
@@ -139,6 +166,7 @@ $inisialSiswa = strtoupper(substr($siswaNama, 0, 1));
         color: #38bdf8;
     }
 
+    /* ACCOUNT */
     .student-account {
         display: flex;
         align-items: center;
@@ -156,6 +184,7 @@ $inisialSiswa = strtoupper(substr($siswaNama, 0, 1));
         color: white;
         font-weight: 800;
         font-size: 14px;
+        text-transform: uppercase;
     }
 
     .student-account-name {
@@ -179,6 +208,11 @@ $inisialSiswa = strtoupper(substr($siswaNama, 0, 1));
         color: #f1f5f9;
     }
 
+    .dark .student-account-role {
+        color: #94a3b8;
+    }
+
+    /* LOGOUT */
     .student-logout {
         display: inline-flex;
         align-items: center;
@@ -191,6 +225,7 @@ $inisialSiswa = strtoupper(substr($siswaNama, 0, 1));
         font-size: 11px;
         font-weight: 700;
         transition: .2s ease;
+        white-space: nowrap;
     }
 
     .student-logout:hover {
@@ -202,7 +237,12 @@ $inisialSiswa = strtoupper(substr($siswaNama, 0, 1));
         color: #fca5a5;
     }
 
-    @media (max-width: 950px) {
+    .dark .student-logout:hover {
+        background: rgba(220, 38, 38, .12);
+    }
+
+    /* TABLET */
+    @media (max-width: 1100px) {
         .student-navbar-inner {
             flex-wrap: wrap;
             gap: 12px;
@@ -215,6 +255,7 @@ $inisialSiswa = strtoupper(substr($siswaNama, 0, 1));
             overflow-x: auto;
             flex-wrap: nowrap;
             padding-bottom: 3px;
+            scrollbar-width: thin;
         }
 
         .student-account {
@@ -222,14 +263,34 @@ $inisialSiswa = strtoupper(substr($siswaNama, 0, 1));
         }
     }
 
+    /* MOBILE */
     @media (max-width: 480px) {
         .student-navbar-inner {
             padding: 12px 14px;
         }
 
+        .student-brand-icon {
+            width: 38px;
+            height: 38px;
+            font-size: 20px;
+        }
+
+        .student-brand-name {
+            font-size: 15px;
+        }
+
+        .student-account {
+            gap: 7px;
+        }
+
         .student-account-name,
         .student-account-role {
             display: none;
+        }
+
+        .student-avatar {
+            width: 34px;
+            height: 34px;
         }
 
         .student-nav-links a {
@@ -239,6 +300,7 @@ $inisialSiswa = strtoupper(substr($siswaNama, 0, 1));
 
         .student-logout {
             padding: 8px;
+            font-size: 10px;
         }
     }
 </style>
@@ -246,8 +308,10 @@ $inisialSiswa = strtoupper(substr($siswaNama, 0, 1));
 <header class="student-navbar">
     <div class="student-navbar-inner">
 
-        <a href="dashboard_siswa.php" class="student-brand">
+        <!-- BRAND -->
+        <a href="index.php" class="student-brand">
             <div class="student-brand-icon">S</div>
+
             <div>
                 <div class="student-brand-name">SKAJU</div>
                 <span class="student-brand-caption">
@@ -256,25 +320,32 @@ $inisialSiswa = strtoupper(substr($siswaNama, 0, 1));
             </div>
         </a>
 
-        <nav class="student-nav-links">
+        <!-- MENU NAVIGASI -->
+        <nav class="student-nav-links" aria-label="Navigasi siswa">
+
             <?php foreach ($menuSiswa as $key => $menu): ?>
+
                 <a
                     href="<?= htmlspecialchars($menu['url'], ENT_QUOTES, 'UTF-8'); ?>"
                     class="<?= $activePage === $key ? 'active' : ''; ?>"
-                    <?= $activePage === $key ? 'aria-current="page"' : ''; ?>>
-
-                    <span style="margin-right:5px;">
-                        <?= $menu['icon']; ?>
+                    <?= $activePage === $key ? 'aria-current="page"' : ''; ?>
+                >
+                    <span class="student-nav-icon">
+                        <?= htmlspecialchars($menu['icon'], ENT_QUOTES, 'UTF-8'); ?>
                     </span>
 
                     <?= htmlspecialchars($menu['label'], ENT_QUOTES, 'UTF-8'); ?>
                 </a>
+
             <?php endforeach; ?>
+
         </nav>
 
+        <!-- AKUN SISWA -->
         <div class="student-account">
+
             <div class="student-avatar">
-                <?= htmlspecialchars($inisialSiswa, ENT_QUOTES, 'UTF-8'); ?>
+                <?= htmlspecialchars($inisialSiswa ?: 'S', ENT_QUOTES, 'UTF-8'); ?>
             </div>
 
             <div>
@@ -282,13 +353,19 @@ $inisialSiswa = strtoupper(substr($siswaNama, 0, 1));
                     <?= htmlspecialchars($siswaNama, ENT_QUOTES, 'UTF-8'); ?>
                 </div>
 
-                <span class="student-account-role">Siswa</span>
+                <span class="student-account-role">
+                    Siswa
+                </span>
             </div>
 
-            <a href="logout.php" class="student-logout"
-               onclick="return confirm('Yakin ingin keluar dari akun?');">
+            <a
+                href="logout.php"
+                class="student-logout"
+                onclick="return confirm('Yakin ingin keluar dari akun?');"
+            >
                 Keluar ↗
             </a>
+
         </div>
 
     </div>
