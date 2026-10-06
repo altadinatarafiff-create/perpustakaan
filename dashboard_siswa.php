@@ -188,266 +188,592 @@ if ($stmtTransaksi) {
         }
     </script>
 
-    <style>
-        :root {
-            --bg-body: #f0f6ff;
-            --card-bg: #ffffff;
-            --ink: #0f172a;
-            --muted: #64748b;
-            --line: #dbeafe;
-        }
+   <style>
+:root {
+    --bg-body: #f0f6ff;
+    --card-bg: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #dbeafe;
+    --primary: #2563eb;
+    --primary-soft: rgba(37, 99, 235, 0.08);
+    --yellow-accent: #2563eb;
+}
 
-        .dark {
-            --bg-body: #0f172a;
-            --card-bg: #1e293b;
-            --ink: #f1f5f9;
-            --muted: #94a3b8;
-            --line: #334155;
-        }
+.dark {
+    --bg-body: #0f172a;
+    --card-bg: #1e293b;
+    --ink: #f1f5f9;
+    --muted: #94a3b8;
+    --line: #334155;
+    --primary: #38bdf8;
+    --primary-soft: rgba(56, 189, 248, 0.10);
+    --yellow-accent: #facc15;
+}
 
-        /* Tombol tema: ringkas, rapi, dan tetap terlihat di atas konten */
-        .theme-toggle {
-            position: fixed;
-            top: 92px;
-            right: 24px;
-            z-index: 100;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 9px;
-            min-height: 44px;
-            padding: 0 15px;
-            border: 1px solid var(--line);
-            border-radius: 999px;
-            background: var(--card-bg);
-            color: var(--ink);
-            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
-            font: 600 12px/1 var(--font-body);
-            cursor: pointer;
-            transition: background-color .25s ease, color .25s ease,
-                        border-color .25s ease, box-shadow .25s ease,
-                        transform .25s ease;
-        }
 
-        .theme-toggle:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 26px rgba(37, 99, 235, 0.18);
-            border-color: #93c5fd;
-        }
+/* =========================================================
+   BODY
+========================================================= */
 
-        .theme-toggle:focus-visible {
-            outline: 3px solid rgba(59, 130, 246, .35);
-            outline-offset: 3px;
-        }
+body {
+    background: var(--bg-body) !important;
+    color: var(--ink) !important;
+    font-family: var(--font-body);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
+}
 
-        .theme-icon {
-            width: 18px;
-            height: 18px;
-            flex: 0 0 18px;
-        }
 
-        #sunIcon { display: none; }
-        .dark #moonIcon { display: none; }
-        .dark #sunIcon { display: block; }
-        .dark .theme-toggle {
-            color: #fbbf24;
-            border-color: #475569;
-            background: #1e293b;
-        }
+/* =========================================================
+   NAVBAR
+========================================================= */
 
-        @media (max-width: 600px) {
-            .theme-toggle {
-                top: 82px;
-                right: 14px;
-                min-height: 40px;
-                padding: 0 12px;
-                gap: 7px;
-            }
+.site-header {
+    background: rgba(255, 255, 255, 0.9) !important;
+    border-bottom: 1px solid var(--line) !important;
+    transition: background 0.3s ease, border-color 0.3s ease;
+}
 
-            .theme-label {
-                font-size: 11px;
-            }
-        }
+.dark .site-header {
+    background: rgba(30, 41, 59, 0.9) !important;
+}
 
-        body {
-            background: var(--bg-body) !important;
-            color: var(--ink) !important;
-            font-family: var(--font-body);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
 
-        .site-header {
-            background: rgba(255, 255, 255, 0.9) !important;
-            border-bottom: 1px solid var(--line) !important;
-        }
+/* Nav biasa */
+.main-nav a {
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
 
-        .dark .site-header {
-            background: rgba(30, 41, 59, 0.9) !important;
-        }
 
-        .dark .main-nav a {
-            color: #94a3b8 !important;
-        }
+/* Hover light */
+.main-nav a:hover {
+    color: #2563eb !important;
+    background: rgba(37, 99, 235, 0.08);
+}
 
-        .dark .main-nav a:hover,
-        .dark .main-nav a[aria-current="page"],
-        .dark .main-nav a.active {
-            color: #38bdf8 !important;
-            background: rgba(56, 189, 248, 0.1);
-            border-radius: 6px;
-            padding: 4px 8px;
-        }
 
-        .stat-card,
-        .card-table {
-            background: var(--card-bg) !important;
-            border-color: var(--line) !important;
-            color: var(--ink) !important;
-        }
+/* Active light */
+.main-nav a.active,
+.main-nav a[aria-current="page"] {
+    color: #2563eb !important;
+    background: rgba(37, 99, 235, 0.10);
+    font-weight: 700;
+}
 
-        .stat-card div[style*="font-size: 11px"],
-        .stat-card div[style*="font-size: 12px"] {
-            color: var(--muted) !important;
-        }
 
-        .stat-card div[style*="font-family"] {
-            color: var(--ink) !important;
-        }
+/* Dark navbar */
+.dark .main-nav a {
+    color: #94a3b8 !important;
+}
 
-        table.data th {
-            background: rgba(0, 0, 0, 0.02);
-            color: var(--muted);
-            border-bottom: 1px solid var(--line);
-        }
+.dark .main-nav a:hover,
+.dark .main-nav a.active,
+.dark .main-nav a[aria-current="page"] {
+    color: #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.10) !important;
+}
 
-        .dark table.data th {
-            background: rgba(255, 255, 255, 0.02) !important;
-            color: #94a3b8 !important;
-        }
 
-        table.data td {
-            border-bottom: 1px solid var(--line);
-            color: var(--ink) !important;
-        }
+/* =========================================================
+   JUDUL
+========================================================= */
 
-        .dark .site-footer {
-            background: #1e293b !important;
-            border-top-color: #334155 !important;
-        }
+h1,
+h2,
+h3 {
+    color: var(--ink);
+}
 
-        .student-welcome {
-            background: linear-gradient(120deg, #2563eb, #38bdf8);
-            border-radius: 18px;
-            padding: 24px 28px;
-            color: white;
-            margin-bottom: 28px;
-            box-shadow: 0 12px 30px -12px rgba(37, 99, 235, 0.35);
-        }
+.dark h1,
+.dark h3 {
+    color: var(--yellow-accent);
+}
 
-        .student-welcome h2 {
-            font-family: var(--font-display);
-            font-size: 22px;
-            font-weight: 800;
-            margin-bottom: 6px;
-        }
 
-        .student-welcome p {
-            font-size: 13px;
-            color: rgba(255, 255, 255, 0.88);
-            line-height: 1.7;
-        }
+/* =========================================================
+   THEME TOGGLE
+========================================================= */
 
-        .student-welcome .welcome-date {
-            display: inline-block;
-            margin-top: 14px;
-            padding: 7px 11px;
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            background: rgba(255, 255, 255, 0.12);
-            border-radius: 8px;
-            font-size: 12px;
-        }
+.theme-toggle {
+    position: fixed;
+    top: 92px;
+    right: 24px;
+    z-index: 100;
 
-        .student-shortcuts {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-            gap: 16px;
-            margin-bottom: 28px;
-        }
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
 
-        .shortcut-link {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 18px;
-            background: var(--card-bg);
-            border: 1px solid var(--line);
-            border-radius: 14px;
-            text-decoration: none;
-            color: var(--ink) !important;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
+    min-height: 44px;
+    padding: 0 15px;
 
-        .shortcut-link:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 24px -10px rgba(37, 99, 235, 0.25);
-        }
+    border: 1px solid var(--line);
+    border-radius: 999px;
 
-        .shortcut-icon {
-            width: 43px;
-            height: 43px;
-            flex-shrink: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: #eff6ff;
-            color: #2563eb;
-            border-radius: 12px;
-            font-size: 21px;
-        }
+    background: var(--card-bg);
+    color: var(--ink);
 
-        .dark .shortcut-icon {
-            background: #263d59;
-            color: #7dd3fc;
-        }
+    box-shadow:
+        0 8px 22px rgba(15, 23, 42, 0.12);
 
-        .shortcut-link strong {
-            display: block;
-            font-size: 13px;
-            margin-bottom: 4px;
-        }
+    font: 600 12px/1 var(--font-body);
 
-        .shortcut-link small {
-            color: var(--muted);
-            font-size: 11px;
-        }
+    cursor: pointer;
 
-        .empty-state {
-            text-align: center;
-            padding: 30px 15px !important;
-            color: var(--muted) !important;
-        }
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.25s ease;
+}
 
-        @media (max-width: 600px) {
-            main.container {
-                padding-top: 24px !important;
-            }
+.theme-toggle:hover {
+    transform: translateY(-2px);
 
-            .student-welcome {
-                padding: 21px;
-            }
+    box-shadow:
+        0 12px 26px rgba(37, 99, 235, 0.18);
 
-            .student-welcome h2 {
-                font-size: 20px;
-            }
+    border-color: #93c5fd;
+}
 
-            .card-table {
-                padding: 16px !important;
-            }
-        }
-    </style>
+.theme-toggle:focus-visible {
+    outline: 3px solid rgba(59, 130, 246, 0.35);
+    outline-offset: 3px;
+}
+
+.theme-icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+}
+
+#sunIcon {
+    display: none;
+}
+
+.dark #moonIcon {
+    display: none;
+}
+
+.dark #sunIcon {
+    display: block;
+}
+
+.dark .theme-toggle {
+    color: #fbbf24;
+    border-color: #475569;
+    background: #1e293b;
+}
+
+
+/* =========================================================
+   WELCOME SISWA
+========================================================= */
+
+.student-welcome {
+    background: linear-gradient(
+        120deg,
+        #2563eb,
+        #38bdf8
+    );
+
+    border-radius: 18px;
+    padding: 24px 28px;
+
+    color: white;
+
+    margin-bottom: 28px;
+
+    box-shadow:
+        0 12px 30px -12px rgba(37, 99, 235, 0.35);
+
+    position: relative;
+    overflow: hidden;
+}
+
+
+/* efek halus */
+.student-welcome::after {
+    content: "";
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    right: -60px;
+    top: -80px;
+
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, 0.08);
+}
+
+
+.student-welcome h2 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: #ffffff !important;
+}
+
+.student-welcome p {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.88);
+    line-height: 1.7;
+    margin: 0;
+}
+
+.student-welcome .welcome-date {
+    display: inline-block;
+
+    margin-top: 14px;
+    padding: 7px 11px;
+
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.12);
+
+    border-radius: 8px;
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   STATISTIC CARDS
+========================================================= */
+
+.stat-card,
+.card-table {
+    background: var(--card-bg) !important;
+    border-color: var(--line) !important;
+    color: var(--ink) !important;
+
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+/* Card statistik hover */
+.stat-card:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 12px 28px -10px rgba(15, 23, 42, 0.10) !important;
+}
+
+
+/* angka */
+.stat-card div[style*="font-family"] {
+    color: var(--ink) !important;
+}
+
+
+/* label */
+.stat-card div[style*="font-size: 11px"],
+.stat-card div[style*="font-size: 12px"] {
+    color: var(--muted) !important;
+}
+
+
+/* =========================================================
+   AKSES CEPAT
+========================================================= */
+
+.student-shortcuts {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(190px, 1fr));
+
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+
+.shortcut-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 18px;
+
+    background: var(--card-bg);
+
+    border: 1px solid var(--line);
+    border-radius: 14px;
+
+    text-decoration: none;
+    color: var(--ink) !important;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+
+.shortcut-link:hover {
+    transform: translateY(-3px);
+
+    border-color: #93c5fd;
+
+    box-shadow:
+        0 10px 24px -10px rgba(37, 99, 235, 0.25);
+}
+
+
+/* icon */
+.shortcut-icon {
+    width: 43px;
+    height: 43px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #eff6ff;
+    color: #2563eb;
+
+    border-radius: 12px;
+
+    font-size: 21px;
+}
+
+
+.dark .shortcut-icon {
+    background: #263d59;
+    color: #7dd3fc;
+}
+
+
+/* teks shortcut */
+.shortcut-link strong {
+    display: block;
+
+    font-size: 13px;
+    margin-bottom: 4px;
+
+    color: var(--ink);
+}
+
+.shortcut-link small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   TABLE
+========================================================= */
+
+.table-wrap {
+    border-color: var(--line) !important;
+}
+
+table.data {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table.data th {
+    background: rgba(0, 0, 0, 0.02);
+
+    color: var(--muted);
+
+    border-bottom: 1px solid var(--line);
+
+    text-transform: uppercase;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    letter-spacing: 0.5px;
+}
+
+table.data td {
+    border-bottom: 1px solid var(--line);
+    color: var(--ink) !important;
+
+    font-size: 13px;
+}
+
+table.data tr:hover td {
+    background: rgba(37, 99, 235, 0.025);
+}
+
+
+/* Dark table */
+.dark table.data th {
+    background: #111827 !important;
+    color: #94a3b8 !important;
+    border-bottom: 1px solid #334155 !important;
+}
+
+.dark table.data td {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-bottom: 1px solid #334155 !important;
+}
+
+.dark table.data tr:hover td {
+    background: #273548 !important;
+}
+
+
+/* =========================================================
+   STATUS PEMINJAMAN
+========================================================= */
+
+.status {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 5px 9px;
+
+    border-radius: 999px;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+/* dipinjam */
+.status.dipinjam {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+
+/* dikembalikan */
+.status.dikembalikan {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+
+/* menunggu */
+.status.menunggu {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+
+/* dark */
+.dark .status.dipinjam {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+}
+
+.dark .status.dikembalikan {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+}
+
+.dark .status.menunggu {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.empty-state {
+    text-align: center;
+    padding: 30px 15px !important;
+    color: var(--muted) !important;
+}
+
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.site-footer {
+    background: var(--card-bg) !important;
+    border-top: 1px solid var(--line) !important;
+
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.dark .site-footer {
+    background: #1e293b !important;
+    border-top-color: #334155 !important;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .theme-toggle {
+        top: 82px;
+        right: 14px;
+
+        min-height: 40px;
+        padding: 0 12px;
+        gap: 7px;
+    }
+
+    .theme-label {
+        font-size: 11px;
+    }
+
+    main.container {
+        padding-top: 24px !important;
+    }
+
+    .student-welcome {
+        padding: 21px;
+    }
+
+    .student-welcome h2 {
+        font-size: 20px;
+    }
+
+    .card-table {
+        padding: 16px !important;
+    }
+}
+
+
+@media (max-width: 600px) {
+
+    .student-shortcuts {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-card {
+        padding: 20px !important;
+    }
+
+    table.data {
+        min-width: 600px;
+    }
+
+    .table-wrap {
+        overflow-x: auto;
+    }
+}
+</style>
+
 </head>
 
 <body>
