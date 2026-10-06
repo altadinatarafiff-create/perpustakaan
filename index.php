@@ -3,7 +3,7 @@ session_start();
 require_once __DIR__ . '/koneksi.php';
 
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
-    header("Location: login.php");
+    header("Location: landing.php");
     exit;
 }
 
@@ -142,8 +142,10 @@ if (
 
     $keperluan =
         trim(
-            $_POST['perlu'] ?? ''
+            $_POST['keperluan'] ?? ''
         );
+
+        $catatan = null;
 
     if (
         $nama === '' ||
@@ -175,31 +177,34 @@ if (
             'Menunggu';
 
         $stmt =
-            mysqli_prepare(
-                $conn,
-                "INSERT INTO kunjungan
-                (
-                    UserID,
-                    nama,
-                    kelas,
-                    tanggal_rencana,
-                    keperluan,
-                    status
-                )
-                VALUES (?, ?, ?, ?, ?, ?)"
-            );
+            $stmt =
+    mysqli_prepare(
+        $conn,
+        "INSERT INTO kunjungan
+        (
+            UserID,
+            nama,
+            kelas,
+            tgl_rencana,
+            keperluan,
+            status,
+            catatan
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?)"
+    );
 
         if ($stmt) {
 
             mysqli_stmt_bind_param(
                 $stmt,
-                "isssss",
+                "issssss",
                 $userID,
                 $nama,
                 $kelas,
                 $tanggal,
                 $keperluan,
-                $statusKunjungan
+                $statusKunjungan,
+                $catatan
             );
 
             if (
@@ -330,14 +335,872 @@ if ($userID > 0) {
     rel="stylesheet"
     href="style-skaju-murni.css?v=20261002-status"
 >
+<!-- DARK MODE -->
+<script>
+(function () {
+    const savedTheme = localStorage.getItem('theme');
+
+    const darkMode =
+        savedTheme === 'dark' ||
+        (
+            !savedTheme &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches
+        );
+
+    if (darkMode) {
+        document.documentElement.classList.add('dark-mode');
+    }
+})();
+</script>
+
+<style>
+/* =========================================================
+   DARK MODE - INDEX.PHP
+   ========================================================= */
+
+html.dark-mode {
+    background: #0F172A;
+}
+
+html.dark-mode body {
+    background: #0F172A !important;
+    color: #F1F5F9 !important;
+}
+
+/* HEADER */
+
+html.dark-mode .site-header {
+    background: rgba(15, 23, 42, .96) !important;
+    border-bottom-color: #334155 !important;
+}
+
+html.dark-mode .brand-title,
+html.dark-mode .brand-sub,
+html.dark-mode .main-nav a,
+html.dark-mode .profile-name {
+    color: #F1F5F9 !important;
+}
+
+html.dark-mode .main-nav a:hover {
+    color: #7DD3FC !important;
+}
+
+/* SECTION / CARD */
+
+html.dark-mode .hero-card,
+html.dark-mode .visit-card,
+html.dark-mode .visit-form,
+html.dark-mode .collab-card,
+html.dark-mode .rail-item,
+html.dark-mode .card,
+html.dark-mode .book-card {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+}
+
+/* Background putih umum */
+
+html.dark-mode section,
+html.dark-mode main {
+    background-color: #0F172A;
+}
+
+/* TEKS */
+
+html.dark-mode h1,
+html.dark-mode h2,
+html.dark-mode h3,
+html.dark-mode h4,
+html.dark-mode p,
+html.dark-mode label,
+html.dark-mode .section-title,
+html.dark-mode .hero-title,
+html.dark-mode .visit-title,
+html.dark-mode .rail-title,
+html.dark-mode .collab-title,
+html.dark-mode .book-title,
+html.dark-mode .book-name {
+    color: #F1F5F9 !important;
+}
+
+html.dark-mode .hero-desc,
+html.dark-mode .visit-sub,
+html.dark-mode .visit-list,
+html.dark-mode .collab-desc,
+html.dark-mode .rail-item-status,
+html.dark-mode .book-author,
+html.dark-mode .muted {
+    color: #94A3B8 !important;
+}
+
+/* LINK */
+
+html.dark-mode a {
+    color: #CBD5E1;
+}
+
+html.dark-mode a:hover {
+    color: #7DD3FC;
+}
+
+/* INPUT / SELECT / TEXTAREA */
+
+html.dark-mode input,
+html.dark-mode select,
+html.dark-mode textarea {
+    background: #1E293B !important;
+    color: #F1F5F9 !important;
+    border-color: #475569 !important;
+}
+
+html.dark-mode input::placeholder,
+html.dark-mode textarea::placeholder {
+    color: #94A3B8 !important;
+}
+
+html.dark-mode select option {
+    background: #1E293B;
+    color: #F1F5F9;
+}
+
+/* KARTU KUNJUNGAN */
+
+html.dark-mode .visit-note {
+    background: linear-gradient(
+        135deg,
+        #1E3A5F,
+        #0369A1
+    ) !important;
+}
+
+html.dark-mode .visit-note-desc {
+    color: #BAE6FD !important;
+}
+
+/* KARTU BUKU */
+
+html.dark-mode .rail-item {
+    box-shadow: none;
+}
+
+html.dark-mode .rail-item:hover,
+html.dark-mode .collab-card:hover {
+    border-color: #38BDF8 !important;
+}
+
+/* FOOTER */
+
+html.dark-mode .site-footer {
+    background: #0F172A !important;
+    border-top-color: #334155 !important;
+}
+
+html.dark-mode .footer-title {
+    color: #F1F5F9 !important;
+}
+
+html.dark-mode .footer-desc,
+html.dark-mode .footer-nav a {
+    color: #94A3B8 !important;
+}
+
+/* ================================
+   DARK MODE BUTTON
+   ================================ */
+
+.theme-toggle-wrap {
+    position: fixed;
+    top: 66px;
+    right: 14px;
+
+    width: 54px;
+    height: 54px;
+
+    z-index: 99999;
+
+    margin: 0;
+    padding: 0;
+
+    display: block;
+
+    pointer-events: none;
+}
+
+.theme-toggle {
+    pointer-events: auto !important;
+}
+.theme-toggle {
+    position: absolute;
+    right: 85px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    width: 64px;
+    height: 64px;
+
+    border-radius: 50%;
+    border: 1px solid #d7e2ef;
+
+    background: #ffffff;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+    z-index: 9999;
+
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+
+    transition: 0.25s ease;
+}
+.theme-toggle:hover {
+    transform: scale(1.05);
+}
+
+
+/* ICON */
+
+.theme-icon {
+    width: 26px;
+    height: 26px;
+
+    min-width: 26px;
+    max-width: 26px;
+
+    min-height: 26px;
+    max-height: 26px;
+
+    display: block;
+}
+
+
+/* DARK MODE = MATAHARI */
+
+html.dark-mode .sun-icon {
+    display: block;
+    color: #FDBA3B;
+}
+
+html.dark-mode .moon-icon {
+    display: none;
+}
+
+
+/* LIGHT MODE = BULAN */
+
+html:not(.dark-mode) .sun-icon {
+    display: none;
+}
+
+html:not(.dark-mode) .moon-icon {
+    display: block;
+    color: #111827;
+}
+
+
+/* LIGHT MODE BUTTON */
+
+html:not(.dark-mode) .theme-toggle {
+    background: #ffffff;
+    border-color: #d9e2ec;
+
+    box-shadow:
+        0 5px 18px rgba(15, 23, 42, 0.15);
+}
+
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+    .theme-toggle-wrap {
+        top: 68px;
+        right: 10px;
+
+        width: 52px;
+        height: 52px;
+    }
+
+    .theme-toggle {
+        width: 52px;
+        height: 52px;
+
+        min-width: 52px;
+        max-width: 52px;
+
+        min-height: 52px;
+        max-height: 52px;
+    }
+
+    .theme-icon {
+        width: 25px;
+        height: 25px;
+
+        min-width: 25px;
+        max-width: 25px;
+
+        min-height: 25px;
+        max-height: 25px;
+    }
+}
+
+/* =========================================================
+   DARK MODE INDEX - MENGIKUTI DASHBOARD ADMIN
+   ========================================================= */
+
+html.dark-mode body {
+    background: #0f172a !important;
+    color: #f1f5f9 !important;
+}
+
+/* Semua section utama */
+html.dark-mode .section,
+html.dark-mode main {
+    background: #0f172a !important;
+}
+
+/* =========================================================
+   PILIHAN PUSTAKAWAN
+   ========================================================= */
+
+/* Pembungkus seluruh bagian pilihan pustakawan */
+html.dark-mode #pilihan .picks {
+    background: #1e2a3d !important;
+    border-color: #34445c !important;
+}
+
+/* Bagian kiri */
+html.dark-mode #pilihan .picks-side {
+    background: #155e8a !important;
+    color: #ffffff !important;
+}
+
+/* Judul kecil */
+html.dark-mode #pilihan .picks-eyebrow {
+    color: #facc15 !important;
+}
+
+/* Judul utama */
+html.dark-mode #pilihan .picks-title {
+    color: #ffffff !important;
+}
+
+/* Deskripsi */
+html.dark-mode #pilihan .picks-desc {
+    color: #dbeafe !important;
+}
+
+/* Area kanan */
+html.dark-mode #pilihan .picks-grid-wrap {
+    background: #1e2a3d !important;
+    border-color: #34445c !important;
+}
+
+/* Card buku pilihan */
+html.dark-mode #pilihan .pick-card {
+    background: #1e2a3d !important;
+    border: 1px solid #34445c !important;
+    color: #f1f5f9 !important;
+    box-shadow: none !important;
+}
+
+/* Judul buku */
+html.dark-mode #pilihan .pick-card .pick-title {
+    color: #f8fafc !important;
+}
+
+/* Label */
+html.dark-mode #pilihan .pick-card .pick-label {
+    color: #94a3b8 !important;
+}
+
+/* Deskripsi buku */
+html.dark-mode #pilihan .pick-card .pick-desc {
+    color: #94a3b8 !important;
+}
+
+/* Link cek katalog */
+html.dark-mode #pilihan .pick-card .pick-link {
+    color: #93c5fd !important;
+}
+
+/* Hover card */
+html.dark-mode #pilihan .pick-card:hover {
+    background: #26364d !important;
+    border-color: #3b82f6 !important;
+}
+
+
+/* =========================================================
+   KATALOG CEPAT
+   ========================================================= */
+
+html.dark-mode #katalog {
+    background: #0f172a !important;
+}
+
+html.dark-mode #katalog .book-card {
+    background: #1e2a3d !important;
+    border-color: #34445c !important;
+    color: #f1f5f9 !important;
+    box-shadow: none !important;
+}
+
+html.dark-mode #katalog .book-title {
+    color: #f8fafc !important;
+}
+
+html.dark-mode #katalog .book-author {
+    color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   KOLABORASI
+   ========================================================= */
+
+html.dark-mode #kolaborasi .collab-card {
+    background: #1e2a3d !important;
+    border-color: #34445c !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark-mode #kolaborasi .collab-card h3,
+html.dark-mode #kolaborasi .collab-title {
+    color: #f8fafc !important;
+}
+
+html.dark-mode #kolaborasi .collab-card p,
+html.dark-mode #kolaborasi .collab-desc {
+    color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   BUKU BARU
+   ========================================================= */
+
+html.dark-mode #baru {
+    background: #0f172a !important;
+}
+
+html.dark-mode #baru .book-card {
+    background: #1e2a3d !important;
+    border-color: #34445c !important;
+    color: #f1f5f9 !important;
+}
+
+
+/* =========================================================
+   KUNJUNGAN
+   ========================================================= */
+
+html.dark-mode #kunjungan {
+    background: #0f172a !important;
+}
+
+html.dark-mode #kunjungan .visit-card,
+html.dark-mode #kunjungan .visit-form {
+    background: #1e2a3d !important;
+    border-color: #34445c !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark-mode #kunjungan h2,
+html.dark-mode #kunjungan h3,
+html.dark-mode #kunjungan .visit-title {
+    color: #f8fafc !important;
+}
+
+html.dark-mode #kunjungan p,
+html.dark-mode #kunjungan label {
+    color: #cbd5e1 !important;
+}
+
+html.dark-mode #kunjungan input,
+html.dark-mode #kunjungan textarea,
+html.dark-mode #kunjungan select {
+    background: #111827 !important;
+    color: #f8fafc !important;
+    border-color: #475569 !important;
+}
+
+
+/* =========================================================
+   HERO
+   ========================================================= */
+
+html.dark-mode .hero-card {
+    background: #1e2a3d !important;
+    border-color: #34445c !important;
+}
+
+html.dark-mode .hero-title {
+    color: #f8fafc !important;
+}
+
+html.dark-mode .hero-desc {
+    color: #cbd5e1 !important;
+}
+
+
+/* =========================================================
+   TEKS SECTION
+   ========================================================= */
+
+html.dark-mode .section-title {
+    color: #facc15 !important;
+}
+
+html.dark-mode .section-sub {
+    color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+html.dark-mode .site-footer {
+    background: #0b1120 !important;
+    border-top-color: #334155 !important;
+}
+
+html.dark-mode .footer-title {
+    color: #f8fafc !important;
+}
+
+html.dark-mode .footer-desc,
+html.dark-mode .footer-nav a {
+    color: #94a3b8 !important;
+}
+
+/* =========================================================
+   POSISI TOMBOL DARK MODE - POJOK KANAN
+   ========================================================= */
+
+#theme-toggle,
+#dark-mode-toggle,
+.dark-mode-toggle,
+.theme-toggle {
+    position: fixed !important;
+    top: 75px !important;
+    right: 10px !important;
+
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+    min-height: 52px !important;
+
+    border-radius: 50% !important;
+
+    z-index: 99999 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    cursor: pointer !important;
+
+    background: #ffffff !important;
+    color: #0f172a !important;
+
+    border: 1px solid #dbe5f0 !important;
+
+    box-shadow:
+        0 4px 15px rgba(15, 23, 42, 0.18) !important;
+}
+/* ICON */
+
+.theme-icon {
+    width: 26px !important;
+    height: 26px !important;
+
+    min-width: 26px !important;
+    max-width: 26px !important;
+
+    min-height: 26px !important;
+    max-height: 26px !important;
+}
+
+
+/* LIGHT MODE */
+
+html:not(.dark-mode) .theme-toggle {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border-color: #d9e2ec !important;
+}
+
+
+/* DARK MODE */
+
+html.dark-mode .theme-toggle {
+    background: #172033 !important;
+    color: #facc15 !important;
+    border-color: #355071 !important;
+
+    box-shadow:
+        0 4px 18px rgba(0, 0, 0, 0.35) !important;
+}
+
+
+/* =========================================================
+   MOBILE - TETAP POJOK KANAN
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    #theme-toggle,
+    #dark-mode-toggle,
+    .dark-mode-toggle,
+    .theme-toggle {
+        top: 78px !important;
+
+        right: 10px !important;
+
+        width: 58px !important;
+        height: 58px !important;
+
+        min-width: 58px !important;
+        min-height: 58px !important;
+
+        font-size: 24px !important;
+    }
+
+    .theme-icon {
+        width: 25px !important;
+        height: 25px !important;
+
+        min-width: 25px !important;
+        max-width: 25px !important;
+
+        min-height: 25px !important;
+        max-height: 25px !important;
+    }
+}
+
+/* =========================================================
+   DARK MODE - SLIDER BAR HERO
+   ========================================================= */
+
+html.dark-mode .slider-bar {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+html.dark-mode .arrow-btn {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #475569 !important;
+}
+
+html.dark-mode .arrow-btn:hover {
+    background: #334155 !important;
+    color: #ffffff !important;
+}
+
+html.dark-mode .dot-btn {
+    background: transparent !important;
+}
+
+html.dark-mode .dot-indicator {
+    background: #475569 !important;
+}
+
+html.dark-mode .dot-btn.active .dot-indicator {
+    background: #2563eb !important;
+}
+
+.dark-mode .pill.pill-accent {
+    background: #000000 !important;
+}
+
+/* =========================================================
+   DARK MODE - HERO CARD
+   ========================================================= */
+
+html.dark-mode .hero-card {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+}
+
+/* Bagian kiri hero */
+html.dark-mode .slide-text {
+    background: #1E293B !important;
+}
+
+/* Hero slide 2 - bagian kanan */
+html.dark-mode .slide-visual-light {
+    background: #1E293B !important;
+    color: #F1F5F9 !important;
+    border-color: #334155 !important;
+}
+
+/* Hero slide 3 - bagian kanan */
+html.dark-mode .slide-visual-white {
+    background: #1E293B !important;
+    color: #F1F5F9 !important;
+    border-color: #334155 !important;
+}
+
+/* Judul dan deskripsi hero */
+html.dark-mode .hero-title {
+    color: #F8FAFC !important;
+}
+
+html.dark-mode .hero-desc {
+    color: #CBD5E1 !important;
+}
+
+html.dark-mode .eyebrow {
+    color: #7DD3FC !important;
+}
+
+/* Kotak-kotak pada slide Tantangan Membaca */
+html.dark-mode .challenge-list li {
+    background: #273449 !important;
+    color: #F1F5F9 !important;
+    border-color: #475569 !important;
+}
+
+html.dark-mode .challenge-list li .val {
+    color: #7DD3FC !important;
+}
+
+/* Kotak aksen tetap memakai gradient */
+html.dark-mode .challenge-list li.accent {
+    background: var(--grad) !important;
+    color: #FFFFFF !important;
+    border-color: transparent !important;
+}
+
+html.dark-mode .challenge-list li.accent .val {
+    color: #FFFFFF !important;
+}
+
+/* Isi slide Kunjungan */
+html.dark-mode .slot-title {
+    color: #F8FAFC !important;
+}
+
+html.dark-mode .slot-desc {
+    color: #CBD5E1 !important;
+}
+
+/* Garis pemisah hero */
+html.dark-mode .slide-visual-white,
+html.dark-mode .slide-visual-light,
+html.dark-mode .slider-bar {
+    border-color: #334155 !important;
+}
+
+</style>
 
 </head>
 
 <body>
+<!-- DARK MODE BUTTON -->
+<!-- ==================== DARK MODE TOGGLE ==================== -->
+<div class="theme-toggle-wrap">
+    <button
+        id="themeToggle"
+        type="button"
+        onclick="toggleTheme()"
+        class="theme-toggle"
+        aria-label="Ganti mode tampilan"
+    >
 
-<a href="#baru" class="skip-link">
-    Lompat ke katalog
-</a>
+        <!-- ICON MATAHARI -->
+        <svg
+            id="sunIcon"
+            class="theme-icon sun-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+        >
+            <circle
+                cx="12"
+                cy="12"
+                r="4"
+                fill="currentColor"
+            />
+
+            <path
+                d="M12 2V4"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M12 20V22"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M4.93 4.93L6.34 6.34"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M17.66 17.66L19.07 19.07"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M2 12H4"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M20 12H22"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M4.93 19.07L6.34 17.66"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M17.66 6.34L19.07 4.93"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+        </svg>
+
+
+        <!-- ICON BULAN -->
+        <svg
+            id="moonIcon"
+            class="theme-icon moon-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+        >
+            <path
+                d="M21 12.79C20.37 17.4 16.4 21 11.61 21C6.39 21 2.16 16.77 2.16 11.55C2.16 6.76 5.76 2.79 10.37 2.16C9.37 3.5 8.78 5.16 8.78 6.96C8.78 11.38 12.36 14.96 16.78 14.96C18.58 14.96 20.24 14.37 21.58 13.37C21.4 13.17 21.21 12.98 21 12.79Z"
+                fill="currentColor"
+            />
+        </svg>
+
+    </button>
+</div>
 
 <?php require __DIR__ . '/navbaruser.php'; ?>
 
@@ -644,165 +1507,6 @@ if ($userID > 0) {
     </div>
 
 </section>
-
-
-<!-- ==================== KATALOG ==================== -->
-
-<!-- <section
-    id="katalog"
-    class="section"
->
-
-    <div class="container">
-
-        <div class="section-head">
-
-            <div>
-
-                <h2 class="section-title">
-                    Katalog cepat
-                </h2>
-
-                <p class="section-sub">
-                    Ketik judul atau penulis
-                    untuk mencari buku.
-                </p>
-
-            </div>
-
-            <button
-                id="reset-btn"
-                type="button"
-                class="link-more hidden"
-            >
-                Atur ulang
-            </button>
-
-        </div>
-
-
-        <form
-            id="search-form"
-            class="search-form"
-        >
-
-            <label
-                for="q"
-                class="sr-only"
-            >
-                Cari buku
-            </label>
-
-            <input
-                id="q"
-                class="search-input"
-                type="search"
-                placeholder="Contoh: judul atau nama penulis"
-                autocomplete="off"
-            >
-
-            <button
-                type="submit"
-                class="search-btn on-dark"
-            >
-                Cari buku
-            </button>
-
-        </form>
-
-
-        <div
-            class="filter-group"
-            role="group"
-        >
-
-            <button
-                type="button"
-                data-cat="semua"
-                class="cat-btn active"
-            >
-                Semua
-            </button>
-
-            <button
-                type="button"
-                data-cat="fiksi"
-                class="cat-btn"
-            >
-                Fiksi Populer
-            </button>
-
-            <button
-                type="button"
-                data-cat="klasik"
-                class="cat-btn"
-            >
-                Klasik dan Tugas
-            </button>
-
-            <button
-                type="button"
-                data-cat="anak"
-                class="cat-btn"
-            >
-                Bacaan Anak
-            </button>
-
-        </div>
-
-
-        <p
-            id="count"
-            class="count"
-        ></p>
-
-
-        <div
-            id="grid"
-            class="book-grid"
-        ></div>
-
-
-        <div class="catalog-more">
-
-            <a
-                href="katalog.php"
-                class="link-more"
-            >
-                Lihat semua buku →
-            </a>
-
-        </div>
-
-
-        <div
-            id="empty"
-            class="empty hidden"
-        >
-
-            <p class="empty-title">
-                Tidak ketemu.
-            </p>
-
-            <p class="empty-sub">
-                Coba kata lebih pendek
-                atau tanya pustakawan.
-            </p>
-
-            <button
-                id="empty-reset"
-                type="button"
-                class="btn btn-primary on-dark"
-            >
-                Tampilkan semua
-            </button>
-
-        </div>
-
-    </div>
-
-</section> -->
-
 
 <!-- ==================== PILIHAN PUSTAKAWAN ==================== -->
 
@@ -1139,13 +1843,13 @@ if ($userID > 0) {
 
                 <div class="field">
 
-                    <label for="perlu">
+                    <label for="keperluan">
                         Keperluan
                     </label>
 
                     <input
-                        id="perlu"
-                        name="perlu"
+                        id="keperluan"
+                        name="keperluan"
                         type="text"
                         placeholder="Contoh: Pinjam untuk tugas"
                         required
@@ -1153,7 +1857,7 @@ if ($userID > 0) {
                     
 
                     <p
-                        id="e-perlu"
+                        id="e-keperluan"
                         class="field-error"
                     >
                         Pilih keperluan dulu.
@@ -2225,40 +2929,34 @@ document.getElementById(
         .join('');
 
 
-/* ==================== SLIDER ==================== */
+/* ==================== SLIDER OTOMATIS ==================== */
 
-let cur =
-    0;
-
+let cur = 0;
 
 const slides =
     Array.from(
-        document.querySelectorAll(
-            '.slide'
-        )
+        document.querySelectorAll('.slide')
     );
-
 
 const dots =
     Array.from(
-        document.querySelectorAll(
-            '.dot-btn'
-        )
+        document.querySelectorAll('.dot-btn')
     );
 
 
 function show(i)
 {
+    if (!slides.length) {
+        return;
+    }
+
     cur =
         (i + slides.length) %
         slides.length;
 
 
     slides.forEach(
-        (
-            slide,
-            index
-        ) => {
+        (slide, index) => {
 
             slide.hidden =
                 index !== cur;
@@ -2268,10 +2966,7 @@ function show(i)
 
 
     dots.forEach(
-        (
-            dot,
-            index
-        ) => {
+        (dot, index) => {
 
             dot.classList.toggle(
                 'active',
@@ -2283,104 +2978,188 @@ function show(i)
 }
 
 
-document
-    .getElementById(
-        'next'
-    )
-    .addEventListener(
+/* ====================
+   TOMBOL NEXT
+==================== */
+
+const nextBtn =
+    document.getElementById('next');
+
+if (nextBtn) {
+
+    nextBtn.addEventListener(
         'click',
-        () => show(
-            cur + 1
-        )
-    );
+        () => {
 
+            show(cur + 1);
 
-document
-    .getElementById(
-        'prev'
-    )
-    .addEventListener(
-        'click',
-        () => show(
-            cur - 1
-        )
-    );
+            mulaiAutoSlider();
 
-
-dots.forEach(
-    (
-        dot,
-        index
-    ) => {
-
-        dot.addEventListener(
-            'click',
-            () => show(
-                index
-            )
-        );
-
-    }
-);
-
-
-/* ==================== MOBILE MENU ==================== */
-
-const menuBtn =
-    document.getElementById(
-        'menu-btn'
-    );
-
-
-const mobileMenu =
-    document.getElementById(
-        'menu-mobile'
-    );
-
-
-function setMenu(open)
-{
-    mobileMenu.classList.toggle(
-        'open',
-        open
-    );
-
-
-    menuBtn.setAttribute(
-        'aria-expanded',
-        String(open)
+        }
     );
 }
 
 
-menuBtn.addEventListener(
-    'click',
-    () => {
+/* ====================
+   TOMBOL PREV
+==================== */
 
-        setMenu(
-            !mobileMenu.classList.contains(
-                'open'
-            )
+const prevBtn =
+    document.getElementById('prev');
+
+if (prevBtn) {
+
+    prevBtn.addEventListener(
+        'click',
+        () => {
+
+            show(cur - 1);
+
+            mulaiAutoSlider();
+
+        }
+    );
+}
+
+
+/* ====================
+   DOT
+==================== */
+
+dots.forEach(
+    (dot, index) => {
+
+        dot.addEventListener(
+            'click',
+            () => {
+
+                show(index);
+
+                mulaiAutoSlider();
+
+            }
         );
 
     }
 );
 
 
-mobileMenu
-    .querySelectorAll('a')
-    .forEach(
-        a => {
+/* ====================
+   AUTO SLIDER
+   5 DETIK
+==================== */
 
-            a.addEventListener(
-                'click',
-                () => setMenu(false)
-            );
+let autoSlider;
+
+
+function mulaiAutoSlider()
+{
+    clearInterval(autoSlider);
+
+    autoSlider =
+        setInterval(
+            () => {
+
+                show(cur + 1);
+
+            },
+            5000
+        );
+}
+
+
+/* ====================
+   MULAI
+==================== */
+
+show(0);
+
+mulaiAutoSlider();
+
+
+/* ====================
+   PAUSE SAAT MOUSE DI HERO
+==================== */
+
+const heroCard =
+    document.querySelector('.hero-card');
+
+if (heroCard) {
+
+    heroCard.addEventListener(
+        'mouseenter',
+        () => {
+
+            clearInterval(autoSlider);
 
         }
     );
 
 
+    heroCard.addEventListener(
+        'mouseleave',
+        () => {
+
+            mulaiAutoSlider();
+
+        }
+    );
+}
+/* ==================== MOBILE MENU ==================== */
+
+const menuBtn = 
+    document.getElementById( 
+        'menu-btn' 
+    ); 
+
+
+const mobileMenu = 
+    document.getElementById( 
+        'menu-mobile' 
+    ); 
+
+
+function setMenu(open) 
+{ 
+    mobileMenu.classList.toggle( 
+        'open', 
+        open 
+    ); 
+
+
+    menuBtn.setAttribute( 
+        'aria-expanded', 
+        String(open) 
+    ); 
+} 
+
+
+menuBtn.addEventListener( 
+    'click', 
+    () => { 
+
+        setMenu( 
+            !mobileMenu.classList.contains( 
+                'open' 
+            ) 
+        ); 
+
+    } 
+); 
+
+
+mobileMenu 
+    .querySelectorAll('a') 
+    .forEach( 
+        a => { 
+
+            a.addEventListener( 
+                'click', 
+                () => setMenu(false) 
+            ); 
+
+        } 
+    );
 /* ==================== VALIDASI KUNJUNGAN ==================== */
 
 const nama =
@@ -2403,7 +3182,7 @@ const tanggal =
 
 const perlu =
     document.getElementById(
-        'perlu'
+        'keperluan'
     );
 
 
@@ -2468,3 +3247,56 @@ show(0);
 
 </body>
 </html>
+<script>
+function updateThemeIcon() {
+
+    const icon =
+        document.getElementById('themeIcon');
+
+    if (!icon) return;
+
+    if (
+        document.documentElement
+            .classList
+            .contains('dark-mode')
+    ) {
+        icon.textContent = '☀️';
+    } else {
+        icon.textContent = '🌙';
+    }
+}
+
+
+function toggleTheme() {
+
+    const html =
+        document.documentElement;
+
+    const isDark =
+        html.classList.contains('dark-mode');
+
+    if (isDark) {
+
+        html.classList.remove('dark-mode');
+
+        localStorage.setItem(
+            'theme',
+            'light'
+        );
+
+    } else {
+
+        html.classList.add('dark-mode');
+
+        localStorage.setItem(
+            'theme',
+            'dark'
+        );
+    }
+
+    updateThemeIcon();
+}
+
+
+updateThemeIcon();
+</script>

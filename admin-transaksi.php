@@ -9,12 +9,78 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'kunjungan') {
         $kunjunganID = (int)($_POST['kunjungan_id'] ?? 0);
         $statusBuku = $_POST['status_kunjungan'] ?? 'Disetujui';
-        
+
         if ($kunjunganID > 0) {
             $stmt = $conn->prepare("UPDATE kunjungan SET status = ? WHERE KunjunganID = ?");
             $stmt->bind_param("si", $statusBuku, $kunjunganID);
             $stmt->execute();
             $stmt->close();
+            header("Location: admin-transaksi.php");
+            exit;
+        }
+    }
+
+    // Persetujuan peminjaman buku oleh admin.
+    // pending -> dipinjam (setuju, stok -1, jatuh tempo +7 hari)
+    // pending -> ditolak  (stok tidak berubah)
+    // dipinjam -> kembali (stok +1, tgl_kembali diisi)
+    if ($action === 'peminjaman') {
+        $peminjamanID = (int)($_POST['peminjaman_id'] ?? 0);
+        $aksiPinjam = $_POST['aksi_pinjam'] ?? '';
+
+        if ($peminjamanID > 0 && in_array($aksiPinjam, ['setuju', 'tolak', 'kembali'], true)) {
+            $conn->begin_transaction();
+            try {
+                $stmt = $conn->prepare("SELECT BukuID, status_peminjaman FROM peminjaman WHERE PeminjamanID = ?");
+                $stmt->bind_param("i", $peminjamanID);
+                $stmt->execute();
+                $pinjam = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+
+                if (!$pinjam) {
+                    throw new Exception('Transaksi tidak ditemukan.');
+                }
+
+                $bukuID = (int)$pinjam['BukuID'];
+                $statusLama = $pinjam['status_peminjaman'];
+
+                if ($aksiPinjam === 'setuju' && $statusLama === 'pending') {
+                    $stmt = $conn->prepare("SELECT stok FROM buku WHERE BukuID = ? FOR UPDATE");
+                    $stmt->bind_param("i", $bukuID);
+                    $stmt->execute();
+                    $buku = $stmt->get_result()->fetch_assoc();
+                    $stmt->close();
+
+                    if (!$buku || (int)$buku['stok'] <= 0) {
+                        throw new Exception('Stok buku habis.');
+                    }
+
+                    $conn->query("UPDATE buku SET stok = stok - 1 WHERE BukuID = " . $bukuID);
+                    $stmt = $conn->prepare("UPDATE peminjaman SET status_peminjaman = 'dipinjam', tgl_jatuh_tempo = DATE_ADD(CURDATE(), INTERVAL 7 DAY) WHERE PeminjamanID = ?");
+                    $stmt->bind_param("i", $peminjamanID);
+                    $stmt->execute();
+                    $stmt->close();
+                } elseif ($aksiPinjam === 'tolak' && $statusLama === 'pending') {
+                    $stmt = $conn->prepare("UPDATE peminjaman SET status_peminjaman = 'ditolak' WHERE PeminjamanID = ?");
+                    $stmt->bind_param("i", $peminjamanID);
+                    $stmt->execute();
+                    $stmt->close();
+                } elseif ($aksiPinjam === 'kembali' && $statusLama === 'dipinjam') {
+                    $stmt = $conn->prepare("UPDATE peminjaman SET status_peminjaman = 'kembali', tgl_kembali = CURDATE() WHERE PeminjamanID = ?");
+                    $stmt->bind_param("i", $peminjamanID);
+                    $stmt->execute();
+                    $stmt->close();
+                    $conn->query("UPDATE buku SET stok = stok + 1 WHERE BukuID = " . $bukuID);
+                } else {
+                    throw new Exception('Aksi tidak valid untuk status ini.');
+                }
+
+                $conn->commit();
+            } catch (Throwable $e) {
+                $conn->rollback();
+                error_log('Gagal proses peminjaman admin: ' . $e->getMessage());
+            }
+
             header("Location: admin-transaksi.php");
             exit;
         }
@@ -179,6 +245,10 @@ if ($resPList) {
         .dark .badge-menunggu { background: rgba(180, 83, 9, 0.3); color: #fcd34d; }
         .badge-disetujui { background: #dcfce7; color: #166534; }
         .dark .badge-disetujui { background: rgba(22, 101, 52, 0.3); color: #4ade80; }
+        .badge-ditolak { background: #fee2e2; color: #b91c1c; }
+        .dark .badge-ditolak { background: rgba(153, 27, 27, 0.3); color: #fca5a5; }
+        .badge-kembali { background: #e2e8f0; color: #475569; }
+        .dark .badge-kembali { background: rgba(71, 85, 105, 0.3); color: #cbd5e1; }
 
         /* Styling Grafik Batang */
         .chart-container {
@@ -356,14 +426,23 @@ if ($resPList) {
                             <th>Buku</th>
                             <th>Tanggal Pinjam</th>
                             <th>Status</th>
+                            <th>Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php if (empty($peminjamanList)): ?>
                         <tr>
-                            <td colspan="5" style="text-align: center; padding: 20px; color: var(--muted);">Belum ada riwayat transaksi peminjaman.</td>
+                            <td colspan="6" style="text-align: center; padding: 20px; color: var(--muted);">Belum ada riwayat transaksi peminjaman.</td>
                         </tr>
                         <?php else: ?>
+                            <?php
+                            $badgePinjam = [
+                                'pending' => 'menunggu',
+                                'dipinjam' => 'disetujui',
+                                'kembali' => 'kembali',
+                                'ditolak' => 'ditolak',
+                            ];
+                            ?>
                             <?php foreach ($peminjamanList as $trx): ?>
                             <tr>
                                 <td><strong>TRX-0<?= $trx['PeminjamanID']; ?></strong></td>
@@ -371,9 +450,34 @@ if ($resPList) {
                                 <td><?= htmlspecialchars($trx['judul']); ?></td>
                                 <td><?= htmlspecialchars($trx['tgl_pinjam']); ?></td>
                                 <td>
-                                    <span class="badge-status badge-disetujui">
+                                    <span class="badge-status badge-<?= $badgePinjam[$trx['status_peminjaman']] ?? 'menunggu'; ?>">
                                         <?= ucfirst($trx['status_peminjaman']); ?>
                                     </span>
+                                </td>
+                                <td>
+                                    <?php if ($trx['status_peminjaman'] === 'pending'): ?>
+                                        <form action="" method="POST" style="display:inline;">
+                                            <input type="hidden" name="action" value="peminjaman">
+                                            <input type="hidden" name="peminjaman_id" value="<?= (int)$trx['PeminjamanID']; ?>">
+                                            <input type="hidden" name="aksi_pinjam" value="setuju">
+                                            <button type="submit" style="padding: 6px 12px; background: #dcfce7; color: #166534; border: none; border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer;">Setujui</button>
+                                        </form>
+                                        <form action="" method="POST" style="display:inline;">
+                                            <input type="hidden" name="action" value="peminjaman">
+                                            <input type="hidden" name="peminjaman_id" value="<?= (int)$trx['PeminjamanID']; ?>">
+                                            <input type="hidden" name="aksi_pinjam" value="tolak">
+                                            <button type="submit" style="padding: 6px 12px; background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer;">Tolak</button>
+                                        </form>
+                                    <?php elseif ($trx['status_peminjaman'] === 'dipinjam'): ?>
+                                        <form action="" method="POST" style="display:inline;">
+                                            <input type="hidden" name="action" value="peminjaman">
+                                            <input type="hidden" name="peminjaman_id" value="<?= (int)$trx['PeminjamanID']; ?>">
+                                            <input type="hidden" name="aksi_pinjam" value="kembali">
+                                            <button type="submit" style="padding: 6px 12px; background: #e2e8f0; color: #475569; border: none; border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer;">Kembalikan</button>
+                                        </form>
+                                    <?php else: ?>
+                                        <span style="color: var(--muted);">—</span>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                             <?php endforeach; ?>
