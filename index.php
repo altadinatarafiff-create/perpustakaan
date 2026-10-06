@@ -1016,6 +1016,86 @@ html.dark-mode .dot-btn.active .dot-indicator {
 .dark-mode .pill.pill-accent {
     background: #000000 !important;
 }
+
+/* =========================================================
+   DARK MODE - HERO CARD
+   ========================================================= */
+
+html.dark-mode .hero-card {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+}
+
+/* Bagian kiri hero */
+html.dark-mode .slide-text {
+    background: #1E293B !important;
+}
+
+/* Hero slide 2 - bagian kanan */
+html.dark-mode .slide-visual-light {
+    background: #1E293B !important;
+    color: #F1F5F9 !important;
+    border-color: #334155 !important;
+}
+
+/* Hero slide 3 - bagian kanan */
+html.dark-mode .slide-visual-white {
+    background: #1E293B !important;
+    color: #F1F5F9 !important;
+    border-color: #334155 !important;
+}
+
+/* Judul dan deskripsi hero */
+html.dark-mode .hero-title {
+    color: #F8FAFC !important;
+}
+
+html.dark-mode .hero-desc {
+    color: #CBD5E1 !important;
+}
+
+html.dark-mode .eyebrow {
+    color: #7DD3FC !important;
+}
+
+/* Kotak-kotak pada slide Tantangan Membaca */
+html.dark-mode .challenge-list li {
+    background: #273449 !important;
+    color: #F1F5F9 !important;
+    border-color: #475569 !important;
+}
+
+html.dark-mode .challenge-list li .val {
+    color: #7DD3FC !important;
+}
+
+/* Kotak aksen tetap memakai gradient */
+html.dark-mode .challenge-list li.accent {
+    background: var(--grad) !important;
+    color: #FFFFFF !important;
+    border-color: transparent !important;
+}
+
+html.dark-mode .challenge-list li.accent .val {
+    color: #FFFFFF !important;
+}
+
+/* Isi slide Kunjungan */
+html.dark-mode .slot-title {
+    color: #F8FAFC !important;
+}
+
+html.dark-mode .slot-desc {
+    color: #CBD5E1 !important;
+}
+
+/* Garis pemisah hero */
+html.dark-mode .slide-visual-white,
+html.dark-mode .slide-visual-light,
+html.dark-mode .slider-bar {
+    border-color: #334155 !important;
+}
+
 </style>
 
 </head>
@@ -1427,10 +1507,6 @@ html.dark-mode .dot-btn.active .dot-indicator {
     </div>
 
 </section>
-
-
-<!-- ==================== KATALOG ==================== -->
-
 
 <!-- ==================== PILIHAN PUSTAKAWAN ==================== -->
 
@@ -2853,40 +2929,34 @@ document.getElementById(
         .join('');
 
 
-/* ==================== SLIDER ==================== */
+/* ==================== SLIDER OTOMATIS ==================== */
 
-let cur =
-    0;
-
+let cur = 0;
 
 const slides =
     Array.from(
-        document.querySelectorAll(
-            '.slide'
-        )
+        document.querySelectorAll('.slide')
     );
-
 
 const dots =
     Array.from(
-        document.querySelectorAll(
-            '.dot-btn'
-        )
+        document.querySelectorAll('.dot-btn')
     );
 
 
 function show(i)
 {
+    if (!slides.length) {
+        return;
+    }
+
     cur =
         (i + slides.length) %
         slides.length;
 
 
     slides.forEach(
-        (
-            slide,
-            index
-        ) => {
+        (slide, index) => {
 
             slide.hidden =
                 index !== cur;
@@ -2896,10 +2966,7 @@ function show(i)
 
 
     dots.forEach(
-        (
-            dot,
-            index
-        ) => {
+        (dot, index) => {
 
             dot.classList.toggle(
                 'active',
@@ -2911,49 +2978,133 @@ function show(i)
 }
 
 
-document
-    .getElementById(
-        'next'
-    )
-    .addEventListener(
+/* ====================
+   TOMBOL NEXT
+==================== */
+
+const nextBtn =
+    document.getElementById('next');
+
+if (nextBtn) {
+
+    nextBtn.addEventListener(
         'click',
-        () => show(
-            cur + 1
-        )
+        () => {
+
+            show(cur + 1);
+
+            mulaiAutoSlider();
+
+        }
     );
+}
 
 
-document
-    .getElementById(
-        'prev'
-    )
-    .addEventListener(
+/* ====================
+   TOMBOL PREV
+==================== */
+
+const prevBtn =
+    document.getElementById('prev');
+
+if (prevBtn) {
+
+    prevBtn.addEventListener(
         'click',
-        () => show(
-            cur - 1
-        )
-    );
+        () => {
 
+            show(cur - 1);
+
+            mulaiAutoSlider();
+
+        }
+    );
+}
+
+
+/* ====================
+   DOT
+==================== */
 
 dots.forEach(
-    (
-        dot,
-        index
-    ) => {
+    (dot, index) => {
 
         dot.addEventListener(
             'click',
-            () => show(
-                index
-            )
+            () => {
+
+                show(index);
+
+                mulaiAutoSlider();
+
+            }
         );
 
     }
 );
 
 
-/* ==================== MOBILE MENU ==================== */
+/* ====================
+   AUTO SLIDER
+   5 DETIK
+==================== */
 
+let autoSlider;
+
+
+function mulaiAutoSlider()
+{
+    clearInterval(autoSlider);
+
+    autoSlider =
+        setInterval(
+            () => {
+
+                show(cur + 1);
+
+            },
+            5000
+        );
+}
+
+
+/* ====================
+   MULAI
+==================== */
+
+show(0);
+
+mulaiAutoSlider();
+
+
+/* ====================
+   PAUSE SAAT MOUSE DI HERO
+==================== */
+
+const heroCard =
+    document.querySelector('.hero-card');
+
+if (heroCard) {
+
+    heroCard.addEventListener(
+        'mouseenter',
+        () => {
+
+            clearInterval(autoSlider);
+
+        }
+    );
+
+
+    heroCard.addEventListener(
+        'mouseleave',
+        () => {
+
+            mulaiAutoSlider();
+
+        }
+    );
+}
 /* ==================== MOBILE MENU ==================== */
 
 const menuBtn = 
