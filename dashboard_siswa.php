@@ -208,7 +208,7 @@ if ($stmtTransaksi) {
     --line: #334155;
     --primary: #38bdf8;
     --primary-soft: rgba(56, 189, 248, 0.10);
-    --yellow-accent: #facc15;
+    --yellow-accent: #38bdf8;
 }
 
 
@@ -369,7 +369,7 @@ h3 {
 }
 
 .dark .theme-toggle {
-    color: #fbbf24;
+    color: #38bdf8;
     border-color: #475569;
     background: #1e293b;
 }
