@@ -1762,7 +1762,7 @@ html.dark-mode .genre-btn.active:hover {
         <button
             type="button"
             class="genre-btn"
-            data-filter="romance"
+            data-filter="klasik"
         >
           klasik
         </button>
@@ -1770,17 +1770,17 @@ html.dark-mode .genre-btn.active:hover {
         <button
             type="button"
             class="genre-btn"
-            data-filter="fantasy"
+            data-filter="novel"
         >
-          ....
+          novel
         </button>
 
         <button
             type="button"
             class="genre-btn"
-            data-filter="action"
+            data-filter="fiksi populer"
         >
-          .....
+         fiksi populer
         </button>
 
     </div>
@@ -1931,9 +1931,9 @@ function getBooks()
 
 
     else if (
-        activeFilter === 'romance' ||
-        activeFilter === 'fantasy' ||
-        activeFilter === 'action'
+        activeFilter === 'klasik' ||
+        activeFilter === 'novel' ||
+        activeFilter === 'fiksi populer'
     ) {
 
         result =

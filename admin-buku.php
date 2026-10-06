@@ -8,10 +8,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     if ($action === 'tambah') {
         $judul = trim($_POST['judul'] ?? '');
-        $penulis = trim($_POST['penulis'] ?? '');
-        $kategori = trim($_POST['kategori'] ?? '');
+        $penulis = ucwords(strtolower(trim($_POST['penulis'] ?? '')));
+        $kategori = ucwords(strtolower(trim($_POST['kategori'] ?? '')));
         $stok = (int)($_POST['stok'] ?? 0);
-        $coverPath = 'perpus-images/no-cover.jpg';
+        $coverPath = 'perpus-images/no-cover.jpg';  
 
         if (isset($_FILES['cover_file']) && $_FILES['cover_file']['error'] === UPLOAD_ERR_OK) {
             $fileTmpPath = $_FILES['cover_file']['tmp_name'];
@@ -44,8 +44,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'edit') {
         $bukuID = (int)($_POST['buku_id'] ?? 0);
         $judul = trim($_POST['judul'] ?? '');
-        $penulis = trim($_POST['penulis'] ?? '');
-        $kategori = trim($_POST['kategori'] ?? '');
+        $penulis = ucwords(strtoupper(trim($_POST['penulis'] ?? '')));
+        $kategori = ucwords(strtoupper(trim($_POST['kategori'] ?? '')));
         $stok = (int)($_POST['stok'] ?? 0);
 
         if ($bukuID > 0 && !empty($judul)) {
@@ -87,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($bukuID > 0) {
             $stmt = $conn->prepare("DELETE FROM buku WHERE BukuID = ?");
             $stmt->bind_param("i", $bukuID);
-            $stmt->execute();
+            $stmt->execute();    
             $stmt->close();
             header("Location: admin-buku.php");
             exit;
