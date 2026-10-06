@@ -112,7 +112,7 @@
                         <img src="buku/buku-08.jpg" alt="Cover Matilda" class="w-full h-48 sm:h-64 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+5'">
                         <img src="buku/buku-10.jpg" alt="Cover Wonder" class="w-full h-36 sm:h-48 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+6'">
                     </div>
-                </div>
+                </div> 
             </div>
         </section>
 
