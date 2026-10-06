@@ -32,12 +32,6 @@ if ($resPinjam) {
     $peminjamanAktif = (int)mysqli_fetch_assoc($resPinjam)['total'];
 }
 
-$kunjunganMenunggu = 0;
-$resKunjung = mysqli_query($conn, "SELECT COUNT(*) as total FROM kunjungan WHERE status = 'Menunggu'");
-if ($resKunjung) {
-    $kunjunganMenunggu = (int)mysqli_fetch_assoc($resKunjung)['total'];
-}
-
 // Ambil data transaksi terakhir dari database
 $transaksiTerakhir = [];
 $resTrx = mysqli_query($conn, "SELECT p.PeminjamanID, u.nama as nama_user, b.judul, p.tgl_pinjam, p.status_peminjaman FROM peminjaman p JOIN user u ON p.UserID = u.UserID JOIN buku b ON p.BukuID = b.BukuID ORDER BY p.PeminjamanID DESC LIMIT 5");
@@ -46,6 +40,122 @@ if ($resTrx) {
         $transaksiTerakhir[] = $row;
     }
 }
+
+// --- Kelola Admin (tambah / hapus), desain mengacu ke perpustakaan-kinokuniya/dashboard_admin_clone.php ---
+$pesan_admin = "";
+$tipe_pesan_admin = "";
+$old_admin = ["nama" => "", "email" => "", "nis" => ""];
+$buka_modal_admin = false;
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $aksi_admin = $_POST["aksi_admin"] ?? "";
+
+    if ($aksi_admin === "tambah") {
+        $nama_admin_baru = trim($_POST["nama_admin"] ?? "");
+        $email_admin_baru = trim($_POST["email_admin"] ?? "");
+        $nis_admin_baru = trim($_POST["nis_admin"] ?? "");
+        $pass_admin_baru = $_POST["password_admin"] ?? "";
+
+        $old_admin = ["nama" => $nama_admin_baru, "email" => $email_admin_baru, "nis" => $nis_admin_baru];
+
+        if ($nama_admin_baru === "" || $email_admin_baru === "" || $nis_admin_baru === "" || $pass_admin_baru === "") {
+            $pesan_admin = "Semua kolom tambah admin wajib diisi.";
+            $tipe_pesan_admin = "error";
+            $buka_modal_admin = true;
+        } elseif (!filter_var($email_admin_baru, FILTER_VALIDATE_EMAIL)) {
+            $pesan_admin = "Format email admin tidak valid.";
+            $tipe_pesan_admin = "error";
+            $buka_modal_admin = true;
+        } elseif (strlen($nis_admin_baru) < 3) {
+            $pesan_admin = "NIS / NIP minimal 3 karakter.";
+            $tipe_pesan_admin = "error";
+            $buka_modal_admin = true;
+        } elseif (strlen($pass_admin_baru) < 6) {
+            $pesan_admin = "Password admin minimal 6 karakter.";
+            $tipe_pesan_admin = "error";
+            $buka_modal_admin = true;
+        } else {
+            $cek = $conn->prepare("SELECT UserID FROM user WHERE nis = ? OR email = ? LIMIT 1");
+            if ($cek) {
+                $cek->bind_param("ss", $nis_admin_baru, $email_admin_baru);
+                $cek->execute();
+                $hasil_cek = $cek->get_result();
+                if ($hasil_cek && $hasil_cek->num_rows > 0) {
+                    $pesan_admin = "NIS / NIP atau email tersebut sudah terdaftar.";
+                    $tipe_pesan_admin = "error";
+                    $buka_modal_admin = true;
+                } else {
+                    $hash_admin = password_hash($pass_admin_baru, PASSWORD_DEFAULT);
+                    $role_admin = "admin";
+                    $kelas_admin = "Admin";
+                    $status_admin = "aktif";
+                    $stmt = $conn->prepare("INSERT INTO user (nama, nis, email, password, role, kelas, status) VALUES (?, ?, ?, ?, ?, ?, ?)");
+                    if ($stmt) {
+                        $stmt->bind_param("sssssss", $nama_admin_baru, $nis_admin_baru, $email_admin_baru, $hash_admin, $role_admin, $kelas_admin, $status_admin);
+                        if ($stmt->execute()) {
+                            header("Location: dashboard_admin.php?admin_ok=1");
+                            exit;
+                        } else {
+                            $pesan_admin = "Gagal menambah admin: " . $stmt->error;
+                            $tipe_pesan_admin = "error";
+                            $buka_modal_admin = true;
+                        }
+                        $stmt->close();
+                    } else {
+                        $pesan_admin = "Gagal menyiapkan data admin: " . $conn->error;
+                        $tipe_pesan_admin = "error";
+                        $buka_modal_admin = true;
+                    }
+                }
+                $cek->close();
+            } else {
+                $pesan_admin = "Gagal memeriksa data admin: " . $conn->error;
+                $tipe_pesan_admin = "error";
+                $buka_modal_admin = true;
+            }
+        }
+    } elseif ($aksi_admin === "hapus") {
+        $hapus_id = (int)($_POST["admin_id"] ?? 0);
+        $sesi_id = (int)($_SESSION["UserID"] ?? 0);
+        if ($hapus_id <= 0) {
+            header("Location: dashboard_admin.php?admin_err=ID+tidak+valid");
+            exit;
+        } elseif ($sesi_id > 0 && $hapus_id === $sesi_id) {
+            header("Location: dashboard_admin.php?admin_err=Tidak+bisa+menghapus+akun+sendiri");
+            exit;
+        } else {
+            $stmt = $conn->prepare("DELETE FROM user WHERE UserID = ? AND role = 'admin'");
+            if ($stmt) {
+                $stmt->bind_param("i", $hapus_id);
+                $stmt->execute();
+                $stmt->close();
+            }
+            header("Location: dashboard_admin.php?admin_hapus=1");
+            exit;
+        }
+    }
+}
+
+if (isset($_GET["admin_ok"])) {
+    $pesan_admin = "Admin baru berhasil ditambahkan.";
+    $tipe_pesan_admin = "success";
+} elseif (isset($_GET["admin_hapus"])) {
+    $pesan_admin = "Data admin dihapus.";
+    $tipe_pesan_admin = "success";
+} elseif (isset($_GET["admin_err"])) {
+    $pesan_admin = htmlspecialchars($_GET["admin_err"]);
+    $tipe_pesan_admin = "error";
+}
+
+// Ambil daftar admin riil untuk tabel
+$adminList = [];
+$resAdmin = mysqli_query($conn, "SELECT UserID, nama, nis, email, status FROM user WHERE role = 'admin' ORDER BY UserID DESC");
+if ($resAdmin) {
+    while ($row = mysqli_fetch_assoc($resAdmin)) {
+        $adminList[] = $row;
+    }
+}
+$totalAdmin = count($adminList);
 ?>
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -168,6 +278,158 @@ if ($resTrx) {
         .dark table.data tr:hover td {
             background: #273548 !important;
         }
+
+        /* Kelola Admin: tombol, alert, modal (mengacu ke dashboard_admin_clone.php) */
+        .btn-primary {
+            min-height: 44px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: none;
+            background: #2563eb;
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-primary:active { transform: scale(0.98); }
+        .btn-ghost {
+            min-height: 44px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--ink);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-ghost:active { transform: scale(0.98); }
+        .btn-danger {
+            min-height: 36px;
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #991b1b;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .dark .btn-danger {
+            background: rgba(153, 27, 27, 0.3);
+            border-color: #7f1d1d;
+            color: #fca5a5;
+        }
+        .alert-admin {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+        .alert-admin.success {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+        .alert-admin.error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+        .dark .alert-admin.success {
+            background: rgba(6, 95, 70, 0.25);
+            border-color: #065f46;
+            color: #6ee7b7;
+        }
+        .dark .alert-admin.error {
+            background: rgba(153, 27, 27, 0.25);
+            border-color: #7f1d1d;
+            color: #fca5a5;
+        }
+        .badge-status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .badge-aktif {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .dark .badge-aktif {
+            background: rgba(22, 101, 52, 0.3);
+            color: #4ade80;
+        }
+        .badge-nonaktif {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .dark .badge-nonaktif {
+            background: rgba(153, 27, 27, 0.3);
+            color: #f87171;
+        }
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            width: 100%;
+            max-width: 440px;
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 22px;
+            color: var(--ink);
+        }
+        .modal-box .field { margin-bottom: 14px; }
+        .modal-box .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+        .modal-box .field input {
+            width: 100%;
+            min-height: 44px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 14px;
+            background: transparent;
+            color: var(--ink);
+            box-sizing: border-box;
+        }
+        .field-error { font-size: 12px; color: #dc2626; margin-top: 4px; display: none; }
+        .dark .field-error { color: #fca5a5; }
+        .form-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+        .stat-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .stat-card:hover { transform: translateY(-2px); }
+        a:focus-visible, button:focus-visible, input:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+        }
+        .dark a:focus-visible, .dark button:focus-visible, .dark input:focus-visible {
+            outline-color: var(--yellow-accent);
+        }
+        @media (max-width: 640px) {
+            .modal-box { padding: 18px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { transition: none !important; }
+            .stat-card:hover { transform: none; }
+        }
     </style>
 </head>
 <body>
@@ -225,12 +487,16 @@ if ($resTrx) {
             </div>
 
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); position:relative; overflow:hidden;">
-                <div style="position:absolute; top:0; left:0; width:4px; height:100%; background:#d97706;"></div>
-                <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Perlu Kunjungan</div>
-                <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 10px; color: #d97706;"><?= $kunjunganMenunggu; ?></div>
-                <div style="font-size: 12px; color: var(--muted); margin-top: 6px;"><a href="admin-transaksi.php" style="color:#2563eb; text-decoration:underline;">Cek di Menu Transaksi</a></div>
+                <div style="position:absolute; top:0; left:0; width:4px; height:100%; background:#2563eb;"></div>
+                <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Jumlah Admin</div>
+                <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 10px;"><?= $totalAdmin; ?></div>
+                <div style="font-size: 12px; color: var(--muted); margin-top: 6px;">Akun pengelola aktif</div>
             </div>
         </div>
+
+        <?php if (!empty($pesan_admin)): ?>
+        <div class="alert-admin <?= $tipe_pesan_admin === 'success' ? 'success' : 'error'; ?>" role="status"><?= htmlspecialchars($pesan_admin); ?></div>
+        <?php endif; ?>
 
         <!-- TABEL TRANSAKSI TERAKHIR -->
         <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 28px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
@@ -274,7 +540,91 @@ if ($resTrx) {
                 </table>
             </div>
         </div>
+
+        <!-- DAFTAR ADMIN -->
+        <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 28px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap:12px; flex-wrap:wrap;">
+                <div>
+                    <h3 style="font-family: var(--font-display); font-size: 17px; font-weight: 700;">Daftar Admin</h3>
+                    <p style="font-size: 13px; color: var(--muted); margin-top: 4px;"><?= $totalAdmin; ?> akun pengelola terdaftar di database.</p>
+                </div>
+                <button type="button" class="btn-primary" onclick="bukaModalAdmin()">Tambah Admin</button>
+            </div>
+
+            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>Nama</th>
+                            <th>Email</th>
+                            <th>NIS / NIP</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($adminList)): ?>
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 20px; color: var(--muted);">Belum ada admin. Klik Tambah Admin untuk membuat yang pertama.</td>
+                        </tr>
+                        <?php else: ?>
+                            <?php foreach ($adminList as $adm): ?>
+                            <?php $st = strtolower($adm['status'] ?? 'aktif'); ?>
+                            <tr>
+                                <td><?= htmlspecialchars($adm['nama']); ?></td>
+                                <td><?= htmlspecialchars($adm['email']); ?></td>
+                                <td><?= htmlspecialchars($adm['nis']); ?></td>
+                                <td><span class="badge-status badge-<?= $st === 'aktif' ? 'aktif' : 'nonaktif'; ?>"><?= ucfirst($st); ?></span></td>
+                                <td>
+                                    <form action="" method="POST" style="display:inline;" onsubmit="return confirm('Yakin ingin menghapus admin <?= htmlspecialchars($adm['nama']); ?>?')">
+                                        <input type="hidden" name="aksi_admin" value="hapus">
+                                        <input type="hidden" name="admin_id" value="<?= (int)$adm['UserID']; ?>">
+                                        <button type="submit" class="btn-danger" aria-label="Hapus <?= htmlspecialchars($adm['nama']); ?>">Hapus</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+            <p class="form-note">Admin baru bisa langsung masuk lewat halaman login dengan nama dan password yang didaftarkan.</p>
+        </div>
     </main>
+
+    <div id="modalAdmin" class="modal-backdrop<?= $buka_modal_admin ? ' open' : ''; ?>">
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="judulModalAdmin">
+            <h3 id="judulModalAdmin" style="font-size: 17px; font-weight: 800; margin-bottom: 4px;">Tambah Admin</h3>
+            <p style="font-size: 13px; color: var(--muted); margin-bottom: 16px;">Akun tersimpan ke database dengan peran admin.</p>
+            <form id="formAdmin" action="" method="POST" novalidate>
+                <input type="hidden" name="aksi_admin" value="tambah">
+                <div class="field">
+                    <label for="namaAdmin">Nama lengkap</label>
+                    <input type="text" id="namaAdmin" name="nama_admin" autocomplete="name" placeholder="Contoh: Admin Baru" value="<?= htmlspecialchars($old_admin['nama']); ?>">
+                    <div id="errNamaAdmin" class="field-error">Nama wajib diisi.</div>
+                </div>
+                <div class="field">
+                    <label for="emailAdmin">Email</label>
+                    <input type="email" id="emailAdmin" name="email_admin" autocomplete="email" placeholder="Contoh: admin@skaju.sch.id" value="<?= htmlspecialchars($old_admin['email']); ?>">
+                    <div id="errEmailAdmin" class="field-error">Email tidak valid atau sudah dipakai.</div>
+                </div>
+                <div class="field">
+                    <label for="nisAdmin">NIS / NIP</label>
+                    <input type="text" id="nisAdmin" name="nis_admin" autocomplete="off" placeholder="Contoh: ADM001" value="<?= htmlspecialchars($old_admin['nis']); ?>">
+                    <div id="errNisAdmin" class="field-error">NIS / NIP minimal 3 karakter dan belum dipakai.</div>
+                </div>
+                <div class="field">
+                    <label for="passAdmin">Password</label>
+                    <input type="password" id="passAdmin" name="password_admin" autocomplete="new-password" placeholder="Minimal 6 karakter">
+                    <div id="errPassAdmin" class="field-error">Password minimal 6 karakter.</div>
+                </div>
+                <div style="display:flex; gap:10px; margin-top: 18px;">
+                    <button type="submit" class="btn-primary" style="flex:1;">Simpan</button>
+                    <button type="button" class="btn-ghost" onclick="tutupModalAdmin()">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- FOOTER -->
     <footer class="site-footer" style="border-top: 1px solid var(--line); background: var(--card-bg); padding: 24px 0; text-align: center;">
@@ -293,6 +643,45 @@ if ($resTrx) {
                 localStorage.theme = 'dark';
             }
         }
+
+        function bukaModalAdmin() {
+            document.getElementById('modalAdmin').classList.add('open');
+            sembunyikanErrorAdmin();
+            setTimeout(function () { document.getElementById('namaAdmin').focus(); }, 50);
+        }
+
+        function tutupModalAdmin() {
+            document.getElementById('modalAdmin').classList.remove('open');
+        }
+
+        function sembunyikanErrorAdmin() {
+            document.getElementById('errNamaAdmin').style.display = 'none';
+            document.getElementById('errEmailAdmin').style.display = 'none';
+            document.getElementById('errNisAdmin').style.display = 'none';
+            document.getElementById('errPassAdmin').style.display = 'none';
+        }
+
+        document.getElementById('modalAdmin').addEventListener('click', function (e) {
+            if (e.target === this) tutupModalAdmin();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') tutupModalAdmin();
+        });
+
+        document.getElementById('formAdmin').addEventListener('submit', function (e) {
+            sembunyikanErrorAdmin();
+            var nama = document.getElementById('namaAdmin').value.trim();
+            var email = document.getElementById('emailAdmin').value.trim();
+            var nis = document.getElementById('nisAdmin').value.trim();
+            var pass = document.getElementById('passAdmin').value;
+            var ok = true;
+
+            if (!nama) { document.getElementById('errNamaAdmin').style.display = 'block'; ok = false; }
+            if (!email || email.indexOf('@') < 0 || email.indexOf('.') < 0) { document.getElementById('errEmailAdmin').style.display = 'block'; ok = false; }
+            if (nis.length < 3) { document.getElementById('errNisAdmin').style.display = 'block'; ok = false; }
+            if (!pass || pass.length < 6) { document.getElementById('errPassAdmin').style.display = 'block'; ok = false; }
+            if (!ok) e.preventDefault();
+        });
     </script>
 </body>
 </html>
