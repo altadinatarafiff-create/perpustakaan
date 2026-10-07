@@ -24,22 +24,6 @@ $hurufProfil = strtoupper(substr($username, 0, 1));
 
 /*
 ==================================================
-TOTAL KOLEKSI BUKU
-==================================================
-*/
-$totalBuku = 0;
-
-$resBuku = mysqli_query(
-    $conn,
-    "SELECT COUNT(*) AS total FROM buku"
-);
-
-if ($resBuku) {
-    $totalBuku = (int) mysqli_fetch_assoc($resBuku)['total'];
-}
-
-/*
-==================================================
 BUKU YANG SEDANG DIPINJAM SISWA
 ==================================================
 */
@@ -849,20 +833,6 @@ table.data tr:hover td {
 
             <div class="stat-card" style="border:1px solid var(--line); border-radius:16px; padding:24px; box-shadow:0 10px 25px -5px rgba(15,23,42,0.03);">
                 <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;">
-                    Total Koleksi Buku
-                </div>
-
-                <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:10px;">
-                    <?= $totalBuku; ?>
-                </div>
-
-                <div style="font-size:12px; color:var(--muted); margin-top:6px;">
-                    Koleksi yang tersedia di sistem
-                </div>
-            </div>
-
-            <div class="stat-card" style="border:1px solid var(--line); border-radius:16px; padding:24px; box-shadow:0 10px 25px -5px rgba(15,23,42,0.03);">
-                <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;">
                     Buku Dipinjam
                 </div>
 
@@ -919,14 +889,6 @@ table.data tr:hover td {
         </div>
 
         <div class="student-shortcuts">
-
-            <a href="buku.php" class="shortcut-link">
-                <div class="shortcut-icon">📚</div>
-                <div>
-                    <strong>Jelajahi Buku</strong>
-                    <small>Temukan bacaan favoritmu</small>
-                </div>
-            </a>
 
             <a href="peminjaman-siswa.php" class="shortcut-link">
                 <div class="shortcut-icon">📖</div>
