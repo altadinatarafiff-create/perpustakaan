@@ -53,6 +53,9 @@ function skaju_admin_aktif($nama, $aktif)
         </a>
 
         <nav class="main-nav" aria-label="Navigasi admin">
+            <a href="index.php ">
+                Beranda
+            </a>
             <a href="dashboard_admin.php"<?= skaju_admin_aktif('dashboard', $activePage); ?>>
                 Dashboard
             </a>
