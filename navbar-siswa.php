@@ -13,11 +13,7 @@ $menuSiswa = [
         'label' => 'Dashboard',
         'icon' => '▦',
         'url' => 'dashboard_siswa.php'
-    ],
-    'buku' => [
-        'label' => 'Koleksi Buku',
-        'icon' => '▤',
-        'url' => 'buku.php'
+
     ],
     'peminjaman' => [
         'label' => 'Peminjaman',
