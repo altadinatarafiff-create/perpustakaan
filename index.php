@@ -104,6 +104,9 @@ if ($queryBuku) {
             'stok' =>
                 (int)$row['stok'],
 
+            'pilihan' =>
+                (int)($row['is_pilihan'] ?? 0),
+
             'status' =>
                 (int)$row['stok'] > 0
                     ? 'Tersedia'
@@ -116,6 +119,21 @@ if ($queryBuku) {
         ];
     }
 }
+
+/* ==================== PILIHAN PUSTAKAWAN (dikelola admin) ==================== */
+
+$pilihanConfig = [
+    'eyebrow' => 'Pilihan pustakawan',
+    'title' => 'Bukan sekadar membaca, tetapi menemukan wawasan baru.',
+    'description' => 'Temukan rekomendasi buku pilihan yang dapat membantu kegiatan belajar dan menambah pengetahuan.'
+];
+$rCfgPil = @mysqli_query($conn, "SELECT eyebrow, title, description FROM pilihan_config WHERE id = 1 LIMIT 1");
+if ($rCfgPil && ($cPil = mysqli_fetch_assoc($rCfgPil))) {
+    if (!empty($cPil['eyebrow'])) $pilihanConfig['eyebrow'] = $cPil['eyebrow'];
+    if (!empty($cPil['title'])) $pilihanConfig['title'] = $cPil['title'];
+    if (!empty($cPil['description'])) $pilihanConfig['description'] = $cPil['description'];
+}
+if ($rCfgPil) mysqli_free_result($rCfgPil);
 
 /* ==================== KUNJUNGAN ==================== */
 
@@ -1522,18 +1540,15 @@ html.dark-mode .slider-bar {
             <div class="picks-side">
 
                 <p class="picks-eyebrow">
-                    Pilihan pustakawan
+                    <?= aman($pilihanConfig['eyebrow']); ?>
                 </p>
 
                 <h2 class="picks-title">
-                    Bukan sekadar membaca,
-                    tetapi menemukan wawasan baru.
+                    <?= aman($pilihanConfig['title']); ?>
                 </h2>
 
                 <p class="picks-desc">
-                    Temukan rekomendasi buku pilihan
-                    yang dapat membantu kegiatan belajar
-                    dan menambah pengetahuan.
+                    <?= aman($pilihanConfig['description']); ?>
                 </p>
 
                 <a
@@ -2876,15 +2891,21 @@ if (emptyResetEl) {
 
 /* ==================== PILIHAN PUSTAKAWAN ==================== */
 
+const picksDipilih =
+    books.filter(
+        b => Number(b.pilihan) === 1
+    );
+
 const picks =
-    books
-        .filter(
+    (picksDipilih.length > 0
+        ? picksDipilih
+        : books.filter(
             b => b.stok > 0
         )
-        .slice(
-            0,
-            3
-        );
+    ).slice(
+        0,
+        3
+    );
 
 
 document.getElementById(

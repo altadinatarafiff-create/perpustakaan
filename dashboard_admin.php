@@ -156,6 +156,90 @@ if ($resAdmin) {
     }
 }
 $totalAdmin = count($adminList);
+
+// === PILIHAN PUSTAKAWAN: auto-migrasi + CRUD (maks 3 tampil di beranda) ===
+$pesan_pilihan = "";
+$tipe_pilihan = "";
+$hasPilihanCol = false;
+$cekCol = @mysqli_query($conn, "SHOW COLUMNS FROM buku LIKE 'is_pilihan'");
+if ($cekCol) {
+    $hasPilihanCol = mysqli_num_rows($cekCol) > 0;
+    mysqli_free_result($cekCol);
+}
+if (!$hasPilihanCol) {
+    @mysqli_query($conn, "ALTER TABLE buku ADD COLUMN is_pilihan TINYINT(1) NOT NULL DEFAULT 0");
+    $hasPilihanCol = true;
+}
+@mysqli_query($conn, "CREATE TABLE IF NOT EXISTS pilihan_config (id INT PRIMARY KEY, eyebrow VARCHAR(120) NOT NULL DEFAULT 'Pilihan pustakawan', title TEXT NOT NULL, description TEXT NOT NULL)");
+$cekCfg = @mysqli_query($conn, "SELECT id FROM pilihan_config WHERE id = 1 LIMIT 1");
+$cfgAda = $cekCfg ? mysqli_num_rows($cekCfg) > 0 : false;
+if ($cekCfg) mysqli_free_result($cekCfg);
+if (!$cfgAda) {
+    $defTitle = "Bukan sekadar membaca, tetapi menemukan wawasan baru.";
+    $defDesc = "Temukan rekomendasi buku pilihan yang dapat membantu kegiatan belajar dan menambah pengetahuan.";
+    $stmtDef = $conn->prepare("INSERT INTO pilihan_config (id, eyebrow, title, description) VALUES (1, 'Pilihan pustakawan', ?, ?)");
+    if ($stmtDef) {
+        $stmtDef->bind_param("ss", $defTitle, $defDesc);
+        @$stmtDef->execute();
+        $stmtDef->close();
+    }
+}
+
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["aksi_pilihan"])) {
+    $aksi_pil = $_POST["aksi_pilihan"] ?? "";
+    if ($aksi_pil === "tambah") {
+        $bukuID = (int)($_POST["buku_id"] ?? 0);
+        if ($bukuID <= 0) {
+            header("Location: dashboard_admin.php?pilihan_err=Buku+tidak+valid");
+            exit;
+        }
+        $hitung = 0;
+        $rHit = @mysqli_query($conn, "SELECT COUNT(*) AS c FROM buku WHERE is_pilihan = 1");
+        if ($rHit && ($h = mysqli_fetch_assoc($rHit))) $hitung = (int)$h["c"];
+        if ($rHit) mysqli_free_result($rHit);
+        if ($hitung >= 3) {
+            header("Location: dashboard_admin.php?pilihan_err=Maksimal+3+buku.+Hapus+salah+satu+dulu.");
+            exit;
+        }
+        $st = $conn->prepare("UPDATE buku SET is_pilihan = 1 WHERE BukuID = ?");
+        if ($st) { $st->bind_param("i", $bukuID); $st->execute(); $st->close(); }
+        header("Location: dashboard_admin.php?pilihan_ok=1");
+        exit;
+    } elseif ($aksi_pil === "hapus") {
+        $bukuID = (int)($_POST["buku_id"] ?? 0);
+        $st = $conn->prepare("UPDATE buku SET is_pilihan = 0 WHERE BukuID = ?");
+        if ($st) { $st->bind_param("i", $bukuID); $st->execute(); $st->close(); }
+        header("Location: dashboard_admin.php?pilihan_hapus=1");
+        exit;
+    } elseif ($aksi_pil === "simpan_teks") {
+        $eyebrow = trim($_POST["eyebrow"] ?? "");
+        $title = trim($_POST["title"] ?? "");
+        $desc = trim($_POST["description"] ?? "");
+        if ($eyebrow === "" || $title === "" || $desc === "") {
+            header("Location: dashboard_admin.php?pilihan_err=Teks+tidak+boleh+kosong");
+            exit;
+        }
+        $st = $conn->prepare("UPDATE pilihan_config SET eyebrow = ?, title = ?, description = ? WHERE id = 1");
+        if ($st) { $st->bind_param("sss", $eyebrow, $title, $desc); $st->execute(); $st->close(); }
+        header("Location: dashboard_admin.php?pilihan_teks=1");
+        exit;
+    }
+}
+if (isset($_GET["pilihan_ok"])) { $pesan_pilihan = "Buku ditambahkan ke Pilihan Pustakawan."; $tipe_pilihan = "success"; }
+elseif (isset($_GET["pilihan_hapus"])) { $pesan_pilihan = "Buku dihapus dari Pilihan Pustakawan."; $tipe_pilihan = "success"; }
+elseif (isset($_GET["pilihan_teks"])) { $pesan_pilihan = "Teks Pilihan Pustakawan disimpan."; $tipe_pilihan = "success"; }
+elseif (isset($_GET["pilihan_err"])) { $pesan_pilihan = htmlspecialchars($_GET["pilihan_err"]); $tipe_pilihan = "error"; }
+
+$pilihanConfig = ["eyebrow" => "Pilihan pustakawan", "title" => "Bukan sekadar membaca, tetapi menemukan wawasan baru.", "description" => "Temukan rekomendasi buku pilihan yang dapat membantu kegiatan belajar dan menambah pengetahuan."];
+$rCfg = @mysqli_query($conn, "SELECT eyebrow, title, description FROM pilihan_config WHERE id = 1 LIMIT 1");
+if ($rCfg && ($c = mysqli_fetch_assoc($rCfg))) $pilihanConfig = $c;
+if ($rCfg) mysqli_free_result($rCfg);
+$pilihanList = [];
+$rPil = @mysqli_query($conn, "SELECT BukuID, judul, penulis, kategori, stok FROM buku WHERE is_pilihan = 1 ORDER BY BukuID DESC");
+if ($rPil) { while ($row = mysqli_fetch_assoc($rPil)) $pilihanList[] = $row; mysqli_free_result($rPil); }
+$bukuOptions = [];
+$rOpt = @mysqli_query($conn, "SELECT BukuID, judul, penulis, stok FROM buku WHERE is_pilihan = 0 ORDER BY judul ASC LIMIT 200");
+if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mysqli_free_result($rOpt); }
 ?>
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -589,6 +673,73 @@ $totalAdmin = count($adminList);
                 </table>
             </div>
             <p class="form-note">Admin baru bisa langsung masuk lewat halaman login dengan nama dan password yang didaftarkan.</p>
+        </div>
+
+        <!-- PILIHAN PUSTAKAWAN -->
+        <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 28px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap:12px; flex-wrap:wrap;">
+                <div>
+                    <h3 style="font-family: var(--font-display); font-size: 17px; font-weight: 700;">Pilihan Pustakawan</h3>
+                    <p style="font-size: 13px; color: var(--muted); margin-top: 4px;"><?= count($pilihanList); ?>/3 buku tampil di beranda (index.php #pilihan).</p>
+                </div>
+            </div>
+            <?php if (!empty($pesan_pilihan)): ?>
+            <div class="alert-admin <?= $tipe_pilihan === 'success' ? 'success' : 'error'; ?>" role="status"><?= htmlspecialchars($pesan_pilihan); ?></div>
+            <?php endif; ?>
+            <form action="" method="POST" style="display:grid; gap:10px; margin:14px 0 20px;">
+                <input type="hidden" name="aksi_pilihan" value="simpan_teks">
+                <div class="field">
+                    <label for="pilihanEyebrow" style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Label kecil</label>
+                    <input type="text" id="pilihanEyebrow" name="eyebrow" value="<?= htmlspecialchars($pilihanConfig['eyebrow']); ?>" style="width:100%; min-height:44px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:transparent; color:var(--ink); box-sizing:border-box;" required>
+                </div>
+                <div class="field">
+                    <label for="pilihanTitle" style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Judul</label>
+                    <input type="text" id="pilihanTitle" name="title" value="<?= htmlspecialchars($pilihanConfig['title']); ?>" style="width:100%; min-height:44px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:transparent; color:var(--ink); box-sizing:border-box;" required>
+                </div>
+                <div class="field">
+                    <label for="pilihanDesc" style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Deskripsi</label>
+                    <input type="text" id="pilihanDesc" name="description" value="<?= htmlspecialchars($pilihanConfig['description']); ?>" style="width:100%; min-height:44px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:transparent; color:var(--ink); box-sizing:border-box;" required>
+                </div>
+                <div><button type="submit" class="btn-primary">Simpan Teks</button></div>
+            </form>
+            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin-bottom:16px;">
+                <table class="data">
+                    <thead><tr><th>Buku</th><th>Penulis</th><th>Stok</th><th>Aksi</th></tr></thead>
+                    <tbody>
+                        <?php if (empty($pilihanList)): ?>
+                        <tr><td colspan="4" style="text-align:center; padding:20px; color:var(--muted);">Belum ada buku pilihan. Tambahkan di bawah. Jika kosong, beranda otomatis pakai 3 buku stok tersedia.</td></tr>
+                        <?php else: ?>
+                            <?php foreach ($pilihanList as $pb): ?>
+                            <tr>
+                                <td><strong><?= htmlspecialchars($pb['judul']); ?></strong><br><span style="font-size:12px; color:var(--muted);"><?= htmlspecialchars($pb['kategori'] ?? ''); ?></span></td>
+                                <td><?= htmlspecialchars($pb['penulis']); ?></td>
+                                <td><?= (int)$pb['stok']; ?></td>
+                                <td>
+                                    <form action="" method="POST" style="display:inline;" onsubmit="return confirm('Hapus dari pilihan?')">
+                                        <input type="hidden" name="aksi_pilihan" value="hapus">
+                                        <input type="hidden" name="buku_id" value="<?= (int)$pb['BukuID']; ?>">
+                                        <button type="submit" class="btn-danger">Hapus</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+            <form action="" method="POST" style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+                <input type="hidden" name="aksi_pilihan" value="tambah">
+                <div style="flex:1; min-width:220px;">
+                    <label for="pilihanBuku" style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Tambah buku (maks 3)</label>
+                    <select id="pilihanBuku" name="buku_id" style="width:100%; min-height:44px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--card-bg); color:var(--ink);" required>
+                        <option value="">-- pilih buku --</option>
+                        <?php foreach ($bukuOptions as $bo): ?>
+                        <option value="<?= (int)$bo['BukuID']; ?>"><?= htmlspecialchars($bo['judul']); ?> — <?= htmlspecialchars($bo['penulis']); ?> (stok <?= (int)$bo['stok']; ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary" <?= count($pilihanList) >= 3 ? 'disabled style="opacity:.5;cursor:not-allowed;min-height:44px;padding:10px 18px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-weight:700;"' : ''; ?>>Tambah</button>
+            </form>
         </div>
     </main>
 

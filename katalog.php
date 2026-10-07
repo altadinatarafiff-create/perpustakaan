@@ -345,11 +345,11 @@ if ($userID > 0) {
     display:grid;
 
     grid-template-columns:
-        repeat(3,minmax(0,1fr));
+        repeat(4,minmax(0,1fr));
 
-    gap:10px;
+    gap:12px;
 
-    width:82%;
+    width:100%;
 }
 
 
@@ -361,14 +361,14 @@ if ($userID > 0) {
     position:relative;
 
     display:grid;
-    grid-template-columns:80px minmax(0,1fr);
-    column-gap:16px;
+    grid-template-columns:72px minmax(0,1fr);
+    column-gap:12px;
 
     width:100%;
     height:220px;
    
 
-    padding:18px;
+    padding:14px;
     padding-bottom:76px;
 
     border:1px solid #dce6f0;
@@ -399,8 +399,8 @@ if ($userID > 0) {
    ===================================================== */
 
 .book-cover{
-    width:80px;
-    height:120px;
+    width:72px;
+    height:108px;
 
     overflow:hidden;
     border-radius:8px;
@@ -671,6 +671,11 @@ if ($userID > 0) {
 
         margin-left:20px;
         margin-right:20px;
+    }
+
+    .book-grid-new{
+        grid-template-columns:
+            repeat(2,minmax(0,1fr));
     }
 
 }
@@ -1783,6 +1788,14 @@ html.dark-mode .genre-btn.active:hover {
          fiksi populer
         </button>
 
+        <button
+            type="button"
+            class="genre-btn"
+            data-filter="anak"
+        >
+            Bacaan Anak
+        </button>
+
     </div>
 
 
@@ -1931,9 +1944,9 @@ function getBooks()
 
 
     else if (
-        activeFilter === 'klasik' ||
-        activeFilter === 'novel' ||
-        activeFilter === 'fiksi populer'
+        activeFilter !== 'semua' &&
+        activeFilter !== 'populer' &&
+        activeFilter !== 'terbaru'
     ) {
 
         result =
