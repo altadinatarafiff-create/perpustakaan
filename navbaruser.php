@@ -16,6 +16,7 @@ $navUsername = $username ?? 'Pengunjung';
 $navHuruf = $hurufProfil
     ?? strtoupper(substr((string)$navUsername, 0, 1));
 $navProfile = $linkProfile ?? 'dashboard_siswa.php';
+$navRole = $role ?? 'siswa';
 ?>
 
 
@@ -33,6 +34,7 @@ $navProfile = $linkProfile ?? 'dashboard_siswa.php';
 
 
 <header class="site-header">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <div class="container header-inner">
 
         <a href="#atas" class="brand" aria-label="Perpustakaan beranda">
@@ -61,13 +63,64 @@ $navProfile = $linkProfile ?? 'dashboard_siswa.php';
                 Cari buku
             </a>
 
-            <a href="<?= skaju_nav_aman($navProfile); ?>" class="profile-btn">
-                <span class="profile-letter">
-                    <?= skaju_nav_aman($navHuruf); ?>
-                </span>
-                <span class="profile-name">Profile</span>
-            </a>
+            <div class="profile-wrap">
 
+    <button
+        type="button"
+        class="profile-btn"
+        id="profileBtn"
+        aria-expanded="false"
+        aria-haspopup="true"
+    >
+
+        <span class="profile-letter">
+            <?= skaju_nav_aman($navHuruf); ?>
+        </span>
+
+        <span class="profile-name">
+            Profile
+        </span>
+
+        <span class="profile-arrow">
+            ▾
+        </span>
+
+    </button>
+
+
+    <div
+        class="profile-menu"
+        id="profileMenu"
+    >
+    <div class="profile-menu-inner">
+    <div class="profile-menu-header">
+        <span class="profile-letter">
+            <?= skaju_nav_aman($navHuruf); ?>
+        </span>
+        <span class="profile-name1">
+            <?= skaju_nav_aman($navUsername); ?>
+        </span>
+</div>
+<span class="profile-menu-name">
+    <?= skaju_nav_aman($navRole); ?>
+</span>
+    </div>
+        <a href="<?= skaju_nav_aman($navProfile); ?>">
+            <span>Profile</span>
+        </a>
+        <a href="<?= $navRole === 'admin'
+    ? 'dashboard_admin.php'
+    : 'dashboard_siswa.php'; ?>">
+    <span>Dashboard</span>
+</a>
+
+        <a href="katalog.php">
+            <span>Katalog</span>
+        </a>
+
+    </div>
+
+</div>
             <button
                 id="menu-btn"
                 type="button"
@@ -100,3 +153,50 @@ $navProfile = $linkProfile ?? 'dashboard_siswa.php';
         </nav>
     </div>
 </header>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const profileBtn = document.getElementById('profileBtn');
+    const profileMenu = document.getElementById('profileMenu');
+    const profileWrap = document.querySelector('.profile-wrap');
+
+    if (!profileBtn || !profileMenu || !profileWrap) {
+        console.log('Profile dropdown tidak ditemukan.');
+        return;
+    }
+
+    profileBtn.addEventListener('click', function (event) {
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        profileWrap.classList.toggle('open');
+
+        const isOpen =
+            profileWrap.classList.contains('open');
+
+        profileBtn.setAttribute(
+            'aria-expanded',
+            isOpen ? 'true' : 'false'
+        );
+
+    });
+
+
+    document.addEventListener('click', function (event) {
+
+        if (!profileWrap.contains(event.target)) {
+
+            profileWrap.classList.remove('open');
+
+            profileBtn.setAttribute(
+                'aria-expanded',
+                'false'
+            );
+
+        }
+
+    });
+
+});
+</script>

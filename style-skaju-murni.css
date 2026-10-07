@@ -2502,3 +2502,150 @@ table.data tr:first-child td {
     background: #fff;
     box-shadow: 0 10px 15px -3px rgb(191 219 254 / .7);
 }
+/* =========================================================
+   PROFILE DROPDOWN
+   ========================================================= */
+
+.profile-wrap {
+    position: relative;
+}
+
+
+.profile-btn {
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+
+.profile-arrow {
+    margin-left: 2px;
+    font-size: 11px;
+    color: #64748b;
+    transition: transform .2s ease;
+}
+
+
+.profile-wrap.open .profile-arrow {
+    transform: rotate(180deg);
+}
+
+
+/* MENU */
+
+.profile-menu {
+    position: absolute;
+
+    top: calc(100% + 10px);
+    right: 0;
+
+    width: 210px;
+
+    padding: 8px;
+
+    background: #fff;
+
+    border: 1px solid #dbe5f0;
+    border-radius: 14px;
+
+    box-shadow:
+        0 12px 30px rgba(15, 23, 42, .15);
+
+    display: none;
+
+    z-index: 99999;
+}
+
+
+.profile-wrap.open .profile-menu {
+    display: block;
+}
+
+
+/* ITEM */
+
+.profile-menu a {
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 11px 12px;
+
+    border-radius: 9px;
+
+    color: #172033;
+
+    text-decoration: none;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    transition: .18s ease;
+}
+
+
+.profile-menu a:hover {
+    background: #f1f5f9;
+    color: #2454dc;
+}
+
+
+.profile-menu-icon {
+    width: 22px;
+
+    text-align: center;
+
+    font-size: 16px;
+}
+
+
+/* DARK MODE */
+
+html.dark-mode .profile-menu {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, .4);
+}
+
+
+html.dark-mode .profile-menu a {
+    color: #f1f5f9 !important;
+}
+
+
+html.dark-mode .profile-menu a:hover {
+    background: #263449 !important;
+    color: #7dd3fc !important;
+}
+
+
+html.dark-mode .profile-arrow {
+    color: #94a3b8;
+}
+
+.profile-menu-header {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.profile-name1{
+    font-size: 20px;
+    margin-top: 8px;
+    font-weight: bold;
+    color: #2563eb;
+
+}
+.profile-menu-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #5b5c5d;
+}
+
+.profile-menu-inner{
+    border-bottom: 1px solid #dbe5f0;
+}
