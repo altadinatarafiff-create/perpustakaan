@@ -48,7 +48,7 @@
 <body class="bg-white dark:bg-darkbg text-ink dark:text-darktext font-body antialiased transition-colors duration-300">
     
     <!-- NAVBAR -->
-    <header class="sticky top-0 z-40 bg-white/95 dark:bg-darkcard/95 border-b border-line dark:border-darkborder backdrop-blur-md">
+    <header id="atas" class="sticky top-0 z-40 bg-white/95 dark:bg-darkcard/95 border-b border-line dark:border-darkborder backdrop-blur-md">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
             <a href="#" class="flex items-center gap-3">
                 <img src="pic/logobuk.jpg" alt="Logo Skaju" class="w-10 h-10 rounded-xl object-cover shadow-md">
@@ -343,16 +343,70 @@
         </div>
     </div>
 
-    <!-- FOOTER (TIM IT RPL & PEMBIMBING BERWARNA BIRU SAAT DARK MODE) -->
-    <footer class="bg-cream dark:bg-slate-900 border-t border-line dark:border-darkborder py-8 transition-colors">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted dark:text-darkmuted text-center sm:text-left">
-            <div>
-                <p class="font-semibold text-navy dark:text-skajuyellow">Perpustakaan Skaju &bull; Platform Digital SMK Negeri 7 Batam</p>
-                <p class="text-xs mt-1">&copy; 2026 <strong class="dark:text-sky-400">TIM IT RPL</strong> &mdash; Pembimbing: <strong class="dark:text-sky-400">Debby Fransurya, S.Kom., Gr.</strong></p>
+    <!-- FOOTER -->
+    <footer class="bg-cream dark:bg-slate-900 border-t border-line dark:border-darkborder pt-12 pb-8 transition-colors">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
+                <div>
+                    <a href="#atas" class="inline-flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-cream dark:focus-visible:ring-offset-slate-900">
+                        <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="w-10 h-10 rounded-xl object-cover shadow-md">
+                        <span class="flex flex-col">
+                            <span class="font-display font-bold text-base text-navy dark:text-white leading-tight">Perpustakaan Skaju</span>
+                            <span class="font-display text-[10px] font-semibold text-muted dark:text-darkmuted tracking-wider uppercase">SMK Negeri 7 Batam</span>
+                        </span>
+                    </a>
+                    <p class="text-sm text-muted dark:text-darkmuted mt-4 leading-relaxed max-w-sm">
+                        Perpustakaan digital sekolah untuk menemukan koleksi buku, jadwal kunjungan kelas, dan kegiatan literasi.
+                    </p>
+                    <address class="not-italic mt-5 space-y-2.5 text-sm text-muted dark:text-darkmuted">
+                        <span class="flex items-start gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-orange-500 mt-1.5 shrink-0" aria-hidden="true"></span>
+                            <span><strong class="font-semibold text-navy dark:text-white">Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
+                        </span>
+                        <span class="flex items-start gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-orange-500 mt-1.5 shrink-0" aria-hidden="true"></span>
+                            <span><strong class="font-semibold text-navy dark:text-white">Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
+                        </span>
+                    </address>
+                </div>
+
+                <nav aria-label="Layanan perpustakaan">
+                    <h2 class="font-display font-bold text-sm text-navy dark:text-skajuyellow uppercase tracking-wider">Layanan</h2>
+                    <ul class="mt-4 space-y-1 text-sm text-muted dark:text-darkmuted">
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-orange-500 mt-2 shrink-0" aria-hidden="true"></span>
+                            <span class="py-2">Maksimal 3 buku selama 7 hari</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-orange-500 mt-2 shrink-0" aria-hidden="true"></span>
+                            <span class="py-2">Verifikasi dengan kartu pelajar</span>
+                        </li>
+                        <li>
+                            <a href="#informasi" class="inline-flex items-center min-h-[44px] py-2 hover:text-navy dark:hover:text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-sky-400 rounded">Jadwal kunjungan kelas</a>
+                        </li>
+                        <li>
+                            <a href="#program" class="inline-flex items-center min-h-[44px] py-2 hover:text-navy dark:hover:text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-sky-400 rounded">Program literasi</a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <nav aria-label="Tautan cepat">
+                    <h2 class="font-display font-bold text-sm text-navy dark:text-skajuyellow uppercase tracking-wider">Tautan</h2>
+                    <ul class="mt-4 space-y-1 text-sm">
+                        <li><a href="#katalog" class="inline-flex items-center min-h-[44px] py-2 text-muted dark:text-darkmuted hover:text-navy dark:hover:text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-sky-400 rounded">Jelajahi katalog</a></li>
+                        <li><a href="katalog.php" class="inline-flex items-center min-h-[44px] py-2 text-muted dark:text-darkmuted hover:text-navy dark:hover:text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-sky-400 rounded">Katalog buku</a></li>
+                        <li><a href="daftar.php" class="inline-flex items-center min-h-[44px] py-2 text-muted dark:text-darkmuted hover:text-navy dark:hover:text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-sky-400 rounded">Daftar akun</a></li>
+                        <li><a href="login.php" class="inline-flex items-center min-h-[44px] py-2 text-muted dark:text-darkmuted hover:text-navy dark:hover:text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-sky-400 rounded">Login siswa dan admin</a></li>
+                    </ul>
+                </nav>
             </div>
-            <div class="flex gap-6 text-xs">
-                <a href="login.php" class="hover:text-navy dark:hover:text-white">Login Admin</a>
-                <a href="katalog.php" class="hover:text-navy dark:hover:text-white">Katalog Buku</a>
+
+            <div class="mt-10 pt-6 border-t border-line dark:border-darkborder flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+                <div class="text-sm">
+                    <p class="font-semibold text-navy dark:text-skajuyellow">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+                    <p class="text-xs text-muted dark:text-darkmuted mt-1">&copy; 2026 <strong class="dark:text-sky-400">KK KELOMPOK 3</strong>, Pembimbing: <strong class="dark:text-sky-400">Debby Fransurya, S.Kom., Gr.</strong></p>
+                </div>
+                <a href="#atas" class="inline-flex items-center min-h-[44px] px-4 py-2 text-xs font-semibold text-navy dark:text-sky-300 border border-line dark:border-darkborder rounded-lg bg-white dark:bg-darkcard hover:bg-slate-50 dark:hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-sky-400 transition-colors">Kembali ke atas ↑</a>
             </div>
         </div>
     </footer>
