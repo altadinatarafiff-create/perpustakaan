@@ -1693,7 +1693,7 @@ html.dark-mode .genre-btn.active:hover {
 
 <!-- KATALOG -->
 
-<main class="catalog-page">
+<main id="atas" class="catalog-page">
 
 <div class="container">
 
@@ -1832,6 +1832,117 @@ html.dark-mode .genre-btn.active:hover {
 </div>
 
 </main>
+
+
+<!-- ==================== FOOTER ==================== -->
+
+<footer class="site-footer site-footer-navy">
+
+    <div class="container footer-navy-grid">
+
+        <div>
+
+            <a href="#atas" class="footer-navy-brand">
+                <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
+                <span>
+                    <span class="footer-navy-name">Perpustakaan Skaju</span>
+                    <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
+                </span>
+            </a>
+
+            <p class="footer-navy-desc">
+                Perpustakaan digital sekolah untuk
+                menemukan koleksi buku, informasi,
+                dan kegiatan literasi.
+            </p>
+
+            <ul class="footer-navy-list">
+
+                <li class="footer-navy-row">
+                    <span class="footer-dot" aria-hidden="true"></span>
+                    <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
+                </li>
+
+                <li class="footer-navy-row">
+                    <span class="footer-dot" aria-hidden="true"></span>
+                    <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
+                </li>
+
+            </ul>
+
+        </div>
+
+
+        <nav aria-label="Layanan perpustakaan">
+
+            <h2 class="footer-navy-heading">Layanan</h2>
+
+            <ul class="footer-navy-list">
+
+                <li class="footer-navy-row">
+                    <span class="footer-dot" aria-hidden="true"></span>
+                    <span>Maksimal 3 buku selama 7 hari</span>
+                </li>
+
+                <li class="footer-navy-row">
+                    <span class="footer-dot" aria-hidden="true"></span>
+                    <span>Verifikasi dengan kartu pelajar</span>
+                </li>
+
+                <li>
+                    <a href="index.php#kunjungan" class="footer-navy-link">Jadwal kunjungan kelas</a>
+                </li>
+
+                <li>
+                    <a href="index.php#pilihan" class="footer-navy-link">Pilihan pustakawan</a>
+                </li>
+
+            </ul>
+
+        </nav>
+
+
+        <nav aria-label="Tautan cepat">
+
+            <h2 class="footer-navy-heading">Tautan</h2>
+
+            <ul class="footer-navy-list">
+
+                <li>
+                    <a href="#bookGrid" class="footer-navy-link">Jelajahi katalog</a>
+                </li>
+
+                <li>
+                    <a href="index.php" class="footer-navy-link">Beranda</a>
+                </li>
+
+                <li>
+                    <a href="daftar.php" class="footer-navy-link">Daftar akun</a>
+                </li>
+
+                <li>
+                    <a href="login.php" class="footer-navy-link">Login siswa dan admin</a>
+                </li>
+
+            </ul>
+
+        </nav>
+
+    </div>
+
+
+    <div class="container footer-navy-bottom">
+
+        <div>
+            <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+            <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
+        </div>
+
+        <a href="#atas" class="footer-navy-top">Kembali ke atas ↑</a>
+
+    </div>
+
+</footer>
 
 
 <script>
