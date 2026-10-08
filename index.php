@@ -28,35 +28,17 @@ function aman($data)
     );
 }
 
-/* ==================== DATA BUKU ==================== */
-
-$queryBuku = mysqli_query(
-    $conn,
-    "SELECT * FROM buku ORDER BY BukuID DESC"
-);
-
+$queryBuku = mysqli_query($conn, "SELECT * FROM buku ORDER BY BukuID DESC");
 $books = [];
 
 if ($queryBuku) {
     while ($row = mysqli_fetch_assoc($queryBuku)) {
-
-        $kategoriAsli =
-            strtolower(
-                trim(
-                    (string)($row['kategori'] ?? '')
-                )
-            );
-
+        $kategoriAsli = strtolower(trim((string)($row['kategori'] ?? '')));
         if (strpos($kategoriAsli, 'fiksi') !== false) {
             $kategori = 'fiksi';
-        } elseif (
-            strpos($kategoriAsli, 'klasik') !== false ||
-            strpos($kategoriAsli, 'tugas') !== false
-        ) {
+        } elseif (strpos($kategoriAsli, 'klasik') !== false || strpos($kategoriAsli, 'tugas') !== false) {
             $kategori = 'klasik';
-        } elseif (
-            strpos($kategoriAsli, 'anak') !== false
-        ) {
+        } elseif (strpos($kategoriAsli, 'anak') !== false) {
             $kategori = 'anak';
         } else {
             $kategori = $kategoriAsli;
@@ -75,8 +57,6 @@ if ($queryBuku) {
     }
 }
 
-/* ==================== PILIHAN PUSTAKAWAN ==================== */
-
 $pilihanConfig = [
     'eyebrow' => 'Pilihan pustakawan',
     'title' => 'Bukan sekadar membaca, tetapi menemukan wawasan baru.',
@@ -90,15 +70,10 @@ if ($rCfgPil && ($cPil = mysqli_fetch_assoc($rCfgPil))) {
 }
 if ($rCfgPil) mysqli_free_result($rCfgPil);
 
-/* ==================== KUNJUNGAN ==================== */
-
 $pesanKunjungan = '';
 $jenisPesan = '';
 
-if (
-    $_SERVER['REQUEST_METHOD'] === 'POST'
-    && isset($_POST['kirim_kunjungan'])
-) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kirim_kunjungan'])) {
     $nama = trim($_POST['nama'] ?? '');
     $kelas = trim($_POST['kelas'] ?? '');
     $tanggal = $_POST['tanggal'] ?? '';
@@ -109,14 +84,10 @@ if (
         $pesanKunjungan = 'Semua data kunjungan harus diisi.';
         $jenisPesan = 'error';
     } elseif (strtotime($tanggal) < strtotime(date('Y-m-d'))) {
-        $pesanKunjungan = 'Tanggal kunjungan tidak boleh sebelum hari ini.';
-        $jenisPesan = 'error';
+        $pesanKunjungan = 'Tanggal kunjungan tidak boleh sebelum hari ini.';$jenisPesan = 'error';
     } else {
         $statusKunjungan = 'Menunggu';
-        $stmt = mysqli_prepare($conn,
-            "INSERT INTO kunjungan (UserID, nama, kelas, tgl_rencana, keperluan, status, catatan) VALUES (?, ?, ?, ?, ?, ?, ?)"
-        );
-
+        $stmt = mysqli_prepare($conn, "INSERT INTO kunjungan (UserID, nama, kelas, tgl_rencana, keperluan, status, catatan) VALUES (?, ?, ?, ?, ?, ?, ?)");
         if ($stmt) {
             mysqli_stmt_bind_param($stmt, "issssss", $userID, $nama,$kelas, $tanggal,$keperluan, $statusKunjungan,$catatan);
             if (mysqli_stmt_execute($stmt)) {$pesanKunjungan = 'Pendaftaran kunjungan berhasil dikirim. Silakan menunggu persetujuan admin.';
@@ -130,8 +101,6 @@ if (
         }
     }
 }
-
-/* ==================== PENGAJUAN PEMINJAMAN ==================== */
 
 $loanStatusByBook = [];
 if ($userID > 0) {
@@ -175,7 +144,7 @@ if ($userID > 0) {
 
 <style>
 /* =========================================================
-   DARK MODE - PENATAAN CSS KE BAWAH (TERSTRUKTUR)
+   DARK MODE - TERSTRUKTUR KE BAWAH
    ========================================================= */
 
 html.dark-mode {
@@ -288,7 +257,7 @@ html.dark-mode .collab-card:hover {
     border-color: #38BDF8 !important;
 }
 
-/* Footer Dark Mode (disamakan dengan Landing) */
+/* Footer Dark Mode */
 html.dark-mode .site-footer {
     background: #142844 !important;
     border-top-color: #334155 !important;
@@ -888,12 +857,10 @@ function updateThemeIcon() {
     const moonIcon = document.getElementById('moonIcon');
     if (!sunIcon || !moonIcon) return;
 
-    if (document.documentElement.classList.1stChild || document.documentElement.classList.contains('dark-mode')) {
-        // Mode Gelap Aktif -> Tampilkan Matahari Kuning
+    if (document.documentElement.classList.contains('dark-mode')) {
         sunIcon.style.display = 'block';
         moonIcon.style.display = 'none';
     } else {
-        // Mode Terang Aktif -> Tampilkan Bulan
         sunIcon.style.display = 'none';
         moonIcon.style.display = 'block';
     }
@@ -913,7 +880,7 @@ function toggleTheme() {
     updateThemeIcon();
 }
 
-document.documentElement.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', () => {
     updateThemeIcon();
 });
 updateThemeIcon();
