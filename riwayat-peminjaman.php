@@ -1252,6 +1252,7 @@ foreach ($dataRiwayat as $item) {
     ================================================== -->
 
     <main
+        id="atas"
         class="container"
         style="flex:1; padding:36px 0;"
     >
@@ -1569,23 +1570,111 @@ foreach ($dataRiwayat as $item) {
          FOOTER
     ================================================== -->
 
-    <footer class="site-footer">
+    <!-- ==================== FOOTER ==================== -->
 
-        <div class="container">
+    <footer class="site-footer site-footer-navy">
 
-            <p
-                style="
-                    font-size:12px;
-                    color:var(--muted);
-                "
-            >
+        <div class="container footer-navy-grid">
 
-                &copy; <?= date('Y'); ?>
+            <div>
 
-                Perpustakaan Skaju ·
-                Sistem Perpustakaan Digital
+                <a href="#atas" class="footer-navy-brand">
+                    <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
+                    <span>
+                        <span class="footer-navy-name">Perpustakaan Skaju</span>
+                        <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
+                    </span>
+                </a>
 
-            </p>
+                <p class="footer-navy-desc">
+                    Perpustakaan digital sekolah untuk
+                    menemukan koleksi buku, informasi,
+                    dan kegiatan literasi.
+                </p>
+
+                <ul class="footer-navy-list">
+
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
+                    </li>
+
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
+                    </li>
+
+                </ul>
+
+            </div>
+
+
+            <nav aria-label="Layanan perpustakaan">
+
+                <h2 class="footer-navy-heading">Layanan</h2>
+
+                <ul class="footer-navy-list">
+
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span>Maksimal 3 buku selama 7 hari</span>
+                    </li>
+
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span>Verifikasi dengan kartu pelajar</span>
+                    </li>
+
+                    <li>
+                        <a href="pilihan.php" class="footer-navy-link">Pilihan pustakawan</a>
+                    </li>
+
+                    <li>
+                        <a href="index.php#baru" class="footer-navy-link">Buku baru per rak</a>
+                    </li>
+
+                </ul>
+
+            </nav>
+
+
+            <nav aria-label="Tautan cepat">
+
+                <h2 class="footer-navy-heading">Tautan</h2>
+
+                <ul class="footer-navy-list">
+
+                    <li>
+                        <a href="index.php" class="footer-navy-link">Beranda</a>
+                    </li>
+
+                    <li>
+                        <a href="katalog.php" class="footer-navy-link">Katalog buku</a>
+                    </li>
+
+                    <li>
+                        <a href="riwayat-peminjaman.php" class="footer-navy-link">Riwayat peminjaman</a>
+                    </li>
+
+                    <li>
+                        <a href="kunjungan-siswa.php" class="footer-navy-link">Kunjungan saya</a>
+                    </li>
+
+                </ul>
+
+            </nav>
+
+        </div>
+
+
+        <div class="container footer-navy-bottom">
+
+            <div>
+                <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+                <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
+            </div>
+
+            <a href="#atas" class="footer-navy-top">Kembali ke atas ↑</a>
 
         </div>
 

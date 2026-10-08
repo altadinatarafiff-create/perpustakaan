@@ -2855,3 +2855,10 @@ html.dark-mode .site-footer-navy {
     background: #1e2a3d;
     border-top-color: #34445c;
 }
+
+/* Page admin dan dashboard memakai class dark ala Tailwind,
+   bukan html.dark-mode, jadi footer disamakan lewat rule ini. */
+.dark .site-footer-navy {
+    background: #1e2a3d;
+    border-top-color: #334155;
+}
