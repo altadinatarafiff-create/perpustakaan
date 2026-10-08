@@ -28,35 +28,17 @@ function aman($data)
     );
 }
 
-/* ==================== DATA BUKU ==================== */
-
-$queryBuku = mysqli_query(
-    $conn,
-    "SELECT * FROM buku ORDER BY BukuID DESC"
-);
-
+$queryBuku = mysqli_query($conn, "SELECT * FROM buku ORDER BY BukuID DESC");
 $books = [];
 
 if ($queryBuku) {
     while ($row = mysqli_fetch_assoc($queryBuku)) {
-
-        $kategoriAsli =
-            strtolower(
-                trim(
-                    (string)($row['kategori'] ?? '')
-                )
-            );
-
+        $kategoriAsli = strtolower(trim((string)($row['kategori'] ?? '')));
         if (strpos($kategoriAsli, 'fiksi') !== false) {
             $kategori = 'fiksi';
-        } elseif (
-            strpos($kategoriAsli, 'klasik') !== false ||
-            strpos($kategoriAsli, 'tugas') !== false
-        ) {
+        } elseif (strpos($kategoriAsli, 'klasik') !== false || strpos($kategoriAsli, 'tugas') !== false) {
             $kategori = 'klasik';
-        } elseif (
-            strpos($kategoriAsli, 'anak') !== false
-        ) {
+        } elseif (strpos($kategoriAsli, 'anak') !== false) {
             $kategori = 'anak';
         } else {
             $kategori = $kategoriAsli;
@@ -75,8 +57,6 @@ if ($queryBuku) {
     }
 }
 
-/* ==================== PILIHAN PUSTAKAWAN ==================== */
-
 $pilihanConfig = [
     'eyebrow' => 'Pilihan pustakawan',
     'title' => 'Bukan sekadar membaca, tetapi menemukan wawasan baru.',
@@ -90,52 +70,35 @@ if ($rCfgPil && ($cPil = mysqli_fetch_assoc($rCfgPil))) {
 }
 if ($rCfgPil) mysqli_free_result($rCfgPil);
 
-/* ==================== KUNJUNGAN ==================== */
-
 $pesanKunjungan = '';
 $jenisPesan = '';
 
-if (
-    $_SERVER['REQUEST_METHOD'] === 'POST'
-    && isset($_POST['kirim_kunjungan'])
-) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kirim_kunjungan'])) {
     $nama = trim($_POST['nama'] ?? '');
     $kelas = trim($_POST['kelas'] ?? '');
     $tanggal = $_POST['tanggal'] ?? '';
-    $keperluan = trim($_POST['keperluan'] ?? '');
-    $catatan = null;
+    $keperluan = trim($_POST['keperluan'] ?? '');$catatan = null;
 
-    if ($nama === '' || $kelas === '' || $tanggal === '' || $keperluan === '') {
-        $pesanKunjungan = 'Semua data kunjungan harus diisi.';
-        $jenisPesan = 'error';
+    if ($nama === '' ||$kelas === '' || $tanggal === '' ||$keperluan === '') {
+        $pesanKunjungan = 'Semua data kunjungan harus diisi.';$jenisPesan = 'error';
     } elseif (strtotime($tanggal) < strtotime(date('Y-m-d'))) {
-        $pesanKunjungan = 'Tanggal kunjungan tidak boleh sebelum hari ini.';
-        $jenisPesan = 'error';
+        $pesanKunjungan = 'Tanggal kunjungan tidak boleh sebelum hari ini.';$jenisPesan = 'error';
     } else {
         $statusKunjungan = 'Menunggu';
-        $stmt = mysqli_prepare(
-            $conn,
-            "INSERT INTO kunjungan (UserID, nama, kelas, tgl_rencana, keperluan, status, catatan) VALUES (?, ?, ?, ?, ?, ?, ?)"
-        );
-
+        $stmt = mysqli_prepare($conn, "INSERT INTO kunjungan (UserID, nama, kelas, tgl_rencana, keperluan, status, catatan) VALUES (?, ?, ?, ?, ?, ?, ?)");
         if ($stmt) {
-            mysqli_stmt_bind_param($stmt, "issssss", $userID, $nama, $kelas, $tanggal, $keperluan, $statusKunjungan, $catatan);
-            if (mysqli_stmt_execute($stmt)) {
-                $pesanKunjungan = 'Pendaftaran kunjungan berhasil dikirim. Silakan menunggu persetujuan admin.';
+            mysqli_stmt_bind_param($stmt, "issssss", $userID, $nama,$kelas, $tanggal,$keperluan, $statusKunjungan,$catatan);
+            if (mysqli_stmt_execute($stmt)) {$pesanKunjungan = 'Pendaftaran kunjungan berhasil dikirim. Silakan menunggu persetujuan admin.';
                 $jenisPesan = 'ok';
             } else {
-                $pesanKunjungan = 'Pendaftaran gagal disimpan.';
-                $jenisPesan = 'error';
+                $pesanKunjungan = 'Pendaftaran gagal disimpan.';$jenisPesan = 'error';
             }
             mysqli_stmt_close($stmt);
         } else {
-            $pesanKunjungan = 'Gagal menyiapkan proses kunjungan.';
-            $jenisPesan = 'error';
+            $pesanKunjungan = 'Gagal menyiapkan proses kunjungan.';$jenisPesan = 'error';
         }
     }
 }
-
-/* ==================== PENGAJUAN PEMINJAMAN ==================== */
 
 $loanStatusByBook = [];
 if ($userID > 0) {
@@ -143,11 +106,10 @@ if ($userID > 0) {
     if ($stmtStatus) {
         mysqli_stmt_bind_param($stmtStatus, "i", $userID);
         if (mysqli_stmt_execute($stmtStatus)) {
-            mysqli_stmt_bind_result($stmtStatus, $statusBukuID, $statusPeminjaman);
+            mysqli_stmt_bind_result($stmtStatus, $statusBukuID,$statusPeminjaman);
             while (mysqli_stmt_fetch($stmtStatus)) {
                 $statusBukuID = (int)$statusBukuID;
-                if (!array_key_exists($statusBukuID, $loanStatusByBook)) {
-                    $loanStatusByBook[$statusBukuID] = $statusPeminjaman;
+                if (!array_key_exists($statusBukuID, $loanStatusByBook)) {$loanStatusByBook[$statusBukuID] =$statusPeminjaman;
                 }
             }
         }
@@ -155,10 +117,8 @@ if ($userID > 0) {
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -198,75 +158,59 @@ html.dark-mode .visit-note { background: linear-gradient(135deg, #1E3A5F, #0369A
 html.dark-mode .visit-note-desc { color: #BAE6FD !important; }
 html.dark-mode .rail-item { box-shadow: none; }
 html.dark-mode .rail-item:hover, html.dark-mode .collab-card:hover { border-color: #38BDF8 !important; }
+
+/* Warna footer & komponen mirip Landing */
 html.dark-mode .site-footer { background: #0F172A !important; border-top-color: #334155 !important; }
 html.dark-mode .footer-title { color: #F1F5F9 !important; }
 html.dark-mode .footer-desc, html.dark-mode .footer-nav a { color: #94A3B8 !important; }
 
-html.dark-mode #pilihan .picks { background: #1e2a3d !important; border-color: #34445c !important; }
-html.dark-mode #pilihan .picks-side { background: #155e8a !important; color: #ffffff !important; }
-html.dark-mode #pilihan .picks-eyebrow { color: #facc15 !important; }
+/* Warna khusus hero saat dark mode sesuai permintaan */
+html.dark-mode .hero-card .eyebrow { color: #38BDF8 !important; }
+html.dark-mode .hero-card .hero-title { color: #FBBF24 !important; }
+
+html.dark-mode #pilihan .picks { background: #1E293B !important; border-color: #334155 !important; }
+html.dark-mode #pilihan .picks-side { background: #1E3A5F !important; color: #ffffff !important; }
+html.dark-mode #pilihan .picks-eyebrow { color: #FBBF24 !important; }
 html.dark-mode #pilihan .picks-title { color: #ffffff !important; }
-html.dark-mode #pilihan .picks-desc { color: #dbeafe !important; }
-html.dark-mode #pilihan .picks-grid-wrap { background: #1e2a3d !important; border-color: #34445c !important; }
-html.dark-mode #pilihan .pick-card { background: #1e2a3d !important; border: 1px solid #34445c !important; color: #f1f5f9 !important; box-shadow: none !important; }
-html.dark-mode #pilihan .pick-card .pick-title { color: #f8fafc !important; }
-html.dark-mode #pilihan .pick-card .pick-label { color: #94a3b8 !important; }
-html.dark-mode #pilihan .pick-card .pick-desc { color: #94a3b8 !important; }
-html.dark-mode #pilihan .pick-card .pick-link { color: #93c5fd !important; }
-html.dark-mode #pilihan .pick-card:hover { background: #26364d !important; border-color: #3b82f6 !important; }
+html.dark-mode #pilihan .picks-desc { color: #BAE6FD !important; }
+html.dark-mode #pilihan .picks-grid-wrap { background: #1E293B !important; border-color: #334155 !important; }
+html.dark-mode #pilihan .pick-card { background: #1E293B !important; border: 1px solid #334155 !important; color: #F1F5F9 !important; }
+html.dark-mode #pilihan .pick-card .pick-title { color: #F8FAFC !important; }
 
-html.dark-mode #katalog { background: #0f172a !important; }
-html.dark-mode #katalog .book-card { background: #1e2a3d !important; border-color: #34445c !important; color: #f1f5f9 !important; box-shadow: none !important; }
-html.dark-mode #katalog .book-title { color: #f8fafc !important; }
-html.dark-mode #katalog .book-author { color: #94a3b8 !important; }
+html.dark-mode #katalog { background: #0F172A !important; }
+html.dark-mode #katalog .book-card { background: #1E293B !important; border-color: #334155 !important; color: #F1F5F9 !important; }
 
-html.dark-mode #baru { background: #0f172a !important; }
-html.dark-mode #baru .book-card { background: #1e2a3d !important; border-color: #34445c !important; color: #f1f5f9 !important; }
+html.dark-mode #baru { background: #0F172A !important; }
+html.dark-mode #baru .pill { color: #FBBF24 !important; }
 
-html.dark-mode #kunjungan { background: #0f172a !important; }
-html.dark-mode #kunjungan .visit-card, html.dark-mode #kunjungan .visit-form { background: #1e2a3d !important; border-color: #34445c !important; color: #f1f5f9 !important; }
-html.dark-mode #kunjungan h2, html.dark-mode #kunjungan h3, html.dark-mode #kunjungan .visit-title { color: #f8fafc !important; }
-html.dark-mode #kunjungan p, html.dark-mode #kunjungan label { color: #cbd5e1 !important; }
-html.dark-mode #kunjungan input, html.dark-mode #kunjungan textarea, html.dark-mode #kunjungan select { background: #111827 !important; color: #f8fafc !important; border-color: #475569 !important; }
+html.dark-mode #kunjungan { background: #0F172A !important; }
+html.dark-mode #kunjungan .visit-card, html.dark-mode #kunjungan .visit-form { background: #1E293B !important; border-color: #334155 !important; color: #F1F5F9 !important; }
+html.dark-mode #kunjungan h2, html.dark-mode #kunjungan h3, html.dark-mode #kunjungan .visit-title { color: #F8FAFC !important; }
+html.dark-mode #kunjungan p, html.dark-mode #kunjungan label { color: #CBD5E1 !important; }
+html.dark-mode #kunjungan input, html.dark-mode #kunjungan textarea, html.dark-mode #kunjungan select { background: #0F172A !important; color: #F8FAFC !important; border-color: #334155 !important; }
 
-html.dark-mode .hero-card { background: #1E293B !important; border-color: #334155 !important; }
-html.dark-mode .hero-title { color: #f8fafc !important; }
-html.dark-mode .hero-desc { color: #cbd5e1 !important; }
-html.dark-mode .section-title { color: #facc15 !important; }
-html.dark-mode .section-sub { color: #94a3b8 !important; }
+html.dark-mode .section-title { color: #FBBF24 !important; }
+html.dark-mode .section-sub { color: #94A3B8 !important; }
 
-html.dark-mode .slider-bar { background: #1e293b !important; border-color: #334155 !important; }
-html.dark-mode .arrow-btn { background: #1e293b !important; color: #f8fafc !important; border-color: #475569 !important; }
-html.dark-mode .arrow-btn:hover { background: #334155 !important; color: #ffffff !important; }
-html.dark-mode .dot-btn { background: transparent !important; }
-html.dark-mode .dot-indicator { background: #475569 !important; }
-html.dark-mode .dot-btn.active .dot-indicator { background: #2563eb !important; }
-html.dark-mode .pill.pill-accent { background: #000000 !important; }
+html.dark-mode .slider-bar { background: #1E293B !important; border-color: #334155 !important; }
+html.dark-mode .arrow-btn { background: #1E293B !important; color: #F8FAFC !important; border-color: #334155 !important; }
 html.dark-mode .slide-text { background: #1E293B !important; }
-html.dark-mode .slide-visual-light { background: #1E293B !important; color: #F1F5F9 !important; border-color: #334155 !important; }
-html.dark-mode .slide-visual-white { background: #1E293B !important; color: #F1F5F9 !important; border-color: #334155 !important; }
-html.dark-mode .challenge-list li { background: #273449 !important; color: #F1F5F9 !important; border-color: #475569 !important; }
-html.dark-mode .challenge-list li .val { color: #7DD3FC !important; }
-html.dark-mode .challenge-list li.accent { background: var(--grad) !important; color: #FFFFFF !important; border-color: transparent !important; }
-html.dark-mode .slot-title { color: #F8FAFC !important; }
-html.dark-mode .slot-desc { color: #CBD5E1 !important; }
+html.dark-mode .slide-visual-light, html.dark-mode .slide-visual-white { background: #1E293B !important; color: #F1F5F9 !important; border-color: #334155 !important; }
+html.dark-mode .challenge-list li { background: #152238 !important; color: #F1F5F9 !important; border-color: #334155 !important; }
 </style>
-
 </head>
-
 <body>
 
 <?php require __DIR__ . '/navbaruser.php'; ?>
 
 <main id="atas">
-
 <section class="hero" aria-label="Sorotan perpustakaan">
     <div class="container">
         <div class="hero-card">
             <div id="slides" class="slides">
                 <div class="slide" data-slide="0">
                     <div class="slide-text">
-                        <p class="eyebrow">Koleksi semester ini</p>
+                        <p class="eyebrow" style="color: #2563eb;">Koleksi semester ini</p>
                         <h1 class="hero-title">Buku baru sudah masuk rak, siap dipinjam.</h1>
                         <p class="hero-desc">Temukan berbagai koleksi buku pelajaran, pengetahuan, dan bacaan menarik di perpustakaan sekolah.</p>
                         <div class="hero-cta">
@@ -289,7 +233,7 @@ html.dark-mode .slot-desc { color: #CBD5E1 !important; }
 
                 <div class="slide" data-slide="1" hidden>
                     <div class="slide-text">
-                        <p class="eyebrow">Tantangan membaca</p>
+                        <p class="eyebrow" style="color: #2563eb;">Tantangan membaca</p>
                         <h2 class="hero-title">30 hari, 2 buku, 1 ulasan.</h2>
                         <p class="hero-desc">Ikuti kegiatan membaca untuk menambah wawasan dan membangun kebiasaan literasi.</p>
                         <div class="hero-cta">
@@ -307,7 +251,7 @@ html.dark-mode .slot-desc { color: #CBD5E1 !important; }
 
                 <div class="slide" data-slide="2" hidden>
                     <div class="slide-text">
-                        <p class="eyebrow">Kunjungan kelas</p>
+                        <p class="eyebrow" style="color: #2563eb;">Kunjungan kelas</p>
                         <h2 class="hero-title">Guru bisa booking 1 jam penuh.</h2>
                         <p class="hero-desc">Jadwalkan kunjungan kelas agar kegiatan literasi berjalan teratur.</p>
                         <div class="hero-cta">
@@ -358,32 +302,32 @@ html.dark-mode .slot-desc { color: #CBD5E1 !important; }
 
 <section id="baru" class="section large">
     <div class="container">
-        <p class="pill pill-accent">Katalog</p>
+        <p class="pill pill-accent" style="background: #FBBF24; color: #1E3A5F; font-weight: bold;">Katalog</p>
         <h2 class="section-title">Buku baru per rak</h2>
         <p class="section-sub">Jelajahi berbagai kategori koleksi perpustakaan.</p>
         <div class="rails" id="rails"></div>
     </div>
 </section>
 
-<section id="kunjungan" class="section large" style="margin-bottom: 40px;">
+<section id="kunjungan" class="section large" style="margin-bottom: 60px;">
     <div class="container">
-        <div class="visit-card">
+        <div class="visit-card" style="background: linear-gradient(135deg, #1E3A5F, #142844); border: 1px solid #334155;">
             <div>
-                <p class="visit-eyebrow">Kunjungi perpus</p>
-                <h2 class="visit-title">Daftar kunjungan kelas</h2>
-                <p class="visit-sub">Isi formulir kunjungan perpustakaan sekolah.</p>
-                <ul class="visit-list">
+                <p class="visit-eyebrow" style="color: #FBBF24;">Kunjungi perpus</p>
+                <h2 class="visit-title" style="color: #FFFFFF;">Daftar kunjungan kelas</h2>
+                <p class="visit-sub" style="color: #E2E8F0;">Isi formulir kunjungan perpustakaan sekolah.</p>
+                <ul class="visit-list" style="color: #E2E8F0;">
                     <li>Maksimal 32 siswa per sesi</li>
                     <li>Bawa kartu anggota atau surat guru</li>
                     <li>Pinjam maksimal 2 buku per siswa</li>
                 </ul>
-                <div class="visit-note">
-                    <p class="visit-note-title">Kartu anggota perpustakaan</p>
-                    <p class="visit-note-desc">Siswa dapat menggunakan layanan perpustakaan sesuai ketentuan sekolah.</p>
+                <div class="visit-note" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(251, 191, 36, 0.6);">
+                    <p class="visit-note-title" style="color: #FFFFFF;">Kartu anggota perpustakaan</p>
+                    <p class="visit-note-desc" style="color: #E2E8F0;">Siswa dapat menggunakan layanan perpustakaan sesuai ketentuan sekolah.</p>
                 </div>
             </div>
 
-            <form id="visit-form" class="visit-form" method="POST">
+            <form id="visit-form" class="visit-form" style="background: #FFFFFF; color: #1A202C;">
                 <div class="field">
                     <label for="nama">Nama wali kelas atau siswa</label>
                     <input id="nama" name="nama" type="text" value="<?= aman($username); ?>" placeholder="Masukkan nama" required>
@@ -408,7 +352,7 @@ html.dark-mode .slot-desc { color: #CBD5E1 !important; }
                     <p id="e-keperluan" class="field-error">Pilih keperluan dulu.</p>
                 </div>
 
-                <button id="visit-btn" name="kirim_kunjungan" value="1" type="submit" class="btn btn-accent btn-block on-dark">
+                <button id="visit-btn" name="kirim_kunjungan" value="1" type="submit" class="btn btn-accent btn-block on-dark" style="background: #C2410C;">
                     Kirim pendaftaran
                 </button>
 
@@ -422,32 +366,32 @@ html.dark-mode .slot-desc { color: #CBD5E1 !important; }
 
 </main>
 
-<footer class="site-footer site-footer-navy" style="margin-top: 40px; padding-top: 50px;">
+<footer class="site-footer site-footer-navy" style="margin-top: 50px; padding-top: 50px; background: #142844; border-top: 1px solid #334155;">
     <div class="container footer-navy-grid">
         <div>
             <a href="#atas" class="footer-navy-brand">
                 <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
                 <span>
-                    <span class="footer-navy-name">Perpustakaan Skaju</span>
-                    <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
+                    <span class="footer-navy-name" style="color: #FFFFFF;">Perpustakaan Skaju</span>
+                    <span class="footer-navy-sub" style="color: #94A3B8;">SMK Negeri 7 Batam</span>
                 </span>
             </a>
-            <p class="footer-navy-desc">Perpustakaan digital sekolah untuk menemukan koleksi buku, informasi, dan kegiatan literasi.</p>
-            <ul class="footer-navy-list">
+            <p class="footer-navy-desc" style="color: #94A3B8;">Perpustakaan digital sekolah untuk menemukan koleksi buku, informasi, dan kegiatan literasi.</p>
+            <ul class="footer-navy-list" style="color: #94A3B8;">
                 <li class="footer-navy-row">
                     <span class="footer-dot" aria-hidden="true"></span>
-                    <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
+                    <span><strong style="color: #FFFFFF;">Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
                 </li>
                 <li class="footer-navy-row">
                     <span class="footer-dot" aria-hidden="true"></span>
-                    <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
+                    <span><strong style="color: #FFFFFF;">Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
                 </li>
             </ul>
         </div>
 
         <nav aria-label="Layanan perpustakaan">
-            <h2 class="footer-navy-heading">Layanan</h2>
-            <ul class="footer-navy-list">
+            <h2 class="footer-navy-heading" style="color: #FBBF24;">Layanan</h2>
+            <ul class="footer-navy-list" style="color: #94A3B8;">
                 <li class="footer-navy-row">
                     <span class="footer-dot" aria-hidden="true"></span>
                     <span>Maksimal 3 buku selama 7 hari</span>
@@ -456,28 +400,28 @@ html.dark-mode .slot-desc { color: #CBD5E1 !important; }
                     <span class="footer-dot" aria-hidden="true"></span>
                     <span>Verifikasi dengan kartu pelajar</span>
                 </li>
-                <li><a href="#kunjungan" class="footer-navy-link">Jadwal kunjungan kelas</a></li>
-                <li><a href="#pilihan" class="footer-navy-link">Pilihan pustakawan</a></li>
+                <li><a href="#kunjungan" class="footer-navy-link" style="color: #94A3B8;">Jadwal kunjungan kelas</a></li>
+                <li><a href="#pilihan" class="footer-navy-link" style="color: #94A3B8;">Pilihan pustakawan</a></li>
             </ul>
         </nav>
 
         <nav aria-label="Tautan cepat">
-            <h2 class="footer-navy-heading">Tautan</h2>
-            <ul class="footer-navy-list">
-                <li><a href="#baru" class="footer-navy-link">Buku baru per rak</a></li>
-                <li><a href="katalog.php" class="footer-navy-link">Katalog buku</a></li>
-                <li><a href="daftar.php" class="footer-navy-link">Daftar akun</a></li>
-                <li><a href="login.php" class="footer-navy-link">Login siswa dan admin</a></li>
+            <h2 class="footer-navy-heading" style="color: #FBBF24;">Tautan</h2>
+            <ul class="footer-navy-list" style="color: #94A3B8;">
+                <li><a href="#baru" class="footer-navy-link" style="color: #94A3B8;">Buku baru per rak</a></li>
+                <li><a href="katalog.php" class="footer-navy-link" style="color: #94A3B8;">Katalog buku</a></li>
+                <li><a href="daftar.php" class="footer-navy-link" style="color: #94A3B8;">Daftar akun</a></li>
+                <li><a href="login.php" class="footer-navy-link" style="color: #94A3B8;">Login siswa dan admin</a></li>
             </ul>
         </nav>
     </div>
 
-    <div class="container footer-navy-bottom" style="margin-top: 40px;">
+    <div class="container footer-navy-bottom" style="margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
         <div>
-            <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
-            <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
+            <p class="footer-navy-title" style="color: #FFFFFF;">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+            <p class="footer-navy-copy" style="color: #94A3B8;">&copy; 2026 <strong style="color: #FBBF24;">KK KELOMPOK 3</strong>, Pembimbing: <strong style="color: #FBBF24;">Debby Fransurya, S.Kom., Gr.</strong></p>
         </div>
-        <a href="#atas" class="footer-navy-top">Kembali ke atas ↑</a>
+        <a href="#atas" class="footer-navy-top" style="color: #FFFFFF; background: rgba(255,255,255,0.1); padding: 8px 14px; border-radius: 8px;">Kembali ke atas &uarr;</a>
     </div>
 </footer>
 
