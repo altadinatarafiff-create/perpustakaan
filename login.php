@@ -236,7 +236,7 @@ if (isset($_POST['login'])) {
             background: #86efac;
         }
 
-        /* RAK BUKU DENGAN ANIMASI HOVER & WARNA WARNI */
+        /* RAK BUKU DENGAN WARNA SAMPUL YANG SELARAS DENGAN NUANSA BIRU */
 
         .bookshelf {
             position: absolute;
@@ -292,20 +292,20 @@ if (isset($_POST['login'])) {
             background: rgba(255,255,255,.7);
         }
 
-        /* Variasi warna-warni sampul buku */
-        .b1 { left: 25px; height: 65px; background: #ef4444; transform: rotate(-3deg); }
-        .b2 { left: 57px; height: 85px; background: #3b82f6; transform: rotate(2deg); }
-        .b3 { left: 90px; height: 72px; background: #fbbf24; }
-        .b4 { left: 123px; height: 95px; background: #10b981; transform: rotate(3deg); }
-        .b5 { left: 157px; height: 75px; background: #8b5cf6; }
-        .b6 { left: 190px; height: 88px; background: #ec4899; transform: rotate(-2deg); }
-        .b7 { left: 224px; height: 68px; background: #06b6d4; }
+        /* Variasi warna sampul buku yang masuk dalam tone biru dan aksen selaras */
+        .b1 { left: 25px; height: 65px; background: #2563eb; transform: rotate(-3deg); }
+        .b2 { left: 57px; height: 85px; background: #38bdf8; transform: rotate(2deg); }
+        .b3 { left: 90px; height: 72px; background: #1d4ed8; }
+        .b4 { left: 123px; height: 95px; background: #0ea5e9; transform: rotate(3deg); }
+        .b5 { left: 157px; height: 75px; background: #4f46e5; }
+        .b6 { left: 190px; height: 88px; background: #fbbf24; transform: rotate(-2deg); }
+        .b7 { left: 224px; height: 68px; background: #0284c7; }
 
-        .b8 { left: 35px; bottom: 83px; height: 60px; background: #f97316; }
-        .b9 { left: 68px; bottom: 83px; height: 72px; background: #14b8a6; }
-        .b10 { left: 102px; bottom: 83px; height: 58px; background: #eab308; }
-        .b11 { left: 136px; bottom: 83px; height: 80px; background: #6366f1; }
-        .b12 { left: 170px; bottom: 83px; height: 65px; background: #ec4899; }
+        .b8 { left: 35px; bottom: 83px; height: 60px; background: #60a5fa; }
+        .b9 { left: 68px; bottom: 83px; height: 72px; background: #0369a1; }
+        .b10 { left: 102px; bottom: 83px; height: 58px; background: #f59e0b; }
+        .b11 { left: 136px; bottom: 83px; height: 80px; background: #1e40af; }
+        .b12 { left: 170px; bottom: 83px; height: 65px; background: #3b82f6; }
 
         /* BAGIAN KANAN */
 
@@ -369,7 +369,7 @@ if (isset($_POST['login'])) {
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-weight: 800;
             font-size: 17px;
-            background: linear-gradient(135deg, #1d4ed8, #2563eb, #fbbf24);
+            background: #2563eb;
             box-shadow: 0 8px 20px rgba(37,99,235,.25);
         }
 
@@ -556,7 +556,7 @@ if (isset($_POST['login'])) {
             height: 18px;
         }
 
-        /* TOMBOL (TIDAK TERLALU LEBAR) */
+        /* TOMBOL (SATU WARNA BIRU SOLID, TANPA GRADASI) */
 
         .actions {
             display: flex;
@@ -589,13 +589,14 @@ if (isset($_POST['login'])) {
         .submit {
             width: 160px;
             color: white;
-            background: linear-gradient(110deg, #1d4ed8, #2563eb, #fbbf24);
-            box-shadow: 0 9px 20px rgba(37,99,235,.2);
+            background: #2563eb;
+            box-shadow: 0 6px 16px rgba(37,99,235,.22);
         }
 
         .submit:hover {
+            background: #1d4ed8;
             transform: translateY(-2px);
-            box-shadow: 0 13px 27px rgba(37,99,235,.29);
+            box-shadow: 0 10px 22px rgba(37,99,235,.3);
         }
 
         .footer {
@@ -751,7 +752,7 @@ if (isset($_POST['login'])) {
             </div>
 
             <div class="bookshelf">
-                <!-- Buku warna-warni dengan animasi hover -->
+                <!-- Buku warna-warni yang senada dengan nuansa biru -->
                 <div class="book b1" title="Fiksi"></div>
                 <div class="book b2" title="Sains"></div>
                 <div class="book b3" title="Sejarah"></div>
@@ -879,13 +880,11 @@ if (isset($_POST['login'])) {
 
         if (password.type === "password") {
             password.type = "text";
-            // Ubah ikon SVG menjadi mata tercoret (sembunyikan)
             icon.innerHTML = `
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
             `;
         } else {
             password.type = "password";
-            // Kembalikan ikon SVG mata normal (tampilkan)
             icon.innerHTML = `
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
