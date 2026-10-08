@@ -20,7 +20,7 @@ $navRole = $role ?? 'siswa';
     <div class="container topbar-inner">
         <p>
             Perpustakaan SMK Negeri 7 Batam,
-            Senin sampai Jumat, 07.00 sampai 16.00
+            Senin sampai Jumat, 07.00 sampai 15.30
         </p>
         <p class="topbar-sub">
             Selamat datang, <?= skaju_nav_aman($navUsername); ?>
@@ -120,19 +120,19 @@ $navRole = $role ?? 'siswa';
                 </div>
             </div>
 
-            <!-- TOMBOL DARK MODE DI NAVBAR (FIXED STYLING) -->
+            <!-- TOMBOL DARK MODE DI NAVBAR -->
             <button
                 id="themeToggle"
                 type="button"
                 onclick="toggleTheme()"
                 aria-label="Ganti mode tampilan"
-                class="navbar-theme-btn"
+                style="width: 38px !important; height: 38px !important; min-width: 38px !important; min-height: 38px !important; border-radius: 50% !important; background: #ffffff !important; color: #1E3A5F !important; border: 1px solid #dbeafe !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; position: relative !important; z-index: 50 !important; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important; padding: 0 !important;"
             >
-                <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none; width: 18px; height: 18px;">
+                <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none; width: 18px; height: 18px; pointer-events: none;">
                     <circle cx="12" cy="12" r="4"/>
                     <path d="M12 2v2m0 16v2m-10-10h2m16 0h2m-3.07-6.93l-1.41 1.41m-10 10l-1.41 1.41m0-12.82l1.41 1.41m10 10l1.41 1.41"/>
                 </svg>
-                <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: block; width: 18px; height: 18px;">
+                <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: block; width: 18px; height: 18px; pointer-events: none;">
                     <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
                 </svg>
             </button>
@@ -165,25 +165,11 @@ $navRole = $role ?? 'siswa';
 </header>
 
 <style>
-.navbar-theme-btn {
-    width: 38px !important;
-    height: 38px !important;
-    min-width: 38px !important;
-    min-height: 38px !important;
-    border-radius: 50% !important;
-    background: #ffffff !important;
-    color: #1E3A5F !important;
-    border: 1px solid #dbeafe !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
-    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease !important;
-    padding: 0 !important;
+html.dark-mode .navbar-theme-btn,
+header .navbar-theme-btn {
+    transition: transform 0.2s ease;
 }
-
-html.dark-mode .navbar-theme-btn {
+html.dark-mode #themeToggle {
     background: #1E293B !important;
     color: #FBBF24 !important;
     border-color: #334155 !important;
