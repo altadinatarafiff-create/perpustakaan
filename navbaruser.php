@@ -120,7 +120,7 @@ $navRole = $role ?? 'siswa';
                 </div>
             </div>
 
-            <!-- TOMBOL DARK MODE DI NAVBAR (Gaya Landing) -->
+            <!-- TOMBOL DARK MODE DI NAVBAR (FIXED STYLING) -->
             <button
                 id="themeToggle"
                 type="button"
@@ -128,11 +128,11 @@ $navRole = $role ?? 'siswa';
                 aria-label="Ganti mode tampilan"
                 class="navbar-theme-btn"
             >
-                <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none; width: 18px; height: 18px;">
                     <circle cx="12" cy="12" r="4"/>
                     <path d="M12 2v2m0 16v2m-10-10h2m16 0h2m-3.07-6.93l-1.41 1.41m-10 10l-1.41 1.41m0-12.82l1.41 1.41m10 10l1.41 1.41"/>
                 </svg>
-                <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: block; width: 18px; height: 18px;">
                     <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
                 </svg>
             </button>
@@ -166,25 +166,23 @@ $navRole = $role ?? 'siswa';
 
 <style>
 .navbar-theme-btn {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    min-height: 38px;
-    border-radius: 50%;
-    background: #ffffff;
-    color: #1E3A5F;
-    border: 1px solid #dbeafe;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    border-radius: 50% !important;
+    background: #ffffff !important;
+    color: #1E3A5F !important;
+    border: 1px solid #dbeafe !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease !important;
+    padding: 0 !important;
 }
-.navbar-theme-btn svg {
-    width: 18px;
-    height: 18px;
-}
+
 html.dark-mode .navbar-theme-btn {
     background: #1E293B !important;
     color: #FBBF24 !important;
