@@ -1,4 +1,4 @@
-=<?php
+<?php
 if (!function_exists('skaju_nav_aman')) {
     function skaju_nav_aman($data)
     {
@@ -120,19 +120,19 @@ $navRole = $role ?? 'siswa';
                 </div>
             </div>
 
-            <!-- TOMBOL DARK MODE DI NAVBAR -->
+            <!-- TOMBOL DARK MODE DI NAVBAR (Gaya Landing) -->
             <button
                 id="themeToggle"
                 type="button"
                 onclick="toggleTheme()"
                 aria-label="Ganti mode tampilan"
-                style="width: 38px; height: 38px; min-width: 38px; min-height: 38px; border-radius: 50%; background: var(--card-bg, #ffffff); color: #2563eb; border: 1px solid var(--line, #dbeafe); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); transition: transform 0.2s ease;"
+                class="navbar-theme-btn"
             >
-                <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px; display: none;">
+                <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="4"/>
                     <path d="M12 2v2m0 16v2m-10-10h2m16 0h2m-3.07-6.93l-1.41 1.41m-10 10l-1.41 1.41m0-12.82l1.41 1.41m10 10l1.41 1.41"/>
                 </svg>
-                <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px; display: block;">
+                <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
                 </svg>
             </button>
@@ -163,6 +163,34 @@ $navRole = $role ?? 'siswa';
         </nav>
     </div>
 </header>
+
+<style>
+.navbar-theme-btn {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #1E3A5F;
+    border: 1px solid #dbeafe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.navbar-theme-btn svg {
+    width: 18px;
+    height: 18px;
+}
+html.dark-mode .navbar-theme-btn {
+    background: #1E293B !important;
+    color: #FBBF24 !important;
+    border-color: #334155 !important;
+}
+</style>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
