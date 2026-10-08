@@ -58,24 +58,6 @@ $navRole = $role ?? 'siswa';
                 Cari buku
             </a>
 
-            <!-- TOMBOL DARK MODE DI NAVBAR SEJAJAR DENGAN PROFIL -->
-            <button
-                id="themeToggle"
-                type="button"
-                onclick="toggleTheme()"
-                class="theme-toggle"
-                aria-label="Ganti mode tampilan"
-                style="position: static !important; width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; margin: 0; box-shadow: none;"
-            >
-                <svg id="sunIcon" class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 20px !important; height: 20px !important;">
-                    <circle cx="12" cy="12" r="4" fill="currentColor"/>
-                    <path d="M12 2V4M12 20V22M4.93 4.93L6.34 6.34M17.66 17.66L19.07 19.07M2 12H4M20 12H22M4.93 19.07L6.34 17.66M17.66 6.34L19.07 4.93" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-                <svg id="moonIcon" class="theme-icon moon-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 20px !important; height: 20px !important;">
-                    <path d="M21 12.79C20.37 17.4 16.4 21 11.61 21C6.39 21 2.16 16.77 2.16 11.55C2.16 6.76 5.76 2.79 10.37 2.16C9.37 3.5 8.78 5.16 8.78 6.96C8.78 11.38 12.36 14.96 16.78 14.96C18.58 14.96 20.24 14.37 21.58 13.37C21.4 13.17 21.21 12.98 21 12.79Z" fill="currentColor"/>
-                </svg>
-            </button>
-
             <div class="profile-wrap">
                 <button
                     type="button"
@@ -137,6 +119,23 @@ $navRole = $role ?? 'siswa';
                     </div>
                 </div>
             </div>
+
+            <!-- TOMBOL DARK MODE KECIL DI SEBELAH KANAN PROFIL (STAY / DIAM) -->
+            <button
+                id="themeToggle"
+                type="button"
+                onclick="toggleTheme()"
+                aria-label="Ganti mode tampilan"
+                style="width: 38px; height: 38px; min-width: 38px; min-height: 38px; border-radius: 50%; background: var(--card-bg, #ffffff); color: #2563eb; border: 1px solid var(--line, #dbeafe); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); transition: transform 0.2s ease;"
+            >
+                <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px; display: none;">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2m0 16v2m-10-10h2m16 0h2m-3.07-6.93l-1.41 1.41m-10 10l-1.41 1.41m0-12.82l1.41 1.41m10 10l1.41 1.41"/>
+                </svg>
+                <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px; display: block;">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                </svg>
+            </button>
 
             <button
                 id="menu-btn"
