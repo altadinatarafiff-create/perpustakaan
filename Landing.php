@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Perpustakaan Skaju - SMA / SMP</title>
+    <title>Perpustakaan Skaju - SMK Negeri 7 Batam</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -44,54 +44,58 @@
     </script>
 </head> 
 
-<body class="bg-white dark:bg-darkbg text-ink dark:text-darktext font-body antialiased selection:bg-navytint selection:text-navy transition-colors duration-300">
-    <nav>
-        <div class="max-w-6xl mx-auto px-4 sm:px-4 py-6 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div>
-                    <img src="pic/logobuk.png" alt="" width="50px">
-                </div>
+<body class="bg-white dark:bg-darkbg text-ink dark:text-darktext font-body antialiased transition-colors duration-300">
+    
+    <!-- NAVBAR UTAMA YANG RAPI & SEJAJAR -->
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-darkcard/95 border-b border-line dark:border-darkborder backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-3">
+                <img src="pic/logobuk.jpg" alt="Logo Skaju" class="w-10 h-10 rounded-xl object-cover shadow-md">
                 <div class="flex flex-col">
-                    <a href="#" class="font-display font-bold text-md text-navy dark:text-white">Perpustakaan Skaju</a>
-                    <a href="#" class="font-display font-extralight text-sm text-navy dark:text-white">Perpustakaan DIGITAL</a>
+                    <span class="font-display font-bold text-base text-navy dark:text-white leading-tight">Perpustakaan Skaju</span>
+                    <span class="font-display text-[10px] font-semibold text-muted dark:text-darkmuted tracking-wider uppercase">Perpustakaan Digital</span>
                 </div>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
+                <a href="#katalog" class="text-navy dark:text-darktext hover:text-blue-600 dark:hover:text-sky-400 transition-colors">Katalog</a>
+                <a href="#program" class="text-navy dark:text-darktext hover:text-blue-600 dark:hover:text-sky-400 transition-colors">Program</a>
+                <a href="#informasi" class="text-navy dark:text-darktext hover:text-blue-600 dark:hover:text-sky-400 transition-colors">Informasi</a>
+            </nav>
+
+            <div class="flex items-center gap-3">
+                <!-- TOMBOL DARK MODE SEJAJAR DI NAVBAR -->
+                <button id="themeToggle" onclick="toggleTheme()" class="w-10 h-10 bg-white dark:bg-slate-800 text-navy dark:text-yellow-400 border border-line dark:border-darkborder rounded-full shadow-sm hover:scale-105 transition-all flex items-center justify-center focus:outline-none" aria-label="Toggle Mode">
+                    <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                </button>
+
+                <a href="daftar.php" class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors shadow-sm">Daftar</a>
+                <a href="login.php" class="px-4 py-2 text-sm border border-blue-600 text-blue-600 dark:text-sky-400 dark:border-sky-400 hover:bg-blue-50 dark:hover:bg-slate-800 font-semibold rounded-lg transition-colors">Login</a>
             </div>
-            <div class="flex items-center gap-6">
-                <a href="#katalog" class="text-navy dark:text-white hover:underline">Katalog</a>
-                <a href="#program" class="text-navy dark:text-white hover:underline">Program</a>
-                <a href="#informasi" class="text-navy dark:text-white hover:underline">Informasi</a>
-            </div>
-            <div>
-                <a href="daftar.php" class="px-4 py-2 bg-accent dark:bg-orange-500 text-white font-semibold rounded-lg hover:bg-accentdark dark:hover:bg-orange-600 transition-colors">Daftar</a>
-                <a href="login.php" class="px-4 py-2 bg-accent dark:bg-orange-500 text-white font-semibold rounded-lg hover:bg-accentdark dark:hover:bg-orange-600 transition-colors">Login</a>
-            </div>
-    </nav>
-    <div class="fixed top-4 right-4 z-50">
-        <button id="themeToggle" onclick="toggleTheme()" class="p-3 bg-white dark:bg-darkcard text-navy dark:text-yellow-400 border border-line dark:border-darkborder rounded-full shadow-lg hover:scale-105 transition-all flex items-center justify-center focus:outline-none" aria-label="Toggle Mode">
-            <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
-            <svg id="moonIcon" class="w-5 h-5 block dark:hidden text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-            </svg>
-        </button>
-    </div>
+        </div>
+    </header>
 
     <main>
-        <section class="bg-cream dark:bg-slate-900 border-b border-line dark:border-darkborder min-h-screen flex items-center py-12 lg:py-0 transition-colors">
+        <!-- HERO SECTION -->
+        <section class="bg-cream dark:bg-slate-900 border-b border-line dark:border-darkborder min-h-[calc(100vh-80px)] flex items-center py-12 transition-colors">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-12 items-center w-full">
                 <div>
                     <span class="inline-block text-xs font-semibold uppercase tracking-wider px-3 py-1 bg-navytint dark:bg-navy/50 text-navy dark:text-sky-300 rounded-full mb-4">
-                        Perpustakaan Digital & Fisik
+                        SMK Negeri 7 Batam
                     </span>
                     <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-navy dark:text-white leading-tight">
                         Pusat Literatur, Ilmu, dan Diskusi Siswa.
                     </h1>
                     <p class="text-muted dark:text-darkmuted text-base sm:text-lg mt-4 leading-relaxed">
-                        Akses ribuan koleksi buku pelajaran, fiksi, referensi ilmiah, hingga ruang baca yang nyaman untuk mendukung kegiatan belajar mengajar.
+                        Akses ribuan koleksi buku pelajaran, fiksi, dan referensi ilmiah untuk mendukung kegiatan belajar mengajar secara mandiri dan terstruktur.
                     </p>
                     <div class="mt-8 flex flex-wrap gap-4">
-                        <a href="#katalog" class="px-6 py-3 bg-navy dark:bg-sky-600 text-white font-semibold rounded-lg hover:bg-navydeep dark:hover:bg-sky-700 transition-colors shadow-sm">
+                        <a href="#katalog" class="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors shadow-sm">
                             Jelajahi Katalog
                         </a>
                         <a href="#informasi" class="px-6 py-3 border border-line dark:border-darkborder bg-white dark:bg-darkcard text-navy dark:text-white font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
@@ -101,57 +105,59 @@
                 </div>
                 <div class="grid grid-cols-3 gap-3">
                     <div class="space-y-3">
-                        <img src="buku/buku-07.jpg" alt="Cover Harry Potter" class="w-full h-48 sm:h-64 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+1'">
-                        <img src="buku/buku-02.jpg" alt="Cover The Hobbit" class="w-full h-36 sm:h-48 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+2'">
+                        <img src="buku/buku-07.jpg" alt="Cover" class="w-full h-48 sm:h-64 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku'">
+                        <img src="buku/buku-02.jpg" alt="Cover" class="w-full h-36 sm:h-48 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku'">
                     </div>
                     <div class="space-y-3 pt-6">
-                        <img src="buku/buku-03.jpg" alt="Cover Mockingbird" class="w-full h-36 sm:h-48 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+3'">
-                        <img src="buku/buku-05.jpg" alt="Cover Little Prince" class="w-full h-48 sm:h-64 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+4'">
+                        <img src="buku/buku-03.jpg" alt="Cover" class="w-full h-36 sm:h-48 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku'">
+                        <img src="buku/buku-05.jpg" alt="Cover" class="w-full h-48 sm:h-64 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku'">
                     </div>
                     <div class="space-y-3">
-                        <img src="buku/buku-08.jpg" alt="Cover Matilda" class="w-full h-48 sm:h-64 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+5'">
-                        <img src="buku/buku-10.jpg" alt="Cover Wonder" class="w-full h-36 sm:h-48 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku+6'">
+                        <img src="buku/buku-08.jpg" alt="Cover" class="w-full h-48 sm:h-64 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku'">
+                        <img src="buku/buku-10.jpg" alt="Cover" class="w-full h-36 sm:h-48 object-cover rounded-xl shadow-md" onerror="this.src='https://placehold.co/200x300?text=Buku'">
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- FITUR / KEUNGGULAN (DISESUAIKAN KONDISI NYATA) -->
         <section class="py-12 bg-white dark:bg-darkbg border-b border-line dark:border-darkborder transition-colors">
             <div class="max-w-6xl mx-auto px-4 sm:px-6">
                 <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     <div class="p-6 rounded-xl border border-line dark:border-darkborder bg-cream/50 dark:bg-darkcard">
                         <div class="w-10 h-10 rounded-lg bg-navytint dark:bg-slate-700 text-navy dark:text-sky-300 flex items-center justify-center font-bold mb-4">1</div>
                         <h3 class="font-display font-bold text-lg dark:text-white">Peminjaman Mudah</h3>
-                        <p class="text-muted dark:text-darkmuted text-sm mt-1">Pinjam buku teks atau fiksi cukup dengan menunjukkan Kartu Pelajar.</p>
+                        <p class="text-muted dark:text-darkmuted text-sm mt-1">Pinjam buku teks atau fiksi melalui sistem online dan verifikasi kartu pelajar.</p>
                     </div>
                     <div class="p-6 rounded-xl border border-line dark:border-darkborder bg-cream/50 dark:bg-darkcard">
                         <div class="w-10 h-10 rounded-lg bg-navytint dark:bg-slate-700 text-navy dark:text-sky-300 flex items-center justify-center font-bold mb-4">2</div>
                         <h3 class="font-display font-bold text-lg dark:text-white">Ruang Baca Nyaman</h3>
-                        <p class="text-muted dark:text-darkmuted text-sm mt-1">Dilengkapi AC, area karpet santai, meja diskusi grup, dan stopkontak.</p>
+                        <p class="text-muted dark:text-darkmuted text-sm mt-1">Dilengkapi area baca dan meja diskusi kelompok untuk mendukung kolaborasi belajar.</p>
                     </div>
                     <div class="p-6 rounded-xl border border-line dark:border-darkborder bg-cream/50 dark:bg-darkcard">
                         <div class="w-10 h-10 rounded-lg bg-navytint dark:bg-slate-700 text-navy dark:text-sky-300 flex items-center justify-center font-bold mb-4">3</div>
-                        <h3 class="font-display font-bold text-lg dark:text-white">Komputer & Wi-Fi</h3>
-                        <p class="text-muted dark:text-darkmuted text-sm mt-1">Akses internet cepat untuk penelusuran materi tugas dan riset ilmiah.</p>
+                        <h3 class="font-display font-bold text-lg dark:text-white">Suasana Kondusif</h3>
+                        <p class="text-muted dark:text-darkmuted text-sm mt-1">Lingkungan perpustakaan yang tenang, bersih, dan sangat nyaman untuk fokus belajar.</p>
                     </div>
                     <div class="p-6 rounded-xl border border-line dark:border-darkborder bg-cream/50 dark:bg-darkcard">
                         <div class="w-10 h-10 rounded-lg bg-navytint dark:bg-slate-700 text-navy dark:text-sky-300 flex items-center justify-center font-bold mb-4">4</div>
-                        <h3 class="font-display font-bold text-lg dark:text-white">Koleksi Digital</h3>
-                        <p class="text-muted dark:text-darkmuted text-sm mt-1">Unduh e-book, jurnal pelajaran, dan e-paper melalui portal perpus.</p>
+                        <h3 class="font-display font-bold text-lg dark:text-white">Katalog Digital</h3>
+                        <p class="text-muted dark:text-darkmuted text-sm mt-1">Pengecekan ketersediaan buku fisik secara praktis melalui portal perpustakaan.</p>
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- KATALOG / KOLEKSI TERPOPULER (DIPERBAIKI SAMPAUL FOTONYA) -->
         <section id="katalog" class="py-16 bg-white dark:bg-darkbg border-b border-line dark:border-darkborder transition-colors">
             <div class="max-w-6xl mx-auto px-4 sm:px-6">
                 <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
                     <div>
                         <h2 class="font-display font-bold text-2xl sm:text-3xl text-navy dark:text-white">Koleksi Terpopuler</h2>
-                        <p class="text-muted dark:text-darkmuted text-sm mt-1">Buku yang paling sering dipinjam oleh siswa semester ini.</p>
+                        <p class="text-muted dark:text-darkmuted text-sm mt-1">Buku yang paling sering dicari dan dipinjam siswa semester ini.</p>
                     </div>
                     <div class="relative w-full md:w-72">
-                        <input type="text" id="searchInput" onkeyup="searchBooks()" placeholder="Cari judul buku..." class="w-full pl-10 pr-4 py-2 border border-line dark:border-darkborder dark:bg-darkcard dark:text-white rounded-lg text-sm focus:outline-none focus:border-navy dark:focus:border-sky-400">
+                        <input type="text" id="searchInput" onkeyup="searchBooks()" placeholder="Cari judul buku..." class="w-full pl-10 pr-4 py-2 border border-line dark:border-darkborder dark:bg-darkcard dark:text-white rounded-lg text-sm focus:outline-none focus:border-navy">
                         <svg class="w-4 h-4 text-muted dark:text-darkmuted absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
@@ -159,17 +165,17 @@
                 </div>
 
                 <div class="flex flex-wrap gap-2 mb-6 text-sm">
-                    <button onclick="filterCategory('all')" class="category-btn px-4 py-1.5 rounded-full border border-navy dark:border-sky-400 bg-navy dark:bg-sky-500 text-white font-medium transition-colors">Semua</button>
-                    <button onclick="filterCategory('fiksi')" class="category-btn px-4 py-1.5 rounded-full border border-line dark:border-darkborder bg-cream dark:bg-darkcard text-muted dark:text-darkmuted hover:border-navy font-medium transition-colors">Fiksi & Fantasi</button>
-                    <button onclick="filterCategory('klasik')" class="category-btn px-4 py-1.5 rounded-full border border-line dark:border-darkborder bg-cream dark:bg-darkcard text-muted dark:text-darkmuted hover:border-navy font-medium transition-colors">Klasik</button>
-                    <button onclick="filterCategory('remaja')" class="category-btn px-4 py-1.5 rounded-full border border-line dark:border-darkborder bg-cream dark:bg-darkcard text-muted dark:text-darkmuted hover:border-navy font-medium transition-colors">Anak & Remaja</button>
+                    <button onclick="filterCategory('all')" class="px-4 py-1.5 rounded-full border border-navy bg-navy text-white font-medium transition-colors">Semua</button>
+                    <button onclick="filterCategory('fiksi')" class="px-4 py-1.5 rounded-full border border-line dark:border-darkborder bg-cream dark:bg-darkcard text-muted dark:text-darkmuted hover:border-navy font-medium transition-colors">Fiksi & Fantasi</button>
+                    <button onclick="filterCategory('klasik')" class="px-4 py-1.5 rounded-full border border-line dark:border-darkborder bg-cream dark:bg-darkcard text-muted dark:text-darkmuted hover:border-navy font-medium transition-colors">Klasik</button>
+                    <button onclick="filterCategory('remaja')" class="px-4 py-1.5 rounded-full border border-line dark:border-darkborder bg-cream dark:bg-darkcard text-muted dark:text-darkmuted hover:border-navy font-medium transition-colors">Anak & Remaja</button>
                 </div>
 
                 <div id="bookGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="fiksi" onclick="openBookModal('Harry Potter', 'Fiksi / Fantasi', 'J.K. Rowling', 'Tersedia', 'buku/buku-01.jpg')">
+                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="fiksi" onclick="openBookModal('Harry Potter', 'Fiksi / Fantasi', 'J.K. Rowling', 'Tersedia', 'buku/buku-02.jpg')">
                         <div class="relative">
                             <span class="absolute top-2 right-2 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Tersedia</span>
-                            <img src="buku/buku-02.jpg" alt="Harry Potter" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=Harry+Potter'">
+                            <img src="buku/buku-02.jpg" alt="Harry Potter" class="w-full h-44 object-cover rounded-lg">
                         </div>
                         <div class="mt-3">
                             <h4 class="book-title font-display font-bold text-sm leading-snug dark:text-white">Harry Potter</h4>
@@ -177,10 +183,10 @@
                         </div>
                     </div>
 
-                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="fiksi" onclick="openBookModal('The Hobbit', 'Fiksi / Adventure', 'J.R.R. Tolkien', 'Tersedia', 'buku/buku-02.jpg')">
+                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="fiksi" onclick="openBookModal('The Hobbit', 'Fiksi / Adventure', 'J.R.R. Tolkien', 'Tersedia', 'buku/buku-03.jpg')">
                         <div class="relative">
                             <span class="absolute top-2 right-2 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Tersedia</span>
-                            <img src="buku/buku-03.jpg" alt="The Hobbit" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=The+Hobbit'">
+                            <img src="buku/buku-03.jpg" alt="The Hobbit" class="w-full h-44 object-cover rounded-lg">
                         </div>
                         <div class="mt-3">
                             <h4 class="book-title font-display font-bold text-sm leading-snug dark:text-white">The Hobbit</h4>
@@ -188,10 +194,10 @@
                         </div>
                     </div>
 
-                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="klasik" onclick="openBookModal('To Kill a Mockingbird', 'Sastra / Klasik', 'Harper Lee', 'Dipinjam', 'buku/buku-03.jpg')">
+                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="klasik" onclick="openBookModal('To Kill a Mockingbird', 'Sastra / Klasik', 'Harper Lee', 'Dipinjam', 'buku/buku-04.jpg')">
                         <div class="relative">
                             <span class="absolute top-2 right-2 bg-amber-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Dipinjam</span>
-                            <img src="buku/buku-04.jpg" alt="To Kill a Mockingbird" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=Mockingbird'">
+                            <img src="buku/buku-04.jpg" alt="Mockingbird" class="w-full h-44 object-cover rounded-lg">
                         </div>
                         <div class="mt-3">
                             <h4 class="book-title font-display font-bold text-sm leading-snug dark:text-white">Mockingbird</h4>
@@ -199,10 +205,10 @@
                         </div>
                     </div>
 
-                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="klasik" onclick="openBookModal('The Little Prince', 'Klasik / Dongeng', 'Antoine de Saint-Exupéry', 'Tersedia', 'buku/buku-05.jpg')">
+                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="klasik" onclick="openBookModal('The Little Prince', 'Klasik / Dongeng', 'Antoine de Saint-Exupéry', 'Tersedia', 'buku/buku-06.jpg')">
                         <div class="relative">
                             <span class="absolute top-2 right-2 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Tersedia</span>
-                            <img src="buku/buku-06.jpg" alt="The Little Prince" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=Little+Prince'">
+                            <img src="buku/buku-06.jpg" alt="Little Prince" class="w-full h-44 object-cover rounded-lg">
                         </div>
                         <div class="mt-3">
                             <h4 class="book-title font-display font-bold text-sm leading-snug dark:text-white">Little Prince</h4>
@@ -210,10 +216,10 @@
                         </div>
                     </div>
 
-                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="remaja" onclick="openBookModal('Matilda', 'Anak & Remaja', 'Roald Dahl', 'Tersedia', 'buku/buku-08.jpg')">
+                    <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="remaja" onclick="openBookModal('Matilda', 'Anak & Remaja', 'Roald Dahl', 'Tersedia', 'buku/buku-09.jpg')">
                         <div class="relative">
                             <span class="absolute top-2 right-2 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Tersedia</span>
-                            <img src="buku/buku-09.jpg" alt="Matilda" class="w-full h-44 object-cover rounded-lg" onerror="this.src='buku-08.jpg'">
+                            <img src="buku/buku-09.jpg" alt="Matilda" class="w-full h-44 object-cover rounded-lg">
                         </div>
                         <div class="mt-3">
                             <h4 class="book-title font-display font-bold text-sm leading-snug dark:text-white">Matilda</h4>
@@ -224,7 +230,7 @@
                     <div class="book-card bg-cream dark:bg-darkcard p-3 rounded-xl border border-line dark:border-darkborder flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow" data-category="remaja" onclick="openBookModal('Wonder', 'Fiksi Motivasi', 'R.J. Palacio', 'Tersedia', 'buku/buku-10.jpg')">
                         <div class="relative">
                             <span class="absolute top-2 right-2 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Tersedia</span>
-                            <img src="buku/buku-10.jpg" alt="Wonder" class="w-full h-44 object-cover rounded-lg" onerror="this.src='https://placehold.co/150x220?text=Wonder'">
+                            <img src="buku/buku-10.jpg" alt="Wonder" class="w-full h-44 object-cover rounded-lg">
                         </div>
                         <div class="mt-3">
                             <h4 class="book-title font-display font-bold text-sm leading-snug dark:text-white">Wonder</h4>
@@ -235,51 +241,53 @@
             </div>
         </section>
 
+        <!-- PROGRAM -->
         <section id="program" class="py-16 bg-cream dark:bg-slate-900 border-b border-line dark:border-darkborder transition-colors">
             <div class="max-w-6xl mx-auto px-4 sm:px-6">
                 <div class="text-center max-w-2xl mx-auto mb-12">
-                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-navy dark:text-white">Program & Kegiatan Skena Baca</h2>
-                    <p class="text-muted dark:text-darkmuted text-sm mt-2">Perpustakaan bukan cuma tempat diam, tapi juga wadah berkreasi dan berdiskusi.</p>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-navy dark:text-white">Program & Kegiatan Literasi</h2>
+                    <p class="text-muted dark:text-darkmuted text-sm mt-2">Perpustakaan sebagai wadah mengembangkan budaya literasi positif siswa.</p>
                 </div>
                 <div class="grid md:grid-cols-3 gap-6">
                     <div class="bg-white dark:bg-darkcard p-6 rounded-2xl border border-line dark:border-darkborder">
-                        <span class="text-xs font-bold text-accent dark:text-orange-400 uppercase tracking-wider">Tantangan Bulanan</span>
-                        <h3 class="font-display font-bold text-xl text-navy dark:text-white mt-2">Tantangan 30 Hari Bikin Ulasan</h3>
-                        <p class="text-muted dark:text-darkmuted text-sm mt-2 leading-relaxed">Baca 2 buku (fiksi & nonfiksi) dalam sebulan, buat ulasan 150 kata, dan dapatkan lencana apresiasi serta merchandise perpus.</p>
+                        <span class="text-xs font-bold text-accent uppercase tracking-wider">Tantangan Bulanan</span>
+                        <h3 class="font-display font-bold text-xl text-navy dark:text-white mt-2">Ulasan Buku 150 Kata</h3>
+                        <p class="text-muted dark:text-darkmuted text-sm mt-2 leading-relaxed">Baca buku pilihan setiap bulan, tulis ringkasan dan ulasan singkat, lalu kumpulkan ke petugas perpustakaan.</p>
                     </div>
                     <div class="bg-white dark:bg-darkcard p-6 rounded-2xl border border-line dark:border-darkborder">
                         <span class="text-xs font-bold text-navy dark:text-sky-400 uppercase tracking-wider">Komunitas</span>
                         <h3 class="font-display font-bold text-xl text-navy dark:text-white mt-2">Klub Baca Jumat Sore</h3>
-                        <p class="text-muted dark:text-darkmuted text-sm mt-2 leading-relaxed">Diskusi santai mengenai buku pilihan mingguan setiap hari Jumat pukul 15.00–16.00 di Pojok Lesehan Perpus.</p>
+                        <p class="text-muted dark:text-darkmuted text-sm mt-2 leading-relaxed">Diskusi santai membahas buku favorit bersama teman sebaya setiap hari Jumat sepulang sekolah.</p>
                     </div>
                     <div class="bg-white dark:bg-darkcard p-6 rounded-2xl border border-line dark:border-darkborder">
-                        <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Kolaborasi OSIS</span>
-                        <h3 class="font-display font-bold text-xl text-navy dark:text-white mt-2">Sesi Bedah Buku Tamu</h3>
-                        <p class="text-muted dark:text-darkmuted text-sm mt-2 leading-relaxed">Menghadirkan guru atau alumni tiap bulan untuk membahas topik literasi, penulisan karya ilmiah, hingga esai Beasiswa.</p>
+                        <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Kolaborasi</span>
+                        <h3 class="font-display font-bold text-xl text-navy dark:text-white mt-2">Bedah Buku Bersama Guru</h3>
+                        <p class="text-muted dark:text-darkmuted text-sm mt-2 leading-relaxed">Sesi khusus bersama guru mata pelajaran untuk mengulas buku referensi dan penunjang belajar.</p>
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- INFORMASI -->
         <section id="informasi" class="py-16 bg-white dark:bg-darkbg transition-colors">
             <div class="max-w-6xl mx-auto px-4 sm:px-6">
                 <div class="bg-navy dark:bg-slate-800 text-white rounded-3xl p-8 sm:p-12 grid lg:grid-cols-2 gap-8 items-center border border-transparent dark:border-darkborder">
                     <div>
                         <h2 class="font-display font-bold text-2xl sm:text-3xl">Informasi Layanan & Lokasi</h2>
-                        <p class="text-slate-200 dark:text-slate-300 text-sm mt-3 leading-relaxed">
-                            Perpustakaan sekolah terbuka untuk seluruh civitas akademika (Siswa, Guru, dan Staf). Silakan berkunjung sesuai jadwal operasional berikut.
+                        <p class="text-slate-200 text-sm mt-3 leading-relaxed">
+                            Perpustakaan SMK Negeri 7 Batam terbuka untuk seluruh siswa dan staf. Silakan berkunjung sesuai jadwal operasional.
                         </p>
                         <div class="mt-6 space-y-3 text-sm">
                             <div class="flex items-center gap-3">
-                                <span class="w-2 h-2 rounded-full bg-accent dark:bg-orange-400"></span>
-                                <span><strong>Lokasi:</strong> Gedung A, Lantai 1 (Samping Laboratorium Komputer)</span>
+                                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                                <span><strong>Lokasi:</strong> Area Kampus SMK Negeri 7 Batam</span>
                             </div>
                             <div class="flex items-center gap-3">
-                                <span class="w-2 h-2 rounded-full bg-accent dark:bg-orange-400"></span>
+                                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
                                 <span><strong>Jam Buka:</strong> Senin – Jumat, 07.00 – 16.00 WIB</span>
                             </div>
                             <div class="flex items-center gap-3">
-                                <span class="w-2 h-2 rounded-full bg-accent dark:bg-orange-400"></span>
+                                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
                                 <span><strong>Aturan Peminjaman:</strong> Maksimal 3 buku selama 7 hari</span>
                             </div>
                         </div>
@@ -289,19 +297,19 @@
                         <ul class="divide-y divide-line dark:divide-darkborder text-sm">
                             <li class="py-2.5 flex justify-between">
                                 <span class="font-medium">Senin, 08.00 WIB</span>
-                                <span class="text-muted dark:text-darkmuted">Kelas X IPA 1</span>
+                                <span class="text-muted dark:text-darkmuted">X RPL 1</span>
                             </li>
                             <li class="py-2.5 flex justify-between">
                                 <span class="font-medium">Selasa, 10.00 WIB</span>
-                                <span class="text-muted dark:text-darkmuted">Kelas XI IPS 2</span>
+                                <span class="text-muted dark:text-darkmuted">XI RPL 1</span>
                             </li>
                             <li class="py-2.5 flex justify-between">
                                 <span class="font-medium">Rabu, 09.00 WIB</span>
-                                <span class="text-muted dark:text-darkmuted">Slot Kosong (Bebas)</span>
+                                <span class="text-muted dark:text-darkmuted">Slot Kosong</span>
                             </li>
                             <li class="py-2.5 flex justify-between">
                                 <span class="font-medium">Kamis, 13.00 WIB</span>
-                                <span class="text-muted dark:text-darkmuted">Kelas XII Bahasa</span>
+                                <span class="text-muted dark:text-darkmuted">XII RPL</span>
                             </li>
                         </ul>
                     </div>
@@ -310,9 +318,10 @@
         </section>
     </main>
 
+    <!-- MODAL BUKU -->
     <div id="bookModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50 backdrop-blur-sm">
         <div class="bg-white dark:bg-darkcard dark:text-white rounded-2xl max-w-md w-full p-6 relative border dark:border-darkborder">
-            <button onclick="closeBookModal()" class="absolute top-4 right-4 text-muted dark:text-darkmuted hover:text-navy dark:hover:text-white">
+            <button onclick="closeBookModal()" class="absolute top-4 right-4 text-muted hover:text-navy dark:hover:text-white">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
             <div class="flex gap-4">
@@ -325,21 +334,24 @@
                 </div>
             </div>
             <p class="text-sm text-muted dark:text-darkmuted mt-4 leading-relaxed">
-                Buku ini tersedia di rak koleksi utama. Silakan kunjungi meja layanan pustakawan untuk melakukan peminjaman menggunakan Kartu Pelajar.
+                Buku ini terdaftar di sistem perpustakaan. Silakan login untuk mengajukan peminjaman buku.
             </p>
             <div class="mt-6 flex justify-end">
-                <button onclick="closeBookModal()" class="px-4 py-2 bg-navy dark:bg-sky-600 text-white text-sm font-semibold rounded-lg">Tutup</button>
+                <button onclick="closeBookModal()" class="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg">Tutup</button>
             </div>
         </div>
     </div>
 
-    <footer class="bg-cream dark:bg-slate-900 border-t border-line dark:border-darkborder py-10 transition-colors">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted dark:text-darkmuted">
-            <p>&copy; 2026 Perpustakaan Skaju. Seluruh hak cipta dilindungi.</p>
-            <div class="flex gap-6">
-                <a href="#" class="hover:text-navy dark:hover:text-white">Aturan Perpustakaan</a>
-                <a href="#" class="hover:text-navy dark:hover:text-white">Panduan E-Book</a>
-                <a href="#" class="hover:text-navy dark:hover:text-white">Kontak Pustakawan</a>
+    <!-- FOOTER DISESUAIKAN DENGAN CONTOH PLATFORM SISWA SKAJU -->
+    <footer class="bg-cream dark:bg-slate-900 border-t border-line dark:border-darkborder py-8 transition-colors">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted dark:text-darkmuted text-center sm:text-left">
+            <div>
+                <p class="font-semibold text-navy dark:text-white">Perpustakaan Skaju · Platform Digital SMK Negeri 7 Batam</p>
+                <p class="text-xs mt-1">&copy; 2026 TIM IT RPL — Pembimbing: Debby Fransurya, S.Kom., Gr.[span_1](start_span)[span_1](end_span)</p>
+            </div>
+            <div class="flex gap-6 text-xs">
+                <a href="login.php" class="hover:text-navy dark:hover:text-white">Login Admin</a>
+                <a href="katalog.php" class="hover:text-navy dark:hover:text-white">Katalog Buku</a>
             </div>
         </div>
     </footer>
