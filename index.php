@@ -202,7 +202,6 @@ html.dark-mode .site-footer { background: #0F172A !important; border-top-color: 
 html.dark-mode .footer-title { color: #F1F5F9 !important; }
 html.dark-mode .footer-desc, html.dark-mode .footer-nav a { color: #94A3B8 !important; }
 
-/* Styling konsisten pilihan pustakawan, katalog, kunjungan, hero */
 html.dark-mode #pilihan .picks { background: #1e2a3d !important; border-color: #34445c !important; }
 html.dark-mode #pilihan .picks-side { background: #155e8a !important; color: #ffffff !important; }
 html.dark-mode #pilihan .picks-eyebrow { color: #facc15 !important; }
@@ -319,8 +318,8 @@ html.dark-mode .slot-desc { color: #CBD5E1 !important; }
                         <div>
                             <p class="slot-title">Slot minggu ini</p>
                             <p class="slot-desc">
-                                Selasa 09.00, X IPA 1.
-                                Rabu 10.00, kosong.
+                                Selasa 09.00, XI DKV. 
+                                Rabu 10.00, kosong. 
                                 Kamis 08.00, XI RPL 2.
                             </p>
                         </div>
@@ -366,7 +365,7 @@ html.dark-mode .slot-desc { color: #CBD5E1 !important; }
     </div>
 </section>
 
-<section id="kunjungan" class="section large">
+<section id="kunjungan" class="section large" style="margin-bottom: 40px;">
     <div class="container">
         <div class="visit-card">
             <div>
@@ -423,7 +422,7 @@ html.dark-mode .slot-desc { color: #CBD5E1 !important; }
 
 </main>
 
-<footer class="site-footer site-footer-navy">
+<footer class="site-footer site-footer-navy" style="margin-top: 40px; padding-top: 50px;">
     <div class="container footer-navy-grid">
         <div>
             <a href="#atas" class="footer-navy-brand">
@@ -473,7 +472,7 @@ html.dark-mode .slot-desc { color: #CBD5E1 !important; }
         </nav>
     </div>
 
-    <div class="container footer-navy-bottom">
+    <div class="container footer-navy-bottom" style="margin-top: 40px;">
         <div>
             <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
             <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
