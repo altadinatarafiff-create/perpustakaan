@@ -6,36 +6,28 @@ $pesan = '';
 
 if (isset($_POST['login'])) {
     $nama = trim($_POST['nama']);
-    $password = $_POST['password'];
+    $password =$_POST['password'];
     global $conn;
     $stmt = mysqli_prepare($conn, "SELECT * FROM user WHERE nama = ? AND status = 'aktif'");
     mysqli_stmt_bind_param($stmt, "s", $nama);
     mysqli_stmt_execute($stmt);
 
-    $hasil = mysqli_stmt_get_result($stmt);
-    $loginBerhasil = false;
+    $hasil = mysqli_stmt_get_result($stmt);$loginBerhasil = false;
 
     while ($data = mysqli_fetch_assoc($hasil)) {
-        $passwordDB = $data['password'];
+        $passwordDB =$data['password'];
 
-        if (password_verify($password, $passwordDB)) {
-            $loginBerhasil = true;
-        } elseif (hash_equals($passwordDB, $password)) {
-            $loginBerhasil = true;
+        if (password_verify($password, $passwordDB)) {$loginBerhasil = true;
+        } elseif (hash_equals($passwordDB, $password)) {$loginBerhasil = true;
 
             $passwordBaru = password_hash($password, PASSWORD_DEFAULT);
 
             $update = mysqli_prepare($conn, "UPDATE user SET password = ? WHERE UserID = ?");
-            mysqli_stmt_bind_param($update, "si", $passwordBaru, $data['UserID']);
+            mysqli_stmt_bind_param($update, "si", $passwordBaru,$data['UserID']);
             mysqli_stmt_execute($update);
         }
 
-        if ($loginBerhasil) {
-            $_SESSION['UserID'] = $data['UserID'];
-            $_SESSION['username'] = $data['nama'];
-            $_SESSION['level'] = $data['role'];
-            $_SESSION['kelas'] = $data['kelas'];
-            $_SESSION['login'] = true;
+        if ($loginBerhasil) {$_SESSION['UserID'] = $data['UserID'];$_SESSION['username'] = $data['nama'];$_SESSION['level'] = $data['role'];$_SESSION['kelas'] = $data['kelas'];$_SESSION['login'] = true;
 
             break;
         }
@@ -77,8 +69,8 @@ if (isset($_POST['login'])) {
             padding: 24px;
             background:
                 radial-gradient(circle at 5% 10%, rgba(37, 99, 235, .12), transparent 25%),
-                radial-gradient(circle at 95% 90%, rgba(14, 165, 233, .10), transparent 28%),
-                linear-gradient(135deg, #eef6ff, #f8fbff, #eaf3ff);
+                radial-gradient(circle at 95% 90%, rgba(251, 191, 36, .10), transparent 28%),
+                linear-gradient(135deg, #f8fbff, #fef9e7, #eaf3ff);
         }
 
         .page {
@@ -105,7 +97,7 @@ if (isset($_POST['login'])) {
             width: 100%;
             height: 3px;
             z-index: 20;
-            background: linear-gradient(90deg, #1d4ed8, #38bdf8, #2563eb);
+            background: linear-gradient(90deg, #1d4ed8, #fbbf24, #2563eb);
         }
 
         /* BAGIAN KIRI */
@@ -115,7 +107,7 @@ if (isset($_POST['login'])) {
             min-height: 640px;
             position: relative;
             overflow: hidden;
-            background: linear-gradient(145deg, #0b3478, #075985 52%, #0ea5e9);
+            background: linear-gradient(145deg, #0b3478, #1e3a5f 52%, #2563eb);
             z-index: 1;
         }
 
@@ -126,7 +118,7 @@ if (isset($_POST['login'])) {
             left: -100px;
             top: -100px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(255,255,255,.2), transparent 70%);
+            background: radial-gradient(circle, rgba(251,191,36,.22), transparent 70%);
         }
 
         .library-content {
@@ -142,7 +134,7 @@ if (isset($_POST['login'])) {
             font-size: 10px;
             letter-spacing: 2px;
             font-weight: 700;
-            opacity: .65;
+            color: #fbbf24;
             margin-bottom: 12px;
         }
 
@@ -193,7 +185,7 @@ if (isset($_POST['login'])) {
             width: 38px;
             height: 48px;
             border-radius: 5px;
-            background: linear-gradient(135deg, #dbeafe, white);
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
             position: relative;
         }
 
@@ -204,15 +196,16 @@ if (isset($_POST['login'])) {
             top: 8px;
             width: 3px;
             height: 30px;
-            background: #60a5fa;
+            background: #ffffff;
             border-radius: 3px;
         }
 
         .book-card-label {
-            color: rgba(255,255,255,.6);
+            color: #fbbf24;
             font-size: 8px;
             letter-spacing: 1px;
             margin-bottom: 5px;
+            font-weight: 700;
         }
 
         .book-card-title {
@@ -243,7 +236,7 @@ if (isset($_POST['login'])) {
             background: #86efac;
         }
 
-        /* RAK BUKU */
+        /* RAK BUKU DENGAN ANIMASI HOVER & WARNA WARNI */
 
         .bookshelf {
             position: absolute;
@@ -261,7 +254,7 @@ if (isset($_POST['login'])) {
             width: 330px;
             height: 8px;
             border-radius: 5px;
-            background: rgba(255,255,255,.8);
+            background: rgba(255,255,255,.9);
             box-shadow: 0 7px 20px rgba(0,0,0,.18);
         }
 
@@ -278,7 +271,15 @@ if (isset($_POST['login'])) {
             bottom: 8px;
             width: 30px;
             border-radius: 4px 4px 2px 2px;
-            box-shadow: 4px 5px 12px rgba(0,0,0,.15);
+            box-shadow: 4px 5px 12px rgba(0,0,0,.2);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            cursor: pointer;
+        }
+
+        .book:hover {
+            transform: translateY(-12px) scale(1.03);
+            box-shadow: 6px 12px 20px rgba(0,0,0,.3);
+            z-index: 10;
         }
 
         .book::after {
@@ -288,22 +289,23 @@ if (isset($_POST['login'])) {
             top: 12px;
             width: 3px;
             height: 35%;
-            background: rgba(255,255,255,.6);
+            background: rgba(255,255,255,.7);
         }
 
-        .b1 { left: 25px; height: 65px; background: #f8fafc; transform: rotate(-3deg); }
-        .b2 { left: 57px; height: 85px; background: #93c5fd; transform: rotate(2deg); }
-        .b3 { left: 90px; height: 72px; background: #bfdbfe; }
-        .b4 { left: 123px; height: 95px; background: #e0f2fe; transform: rotate(3deg); }
-        .b5 { left: 157px; height: 75px; background: #dbeafe; }
-        .b6 { left: 190px; height: 88px; background: #eff6ff; transform: rotate(-2deg); }
-        .b7 { left: 224px; height: 68px; background: #bae6fd; }
+        /* Variasi warna-warni sampul buku */
+        .b1 { left: 25px; height: 65px; background: #ef4444; transform: rotate(-3deg); }
+        .b2 { left: 57px; height: 85px; background: #3b82f6; transform: rotate(2deg); }
+        .b3 { left: 90px; height: 72px; background: #fbbf24; }
+        .b4 { left: 123px; height: 95px; background: #10b981; transform: rotate(3deg); }
+        .b5 { left: 157px; height: 75px; background: #8b5cf6; }
+        .b6 { left: 190px; height: 88px; background: #ec4899; transform: rotate(-2deg); }
+        .b7 { left: 224px; height: 68px; background: #06b6d4; }
 
-        .b8 { left: 35px; bottom: 83px; height: 60px; background: #e0f2fe; }
-        .b9 { left: 68px; bottom: 83px; height: 72px; background: #bfdbfe; }
-        .b10 { left: 102px; bottom: 83px; height: 58px; background: #f8fafc; }
-        .b11 { left: 136px; bottom: 83px; height: 80px; background: #dbeafe; }
-        .b12 { left: 170px; bottom: 83px; height: 65px; background: #bae6fd; }
+        .b8 { left: 35px; bottom: 83px; height: 60px; background: #f97316; }
+        .b9 { left: 68px; bottom: 83px; height: 72px; background: #14b8a6; }
+        .b10 { left: 102px; bottom: 83px; height: 58px; background: #eab308; }
+        .b11 { left: 136px; bottom: 83px; height: 80px; background: #6366f1; }
+        .b12 { left: 170px; bottom: 83px; height: 65px; background: #ec4899; }
 
         /* BAGIAN KANAN */
 
@@ -367,7 +369,7 @@ if (isset($_POST['login'])) {
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-weight: 800;
             font-size: 17px;
-            background: linear-gradient(135deg, #1d4ed8, #2563eb, #0ea5e9);
+            background: linear-gradient(135deg, #1d4ed8, #2563eb, #fbbf24);
             box-shadow: 0 8px 20px rgba(37,99,235,.25);
         }
 
@@ -408,7 +410,7 @@ if (isset($_POST['login'])) {
 
         .form-content {
             width: 100%;
-            max-width: 4300px;
+            max-width: 430px;
             margin: auto;
             padding: 25px 0;
         }
@@ -432,35 +434,35 @@ if (isset($_POST['login'])) {
             width: 6px;
             height: 6px;
             border-radius: 50%;
-            background: #2563eb;
-            box-shadow: 0 0 10px rgba(37,99,235,.7);
+            background: #fbbf24;
+            box-shadow: 0 0 10px rgba(251,191,36,.8);
         }
 
         h1 {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 39px;
+            font-size: 36px;
             line-height: 1.15;
-            letter-spacing: -1.8px;
+            letter-spacing: -1.5px;
             font-weight: 800;
             color: #0f172a;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         h1 span {
-            color: #2563eb;
+            color: #fbbf24;
         }
 
         .description {
             color: #64748b;
             font-size: 12px;
             line-height: 1.7;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .register-text {
             font-size: 12px;
             color: #94a3b8;
-            margin-bottom: 30px;
+            margin-bottom: 24px;
         }
 
         .register-text a {
@@ -481,7 +483,7 @@ if (isset($_POST['login'])) {
         }
 
         .field {
-            margin-bottom: 19px;
+            margin-bottom: 17px;
         }
 
         label {
@@ -489,12 +491,12 @@ if (isset($_POST['login'])) {
             color: #475569;
             font-size: 12px;
             font-weight: 700;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
         input {
             width: 100%;
-            height: 49px;
+            height: 46px;
             padding: 0 15px;
             border: 1px solid #e2e8f0;
             border-radius: 11px;
@@ -517,8 +519,8 @@ if (isset($_POST['login'])) {
 
         input:focus {
             background: white;
-            border-color: #60a5fa;
-            box-shadow: 0 0 0 4px rgba(37,99,235,.07);
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 4px rgba(251,191,36,.12);
         }
 
         .password-box {
@@ -526,32 +528,44 @@ if (isset($_POST['login'])) {
         }
 
         .password-box input {
-            padding-right: 100px;
+            padding-right: 48px;
         }
 
         .password-toggle {
             position: absolute;
-            right: 13px;
+            right: 14px;
             top: 50%;
             transform: translateY(-50%);
             border: none;
             background: none;
-            color: #2563eb;
-            font-size: 11px;
-            font-weight: 700;
+            color: #64748b;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            transition: color .2s;
         }
 
-        /* TOMBOL */
+        .password-toggle:hover {
+            color: #2563eb;
+        }
+
+        .password-toggle svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* TOMBOL (TIDAK TERLALU LEBAR) */
 
         .actions {
             display: flex;
             gap: 12px;
-            margin-top: 25px;
+            margin-top: 22px;
         }
 
         .btn {
-            height: 50px;
+            height: 46px;
             border: none;
             border-radius: 11px;
             font-family: 'Inter', sans-serif;
@@ -562,7 +576,7 @@ if (isset($_POST['login'])) {
         }
 
         .clear {
-            width: 105px;
+            width: 100px;
             background: #f1f5f9;
             color: #64748b;
         }
@@ -573,9 +587,9 @@ if (isset($_POST['login'])) {
         }
 
         .submit {
-            flex: 1;
+            width: 160px;
             color: white;
-            background: linear-gradient(110deg, #1d4ed8, #2563eb, #0ea5e9);
+            background: linear-gradient(110deg, #1d4ed8, #2563eb, #fbbf24);
             box-shadow: 0 9px 20px rgba(37,99,235,.2);
         }
 
@@ -686,25 +700,9 @@ if (isset($_POST['login'])) {
             .nav-links {
                 gap: 15px;
             }
-        }
 
-        @media (max-width: 380px) {
-            .right {
-                padding: 20px 15px;
-            }
-
-            .nav-links {
-                gap: 10px;
-            }
-
-            .actions {
-                flex-direction: column;
-            }
-
-            .clear,
-            .submit {
+            .submit, .clear {
                 width: 100%;
-                flex: auto;
             }
         }
     </style>
@@ -753,19 +751,20 @@ if (isset($_POST['login'])) {
             </div>
 
             <div class="bookshelf">
-                <div class="book b1"></div>
-                <div class="book b2"></div>
-                <div class="book b3"></div>
-                <div class="book b4"></div>
-                <div class="book b5"></div>
-                <div class="book b6"></div>
-                <div class="book b7"></div>
+                <!-- Buku warna-warni dengan animasi hover -->
+                <div class="book b1" title="Fiksi"></div>
+                <div class="book b2" title="Sains"></div>
+                <div class="book b3" title="Sejarah"></div>
+                <div class="book b4" title="Teknologi"></div>
+                <div class="book b5" title="Novel"></div>
+                <div class="book b6" title="Biografi"></div>
+                <div class="book b7" title="Ekonomi"></div>
 
-                <div class="book b8"></div>
-                <div class="book b9"></div>
-                <div class="book b10"></div>
-                <div class="book b11"></div>
-                <div class="book b12"></div>
+                <div class="book b8" title="Bahasa"></div>
+                <div class="book b9" title="Seni"></div>
+                <div class="book b10" title="Religi"></div>
+                <div class="book b11" title="Komputer"></div>
+                <div class="book b12" title="Ensiklopedia"></div>
 
                 <div class="shelf"></div>
                 <div class="shelf second"></div>
@@ -777,10 +776,8 @@ if (isset($_POST['login'])) {
         <section class="right">
 
             <?php
-            // Navbar guest varian auth (logo gambar dipertahankan).
             $guest_variant = 'auth';
-            $auth_page = 'login';
-            $home_url = 'index.php';
+            $auth_page = 'login';$home_url = 'index.php';
             require __DIR__ . '/navbar-guest.php';
             ?>
 
@@ -837,13 +834,18 @@ if (isset($_POST['login'])) {
                                 required
                             >
 
+                            <!-- TOMBOL ICON MATA (SVG) UNTUK TOGGLE PASSWORD -->
                             <button
                                 type="button"
                                 class="password-toggle"
                                 onclick="togglePassword()"
                                 id="passwordToggle"
+                                aria-label="Tampilkan password"
                             >
-                                Tampilkan
+                                <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
                             </button>
                         </div>
                     </div>
@@ -873,14 +875,21 @@ if (isset($_POST['login'])) {
 <script>
     function togglePassword() {
         const password = document.getElementById("password");
-        const button = document.getElementById("passwordToggle");
+        const icon = document.getElementById("eyeIcon");
 
         if (password.type === "password") {
             password.type = "text";
-            button.innerText = "Sembunyikan";
+            // Ubah ikon SVG menjadi mata tercoret (sembunyikan)
+            icon.innerHTML = `
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+            `;
         } else {
             password.type = "password";
-            button.innerText = "Tampilkan";
+            // Kembalikan ikon SVG mata normal (tampilkan)
+            icon.innerHTML = `
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            `;
         }
     }
 </script>
