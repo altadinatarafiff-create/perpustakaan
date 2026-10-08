@@ -1,4 +1,4 @@
-<?php
+=<?php
 if (!function_exists('skaju_nav_aman')) {
     function skaju_nav_aman($data)
     {
@@ -47,7 +47,7 @@ $navRole = $role ?? 'siswa';
         </a>
 
         <nav class="main-nav" aria-label="Navigasi utama">
-            <a href="#baru">Katalog</a>
+            <a href="#katalog">Katalog</a>
             <a href="#pilihan">Pilihan Pustakawan</a>
             <a href="#baru">Buku Baru</a>
             <a href="#kunjungan">Kunjungan</a>
@@ -120,7 +120,7 @@ $navRole = $role ?? 'siswa';
                 </div>
             </div>
 
-            <!-- TOMBOL DARK MODE KECIL DI SEBELAH KANAN PROFIL (STAY / DIAM) -->
+            <!-- TOMBOL DARK MODE DI NAVBAR -->
             <button
                 id="themeToggle"
                 type="button"
@@ -155,7 +155,7 @@ $navRole = $role ?? 'siswa';
 
     <div id="menu-mobile" class="mobile-menu">
         <nav class="mobile-nav" aria-label="Navigasi seluler">
-            <a href="#baru">Katalog</a>
+            <a href="#katalog">Katalog</a>
             <a href="#pilihan">Pilihan Pustakawan</a>
             <a href="#baru">Buku Baru</a>
             <a href="#kunjungan">Kunjungan</a>
