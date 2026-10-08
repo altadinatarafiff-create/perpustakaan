@@ -121,28 +121,28 @@
             </div>
         </section>
 
-        <!-- FITUR (ANGKA 1 2 3 4 WARNA KUNING SAAT DARK MODE) -->
+        <!-- FITUR (JUDUL KUNING SAAT DARK MODE) -->
         <section class="py-12 bg-white dark:bg-darkbg border-b border-line dark:border-darkborder transition-colors">
             <div class="max-w-6xl mx-auto px-4 sm:px-6">
                 <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     <div class="p-6 rounded-xl border border-line dark:border-darkborder bg-cream/50 dark:bg-darkcard">
-                        <div class="w-10 h-10 rounded-lg bg-navytint dark:bg-slate-700 text-navy dark:text-skajuyellow flex items-center justify-center font-bold mb-4">1</div>
-                        <h3 class="font-display font-bold text-lg dark:text-white">Peminjaman Mudah</h3>
+                        <div class="w-10 h-10 rounded-lg bg-navytint dark:bg-slate-700 text-navy dark:text-white flex items-center justify-center font-bold mb-4">1</div>
+                        <h3 class="font-display font-bold text-lg text-navy dark:text-skajuyellow">Peminjaman Mudah</h3>
                         <p class="text-muted dark:text-darkmuted text-sm mt-1">Pinjam buku teks atau fiksi melalui sistem online dan verifikasi kartu pelajar.</p>
                     </div>
                     <div class="p-6 rounded-xl border border-line dark:border-darkborder bg-cream/50 dark:bg-darkcard">
-                        <div class="w-10 h-10 rounded-lg bg-navytint dark:bg-slate-700 text-navy dark:text-skajuyellow flex items-center justify-center font-bold mb-4">2</div>
-                        <h3 class="font-display font-bold text-lg dark:text-white">Ruang Baca Nyaman</h3>
+                        <div class="w-10 h-10 rounded-lg bg-navytint dark:bg-slate-700 text-navy dark:text-white flex items-center justify-center font-bold mb-4">2</div>
+                        <h3 class="font-display font-bold text-lg text-navy dark:text-skajuyellow">Ruang Baca Nyaman</h3>
                         <p class="text-muted dark:text-darkmuted text-sm mt-1">Dilengkapi area baca dan meja diskusi kelompok untuk mendukung kolaborasi belajar.</p>
                     </div>
                     <div class="p-6 rounded-xl border border-line dark:border-darkborder bg-cream/50 dark:bg-darkcard">
-                        <div class="w-10 h-10 rounded-lg bg-navytint dark:bg-slate-700 text-navy dark:text-skajuyellow flex items-center justify-center font-bold mb-4">3</div>
-                        <h3 class="font-display font-bold text-lg dark:text-white">Suasana Kondusif</h3>
+                        <div class="w-10 h-10 rounded-lg bg-navytint dark:bg-slate-700 text-navy dark:text-white flex items-center justify-center font-bold mb-4">3</div>
+                        <h3 class="font-display font-bold text-lg text-navy dark:text-skajuyellow">Suasana Kondusif</h3>
                         <p class="text-muted dark:text-darkmuted text-sm mt-1">Lingkungan perpustakaan yang tenang, bersih, dan sangat nyaman untuk fokus belajar.</p>
                     </div>
                     <div class="p-6 rounded-xl border border-line dark:border-darkborder bg-cream/50 dark:bg-darkcard">
-                        <div class="w-10 h-10 rounded-lg bg-navytint dark:bg-slate-700 text-navy dark:text-skajuyellow flex items-center justify-center font-bold mb-4">4</div>
-                        <h3 class="font-display font-bold text-lg dark:text-white">Katalog Digital</h3>
+                        <div class="w-10 h-10 rounded-lg bg-navytint dark:bg-slate-700 text-navy dark:text-white flex items-center justify-center font-bold mb-4">4</div>
+                        <h3 class="font-display font-bold text-lg text-navy dark:text-skajuyellow">Katalog Digital</h3>
                         <p class="text-muted dark:text-darkmuted text-sm mt-1">Pengecekan ketersediaan buku fisik secara praktis melalui portal perpustakaan.</p>
                     </div>
                 </div>
@@ -242,7 +242,7 @@
             </div>
         </section>
 
-        <!-- PROGRAM (GAYA KARTU TENGAH DISAMAKAN DENGAN KIRI-KANAN) -->
+        <!-- PROGRAM -->
         <section id="program" class="py-16 bg-cream dark:bg-slate-900 border-b border-line dark:border-darkborder transition-colors">
             <div class="max-w-6xl mx-auto px-4 sm:px-6">
                 <div class="text-center max-w-2xl mx-auto mb-12">
@@ -269,12 +269,12 @@
             </div>
         </section>
 
-        <!-- INFORMASI (LOKASI & JAM BUKA DIPERBARUI) -->
+        <!-- INFORMASI (HARI & JAM KUNJUNGAN BIRU SAAT DARK MODE) -->
         <section id="informasi" class="py-16 bg-white dark:bg-darkbg transition-colors">
             <div class="max-w-6xl mx-auto px-4 sm:px-6">
                 <div class="bg-navy dark:bg-slate-800 text-white rounded-3xl p-8 sm:p-12 grid lg:grid-cols-2 gap-8 items-center border border-transparent dark:border-darkborder">
                     <div>
-                        <h2 class="font-display font-bold text-2xl sm:text-3xl">Informasi Layanan & Lokasi</h2>
+                        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white dark:text-skajuyellow">Informasi Layanan & Lokasi</h2>
                         <p class="text-slate-200 text-sm mt-3 leading-relaxed">
                             Perpustakaan SMK Negeri 7 Batam terbuka untuk seluruh siswa dan staf. Silakan berkunjung sesuai jadwal operasional.
                         </p>
@@ -293,24 +293,23 @@
                             </div>
                         </div>
                     </div>
-                    <!-- JUDUL JADWAL KUNJUNGAN KUNING SAAT DARK MODE -->
                     <div class="bg-white dark:bg-darkcard text-ink dark:text-darktext p-6 rounded-2xl">
                         <h3 class="font-display font-bold text-lg text-navy dark:text-skajuyellow mb-4">Jadwal Kunjungan Kelas Minggu Ini</h3>
                         <ul class="divide-y divide-line dark:divide-darkborder text-sm">
                             <li class="py-2.5 flex justify-between">
-                                <span class="font-medium">Senin, 08.00 WIB</span>
+                                <span class="font-medium text-navy dark:text-sky-400">Senin, 08.00 WIB</span>
                                 <span class="text-muted dark:text-darkmuted">X RPL 1</span>
                             </li>
                             <li class="py-2.5 flex justify-between">
-                                <span class="font-medium">Selasa, 10.00 WIB</span>
+                                <span class="font-medium text-navy dark:text-sky-400">Selasa, 10.00 WIB</span>
                                 <span class="text-muted dark:text-darkmuted">XI RPL 1</span>
                             </li>
                             <li class="py-2.5 flex justify-between">
-                                <span class="font-medium">Rabu, 09.00 WIB</span>
+                                <span class="font-medium text-navy dark:text-sky-400">Rabu, 09.00 WIB</span>
                                 <span class="text-muted dark:text-darkmuted">Slot Kosong</span>
                             </li>
                             <li class="py-2.5 flex justify-between">
-                                <span class="font-medium">Kamis, 13.00 WIB</span>
+                                <span class="font-medium text-navy dark:text-sky-400">Kamis, 13.00 WIB</span>
                                 <span class="text-muted dark:text-darkmuted">XII RPL</span>
                             </li>
                         </ul>
@@ -344,12 +343,12 @@
         </div>
     </div>
 
-    <!-- FOOTER (NAMA PEMBIMBING BOLD, TEKS UTAMA KUNING SAAT DARK MODE) -->
+    <!-- FOOTER (TIM IT RPL BOLD DAN KUNING SAAT DARK MODE) -->
     <footer class="bg-cream dark:bg-slate-900 border-t border-line dark:border-darkborder py-8 transition-colors">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted dark:text-darkmuted text-center sm:text-left">
             <div>
                 <p class="font-semibold text-navy dark:text-skajuyellow">Perpustakaan Skaju &bull; Platform Digital SMK Negeri 7 Batam</p>
-                <p class="text-xs mt-1">&copy; 2026 TIM IT RPL &mdash; Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong>[span_5](start_span)[span_5](end_span)</p>
+                <p class="text-xs mt-1">&copy; 2026 <strong class="dark:text-skajuyellow">TIM IT RPL</strong> &mdash; Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
             </div>
             <div class="flex gap-6 text-xs">
                 <a href="login.php" class="hover:text-navy dark:hover:text-white">Login Admin</a>
