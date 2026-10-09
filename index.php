@@ -84,7 +84,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kirim_kunjungan'])) {
         $pesanKunjungan = 'Semua data kunjungan harus diisi.';
         $jenisPesan = 'error';
     } elseif (strtotime($tanggal) < strtotime(date('Y-m-d'))) {
-        $pesanKunjungan = 'Tanggal kunjungan tidak boleh sebelum hari ini.';$jenisPesan = 'error';
+        $pesanKunjungan = 'Tanggal kunjungan tidak boleh sebelum hari ini.';
+        $jenisPesan = 'error';
     } else {
         $statusKunjungan = 'Menunggu';
         $stmt = mysqli_prepare($conn, "INSERT INTO kunjungan (UserID, nama, kelas, tgl_rencana, keperluan, status, catatan) VALUES (?, ?, ?, ?, ?, ?, ?)");
@@ -193,15 +194,26 @@ html.dark-mode h2,
 html.dark-mode h3,
 html.dark-mode h4,
 html.dark-mode p,
-html.dark-mode label,
 html.dark-mode .section-title,
 html.dark-mode .hero-title,
-html.dark-mode .visit-title,
 html.dark-mode .rail-title,
 html.dark-mode .collab-title,
 html.dark-mode .book-title,
 html.dark-mode .book-name {
     color: #F1F5F9 !important;
+}
+
+/* Label & teks form kunjungan khusus saat dark mode menjadi kuning sesuai permintaan */
+html.dark-mode #kunjungan label {
+    color: #FBBF24 !important;
+}
+
+html.dark-mode #kunjungan .visit-eyebrow {
+    color: #38BDF8 !important;
+}
+
+html.dark-mode #kunjungan .visit-title {
+    color: #FBBF24 !important;
 }
 
 html.dark-mode .hero-desc,
@@ -225,9 +237,9 @@ html.dark-mode a:hover {
 html.dark-mode input,
 html.dark-mode select,
 html.dark-mode textarea {
-    background: #1E293B !important;
-    color: #F1F5F9 !important;
-    border-color: #475569 !important;
+    background: #0F172A !important;
+    color: #F8FAFC !important;
+    border-color: #334155 !important;
 }
 
 html.dark-mode input::placeholder,
@@ -332,6 +344,7 @@ html.dark-mode #baru {
     background: #0F172A !important;
 }
 
+/* Katalog di atas Buku Baru menjadi warna kuning saat dark mode */
 html.dark-mode #baru .pill {
     color: #FBBF24 !important;
     background: transparent !important;
@@ -347,25 +360,6 @@ html.dark-mode #kunjungan .visit-form {
     background: #1E293B !important;
     border-color: #334155 !important;
     color: #F1F5F9 !important;
-}
-
-html.dark-mode #kunjungan h2,
-html.dark-mode #kunjungan h3,
-html.dark-mode #kunjungan .visit-title {
-    color: #F8FAFC !important;
-}
-
-html.dark-mode #kunjungan p,
-html.dark-mode #kunjungan label {
-    color: #CBD5E1 !important;
-}
-
-html.dark-mode #kunjungan input,
-html.dark-mode #kunjungan textarea,
-html.dark-mode #kunjungan select {
-    background: #0F172A !important;
-    color: #F8FAFC !important;
-    border-color: #334155 !important;
 }
 
 html.dark-mode .section-title {
@@ -404,6 +398,7 @@ html.dark-mode .challenge-list li {
     border-color: #334155 !important;
 }
 
+/* Slot minggu ini saat dark mode menjadi warna putih/terang */
 html.dark-mode .slot-title,
 html.dark-mode .slot-desc {
     color: #F1F5F9 !important;
@@ -634,7 +629,7 @@ html.dark-mode .slot-desc {
             <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
             <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
         </div>
-        <a href="#atas" class="footer-navy-top">Kembali ke atas &uarr;</a>
+        <a href="#atas" class="footer-navy-top" style="background: #1E3A5F; color: #FFFFFF; border: 1px solid #334155; padding: 10px 16px; border-radius: 8px; font-weight: 600;">Kembali ke atas &uarr;</a>
     </div>
 </footer>
 
@@ -770,7 +765,7 @@ function renderRails() {
                 <div class="rail-track">
                     ${items.length ? items.map(b => `
                         <div class="rail-item">
-                            <img src="${esc(b.img)}" alt="Cover buku ${esc(b.title)}" loading="lazy" onerror="this.style.display='none'">
+                            <img src="${esc(b.img)}" alt="Cover buku ${esc(b.title)}" loading="lazy" onerror="this.style.display='none'"
                             <p class="rail-item-title">${esc(b.title)}</p>
                             <p class="rail-item-status">${b.stok > 0 ? 'Tersedia' : 'Stok habis'}</p>
                         </div>
