@@ -1092,6 +1092,72 @@ if (isset($_POST['login'])) {
             width: 220px;
         }
 
+<<<<<<< HEAD
+=======
+        .book-card-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mini-book {
+            width: 38px;
+            height: 48px;
+            border-radius: 5px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            position: relative;
+        }
+
+        .mini-book::before {
+            content: "";
+            position: absolute;
+            left: 7px;
+            top: 8px;
+            width: 3px;
+            height: 30px;
+            background: #ffffff;
+            border-radius: 3px;
+        }
+
+        .book-card-label {
+            color: #fbbf24;
+            font-size: 8px;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .book-card-title {
+            color: white;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .book-card-bottom {
+            margin-top: 13px;
+            display: flex;
+            justify-content: space-between;
+            color: rgba(255,255,255,.65);
+            font-size: 9px;
+        }
+
+        .available {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .available-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #86efac;
+        }
+
+        /* RAK BUKU DENGAN WARNA SAMPUL YANG SELARAS DENGAN NUANSA BIRU */
+
+>>>>>>> ba8704154ff25dab7b7dd45a8da02726ffcc7ad0
         .bookshelf {
             left: 15px;
 
@@ -1100,6 +1166,85 @@ if (isset($_POST['login'])) {
             transform-origin: bottom left;
         }
 
+<<<<<<< HEAD
+=======
+        .shelf {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 330px;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(255,255,255,.9);
+            box-shadow: 0 7px 20px rgba(0,0,0,.18);
+        }
+
+        .shelf.second {
+            bottom: 75px;
+        }
+
+        .shelf.third {
+            bottom: 150px;
+        }
+
+        .book {
+            position: absolute;
+            bottom: 8px;
+            width: 30px;
+            border-radius: 4px 4px 2px 2px;
+            box-shadow: 4px 5px 12px rgba(0,0,0,.2);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            cursor: pointer;
+        }
+
+        .book:hover {
+            transform: translateY(-12px) scale(1.03);
+            box-shadow: 6px 12px 20px rgba(0,0,0,.3);
+            z-index: 10;
+        }
+
+        .book::after {
+            content: "";
+            position: absolute;
+            left: 6px;
+            top: 12px;
+            width: 3px;
+            height: 35%;
+            background: rgba(255,255,255,.7);
+        }
+
+        /* Variasi warna sampul buku yang masuk dalam tone biru dan aksen selaras */
+        .b1 { left: 25px; height: 65px; background: #2563eb; transform: rotate(-3deg); }
+        .b2 { left: 57px; height: 85px; background: #38bdf8; transform: rotate(2deg); }
+        .b3 { left: 90px; height: 72px; background: #1d4ed8; }
+        .b4 { left: 123px; height: 95px; background: #0ea5e9; transform: rotate(3deg); }
+        .b5 { left: 157px; height: 75px; background: #4f46e5; }
+        .b6 { left: 190px; height: 88px; background: #fbbf24; transform: rotate(-2deg); }
+        .b7 { left: 224px; height: 68px; background: #0284c7; }
+
+        .b8 { left: 35px; bottom: 83px; height: 60px; background: #60a5fa; }
+        .b9 { left: 68px; bottom: 83px; height: 72px; background: #0369a1; }
+        .b10 { left: 102px; bottom: 83px; height: 58px; background: #f59e0b; }
+        .b11 { left: 136px; bottom: 83px; height: 80px; background: #1e40af; }
+        .b12 { left: 170px; bottom: 83px; height: 65px; background: #3b82f6; }
+
+        /* BAGIAN KANAN */
+
+        .right {
+            width: 57%;
+            padding: 35px 55px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            background: transparent;
+            isolation: isolate;
+            z-index: 2;
+        }
+
+        /* PEMBATAS MELENGKUNG */
+
+>>>>>>> ba8704154ff25dab7b7dd45a8da02726ffcc7ad0
         .right::before {
             left: -130px;
 
@@ -1134,8 +1279,24 @@ if (isset($_POST['login'])) {
             right: 15px;
         }
 
+<<<<<<< HEAD
         .library-title {
             font-size: 23px;
+=======
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 17px;
+            background: #2563eb;
+            box-shadow: 0 8px 20px rgba(37,99,235,.25);
+>>>>>>> ba8704154ff25dab7b7dd45a8da02726ffcc7ad0
         }
 
         .library-desc {
@@ -1175,16 +1336,270 @@ if (isset($_POST['login'])) {
             display: none;
         }
 
+<<<<<<< HEAD
         .nav-links {
             gap: 15px;
+=======
+        .description {
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-bottom: 8px;
+        }
+
+        .register-text {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 24px;
+        }
+
+        .register-text a {
+            color: #2563eb;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 9px;
+            margin-bottom: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #b91c1c;
+            background: #fef2f2;
+            border: 1px solid #fee2e2;
+        }
+
+        .field {
+            margin-bottom: 17px;
+        }
+
+        label {
+            display: block;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            height: 46px;
+            padding: 0 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+            outline: none;
+            background: #f8fafc;
+            color: #0f172a;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            transition: .25s;
+        }
+
+        input::placeholder {
+            color: #cbd5e1;
+        }
+
+        input:hover {
+            background: white;
+            border-color: #cbd5e1;
+        }
+
+        input:focus {
+            background: white;
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 4px rgba(251,191,36,.12);
+        }
+
+        .password-box {
+            position: relative;
+        }
+
+        .password-box input {
+            padding-right: 48px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            color: #64748b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            transition: color .2s;
+        }
+
+        .password-toggle:hover {
+            color: #2563eb;
+        }
+
+        .password-toggle svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* TOMBOL (SATU WARNA BIRU SOLID, TANPA GRADASI) */
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .btn {
+            height: 46px;
+            border: none;
+            border-radius: 11px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .25s;
+>>>>>>> ba8704154ff25dab7b7dd45a8da02726ffcc7ad0
         }
 
         .submit,
         .clear {
             width: 100%;
         }
+<<<<<<< HEAD
     }
 </style>
+=======
+
+        .clear:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+
+        .submit {
+            width: 160px;
+            color: white;
+            background: #2563eb;
+            box-shadow: 0 6px 16px rgba(37,99,235,.22);
+        }
+
+        .submit:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(37,99,235,.3);
+        }
+
+        .footer {
+            font-size: 9px;
+            color: #cbd5e1;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 850px) {
+            .main-card {
+                min-height: 600px;
+            }
+
+            .right {
+                padding: 30px;
+            }
+
+            .library-content {
+                left: 25px;
+            }
+
+            .library-title {
+                font-size: 25px;
+            }
+
+            .book-card {
+                left: 20px;
+                width: 220px;
+            }
+
+            .bookshelf {
+                left: 15px;
+                transform: scale(.8);
+                transform-origin: bottom left;
+            }
+
+            .right::before {
+                left: -130px;
+                width: 260px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 12px;
+            }
+
+            .main-card {
+                flex-direction: column;
+                min-height: auto;
+            }
+
+            .library {
+                width: 100%;
+                min-height: 210px;
+            }
+
+            .library-content {
+                top: 25px;
+                left: 25px;
+                right: 15px;
+            }
+
+            .library-title {
+                font-size: 23px;
+            }
+
+            .library-desc {
+                font-size: 10px;
+                max-width: 250px;
+            }
+
+            .book-card,
+            .bookshelf {
+                display: none;
+            }
+
+            .right {
+                width: 100%;
+                padding: 25px 22px;
+                min-height: 550px;
+                background: white;
+            }
+
+            .right::before {
+                display: none;
+            }
+
+            .form-content {
+                padding: 35px 0;
+            }
+
+            h1 {
+                font-size: 33px;
+            }
+
+            .brand-sub {
+                display: none;
+            }
+
+            .nav-links {
+                gap: 15px;
+            }
+
+            .submit, .clear {
+                width: 100%;
+            }
+        }
+    </style>
+>>>>>>> ba8704154ff25dab7b7dd45a8da02726ffcc7ad0
 </head>
 
 <body>
@@ -1230,7 +1645,7 @@ if (isset($_POST['login'])) {
             </div>
 
             <div class="bookshelf">
-                <!-- Buku warna-warni dengan animasi hover -->
+                <!-- Buku warna-warni yang senada dengan nuansa biru -->
                 <div class="book b1" title="Fiksi"></div>
                 <div class="book b2" title="Sains"></div>
                 <div class="book b3" title="Sejarah"></div>
@@ -1358,13 +1773,11 @@ if (isset($_POST['login'])) {
 
         if (password.type === "password") {
             password.type = "text";
-            // Ubah ikon SVG menjadi mata tercoret (sembunyikan)
             icon.innerHTML = `
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
             `;
         } else {
             password.type = "password";
-            // Kembalikan ikon SVG mata normal (tampilkan)
             icon.innerHTML = `
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />

@@ -2649,3 +2649,216 @@ html.dark-mode .profile-arrow {
 .profile-menu-inner{
     border-bottom: 1px solid #dbe5f0;
 }
+
+
+/* ============================================================
+   FOOTER NAVY (dipakai index.php dan katalog.php, satu palet
+   dengan Landing.php: navy-deep, navytint, gold-bright)
+   ============================================================ */
+
+.site-footer-navy {
+    background: var(--navy-deep);
+    border-top: 1px solid var(--navy-deep);
+    color: #EAF0F7;
+}
+
+.footer-navy-grid {
+    display: grid;
+    gap: 32px;
+    padding-top: 48px;
+}
+
+@media (min-width: 640px) {
+    .footer-navy-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .footer-navy-grid {
+        grid-template-columns: 1.4fr 1fr 1fr;
+    }
+}
+
+.footer-navy-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 10px;
+    text-decoration: none;
+}
+
+.footer-navy-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    object-fit: cover;
+    box-shadow: 0 8px 16px -10px rgba(0, 0, 0, .5);
+    outline: 1px solid rgba(255, 255, 255, .2);
+}
+
+.footer-navy-name {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+    line-height: 1.25;
+    color: #fff;
+    margin: 0;
+}
+
+.footer-navy-sub {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #EAF0F7;
+    opacity: .7;
+    margin-top: 2px;
+}
+
+.footer-navy-desc {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #EAF0F7;
+    opacity: .85;
+    margin: 16px 0 0;
+    max-width: 34ch;
+}
+
+.footer-navy-list {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+    font-size: 14px;
+}
+
+.footer-navy-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #EAF0F7;
+}
+
+.footer-navy-row span:last-child {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    opacity: .9;
+}
+
+.footer-navy-row strong {
+    color: #fff;
+}
+
+.footer-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: #F97316;
+    flex-shrink: 0;
+    margin-top: 16px;
+}
+
+.footer-navy-heading {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    margin: 0;
+}
+
+.footer-navy-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    color: #EAF0F7;
+    text-decoration: none;
+}
+
+.footer-navy-link:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.site-footer-navy :focus-visible {
+    outline: 3px solid var(--gold-bright);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
+.footer-navy-bottom {
+    margin-top: 40px;
+    padding-top: 24px;
+    padding-bottom: 40px;
+    border-top: 1px solid rgba(255, 255, 255, .15);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    text-align: center;
+}
+
+@media (min-width: 640px) {
+    .footer-navy-bottom {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: left;
+    }
+}
+
+.footer-navy-title {
+    font-weight: 700;
+    font-size: 14px;
+    color: #fff;
+    margin: 0;
+}
+
+.footer-navy-copy {
+    font-size: 12px;
+    color: #EAF0F7;
+    opacity: .7;
+    margin: 4px 0 0;
+}
+
+.footer-navy-copy strong {
+    color: var(--gold-bright);
+    opacity: 1;
+}
+
+.footer-navy-top {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 16px;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--navy-deep);
+    border: 1px solid rgba(255, 255, 255, .3);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.footer-navy-top:hover {
+    background: var(--navy-tint);
+}
+
+html.dark-mode .site-footer-navy {
+    background: #1e2a3d;
+    border-top-color: #34445c;
+}
+
+/* Page admin dan dashboard memakai class dark ala Tailwind,
+   bukan html.dark-mode, jadi footer disamakan lewat rule ini. */
+.dark .site-footer-navy {
+    background: #1e2a3d;
+    border-top-color: #334155;
+}
