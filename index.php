@@ -330,6 +330,11 @@ html.dark-mode #pilihan .pick-card .pick-title {
     color: #F8FAFC !important;
 }
 
+/* Tulisan "Cek di katalog" menjadi kuning saat dark mode */
+html.dark-mode #pilihan .pick-link {
+    color: #FBBF24 !important;
+}
+
 html.dark-mode #katalog {
     background: #0F172A !important;
 }
@@ -344,11 +349,14 @@ html.dark-mode #baru {
     background: #0F172A !important;
 }
 
-/* Katalog di atas Buku Baru menjadi warna kuning saat dark mode */
+/* Kotak Katalog (Pill) di atas Buku baru per rak saat dark mode menjadi kuning samar */
 html.dark-mode #baru .pill {
     color: #FBBF24 !important;
-    background: transparent !important;
-    padding: 0 !important;
+    background: rgba(251, 191, 36, 0.12) !important;
+    border: 1px solid rgba(251, 191, 36, 0.3) !important;
+    padding: 4px 12px !important;
+    border-radius: 9999px !important;
+    display: inline-block !important;
 }
 
 html.dark-mode #kunjungan {
@@ -402,6 +410,11 @@ html.dark-mode .challenge-list li {
 html.dark-mode .slot-title,
 html.dark-mode .slot-desc {
     color: #F1F5F9 !important;
+}
+
+/* Tulisan Tersedia saat dark mode berwarna kuning */
+html.dark-mode .badge.ok {
+    color: #FBBF24 !important;
 }
 </style>
 </head>
@@ -629,7 +642,7 @@ html.dark-mode .slot-desc {
             <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
             <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
         </div>
-        <a href="#atas" class="footer-navy-top" style="background: #1E3A5F; color: #FFFFFF; border: 1px solid #334155; padding: 10px 16px; border-radius: 8px; font-weight: 600;">Kembali ke atas &uarr;</a>
+        <a href="#atas" class="footer-navy-top" style="background: #ffffff; color: #1E3A5F; border: 1px solid #dbeafe; padding: 10px 16px; border-radius: 8px; font-weight: 600;">Kembali ke atas &uarr;</a>
     </div>
 </footer>
 
@@ -765,7 +778,7 @@ function renderRails() {
                 <div class="rail-track">
                     ${items.length ? items.map(b => `
                         <div class="rail-item">
-                            <img src="${esc(b.img)}" alt="Cover buku ${esc(b.title)}" loading="lazy" onerror="this.style.display='none'"
+                            <img src="${esc(b.img)}" alt="Cover buku ${esc(b.title)}" loading="lazy" onerror="this.style.display='none'">
                             <p class="rail-item-title">${esc(b.title)}</p>
                             <p class="rail-item-status">${b.stok > 0 ? 'Tersedia' : 'Stok habis'}</p>
                         </div>
