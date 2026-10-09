@@ -255,6 +255,13 @@ foreach ($anggotaList as $agtHitung) {
             background: rgba(153, 27, 27, 0.3);
             color: #f87171;
         }
+        a:focus-visible, button:focus-visible, input:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+        }
+        .dark a:focus-visible, .dark button:focus-visible, .dark input:focus-visible {
+            outline-color: #facc15;
+        }
     </style>
 </head>
 <body>
@@ -288,13 +295,13 @@ foreach ($anggotaList as $agtHitung) {
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <div style="background: #fef9c3; border: 1px solid #fde047; padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; color:#854d0e;">
-                    ⏳ Menunggu: <?= $hitungPending; ?>
+                    Menunggu ACC: <?= $hitungPending; ?>
                 </div>
                 <div style="background: var(--card-bg); border: 1px solid var(--line); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;">
-                    ✅ Aktif: <?= $hitungAktif; ?>
+                    Aktif: <?= $hitungAktif; ?>
                 </div>
                 <div style="background: var(--card-bg); border: 1px solid var(--line); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;">
-                    👥 Total: <?= count($anggotaList); ?> Siswa
+                    Total: <?= count($anggotaList); ?> Siswa
                 </div>
             </div>
         </div>
@@ -318,10 +325,10 @@ foreach ($anggotaList as $agtHitung) {
                 <input type="text" id="searchAnggota" placeholder="Cari nama, NIS, email, atau kelas..." class="search-input-box" onkeyup="filterTabelAnggota()" style="flex:1; min-width:220px;">
             </div>
             <div style="margin-bottom: 20px; display:flex; gap:8px; flex-wrap:wrap;" role="tablist" aria-label="Filter status anggota">
-                <button type="button" data-filter="semua" onclick="setFilterAnggota('semua', this)" style="padding:8px 14px; border-radius:20px; border:1px solid var(--line); background:var(--ink); color:#fff; font-size:12px; font-weight:700; cursor:pointer;">Semua (<?= count($anggotaList); ?>)</button>
-                <button type="button" data-filter="pending" onclick="setFilterAnggota('pending', this)" style="padding:8px 14px; border-radius:20px; border:1px solid #fde047; background:#fef9c3; color:#854d0e; font-size:12px; font-weight:700; cursor:pointer;">⏳ Menunggu ACC (<?= $hitungPending; ?>)</button>
-                <button type="button" data-filter="aktif" onclick="setFilterAnggota('aktif', this)" style="padding:8px 14px; border-radius:20px; border:1px solid var(--line); background:var(--card-bg); color:var(--ink); font-size:12px; font-weight:700; cursor:pointer;">Aktif (<?= $hitungAktif; ?>)</button>
-                <button type="button" data-filter="nonaktif" onclick="setFilterAnggota('nonaktif', this)" style="padding:8px 14px; border-radius:20px; border:1px solid var(--line); background:var(--card-bg); color:var(--ink); font-size:12px; font-weight:700; cursor:pointer;">Nonaktif (<?= $hitungNonaktif; ?>)</button>
+                <button type="button" data-filter="semua" onclick="setFilterAnggota('semua', this)" style="min-height:44px; padding:10px 16px; border-radius:20px; border:1px solid var(--line); background:var(--ink); color:#fff; font-size:12px; font-weight:700; cursor:pointer;">Semua (<?= count($anggotaList); ?>)</button>
+                <button type="button" data-filter="pending" onclick="setFilterAnggota('pending', this)" style="min-height:44px; padding:10px 16px; border-radius:20px; border:1px solid #fde047; background:#fef9c3; color:#854d0e; font-size:12px; font-weight:700; cursor:pointer;">Menunggu ACC (<?= $hitungPending; ?>)</button>
+                <button type="button" data-filter="aktif" onclick="setFilterAnggota('aktif', this)" style="min-height:44px; padding:10px 16px; border-radius:20px; border:1px solid var(--line); background:var(--card-bg); color:var(--ink); font-size:12px; font-weight:700; cursor:pointer;">Aktif (<?= $hitungAktif; ?>)</button>
+                <button type="button" data-filter="nonaktif" onclick="setFilterAnggota('nonaktif', this)" style="min-height:44px; padding:10px 16px; border-radius:20px; border:1px solid var(--line); background:var(--card-bg); color:var(--ink); font-size:12px; font-weight:700; cursor:pointer;">Nonaktif (<?= $hitungNonaktif; ?>)</button>
             </div>
 
             <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
@@ -361,12 +368,12 @@ foreach ($anggotaList as $agtHitung) {
                                     <form action="" method="POST" style="display:inline;" onsubmit="return confirm('Setujui <?= htmlspecialchars($agt['nama']); ?> sebagai anggota?')">
                                         <input type="hidden" name="action" value="setujui">
                                         <input type="hidden" name="user_id" value="<?= $agt['UserID']; ?>">
-                                        <button type="submit" style="padding: 6px 12px; background: #dcfce7; color: #166534; border: 1px solid #86efac; border-radius: 6px; font-weight: 700; font-size: 11px; cursor: pointer; margin-right: 4px;">✓ Setujui</button>
+                                        <button type="submit" aria-label="Setujui <?= htmlspecialchars($agt['nama']); ?>" style="min-height:44px; padding: 10px 14px; background: #dcfce7; color: #166534; border: 1px solid #86efac; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; margin-right: 4px;">Setujui</button>
                                     </form>
                                     <form action="" method="POST" style="display:inline;" onsubmit="return confirm('Tolak pendaftaran <?= htmlspecialchars($agt['nama']); ?>?')">
                                         <input type="hidden" name="action" value="tolak">
                                         <input type="hidden" name="user_id" value="<?= $agt['UserID']; ?>">
-                                        <button type="submit" style="padding: 6px 12px; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; border-radius: 6px; font-weight: 700; font-size: 11px; cursor: pointer; margin-right: 4px;">✕ Tolak</button>
+                                        <button type="submit" aria-label="Tolak <?= htmlspecialchars($agt['nama']); ?>" style="min-height:44px; padding: 10px 14px; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; margin-right: 4px;">Tolak</button>
                                     </form>
                                     <?php else: ?>
                                     <form action="" method="POST" style="display:inline;">
@@ -496,7 +503,7 @@ foreach ($anggotaList as $agtHitung) {
                 <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
             </div>
 
-            <a href="#atas" class="footer-navy-top">Kembali ke atas ↑</a>
+            <a href="#atas" class="footer-navy-top">Kembali ke atas</a>
 
         </div>
 

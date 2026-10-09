@@ -554,15 +554,15 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
                 <p style="color: var(--muted); font-size: 13px; margin-top: 4px;">Ringkasan data perpustakaan digital SMK Negeri 7 Batam.</p>
             </div>
             <div style="background: var(--card-bg); border: 1px solid var(--line); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;">
-                📅 <?= date('d M Y'); ?>
+                <?= date('d M Y'); ?>
             </div>
         </div>
 
         <!-- STATS CARDS -->
         <?php if ($pendingAcc > 0): ?>
         <div style="margin-bottom:20px; padding:14px 18px; border-radius:14px; background:#fffbeb; border:1px solid #fde047; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-            <div style="font-size:13px; font-weight:700; color:#854d0e;">⏳ Ada <?= $pendingAcc; ?> pendaftar menunggu persetujuan (ACC) admin.</div>
-            <a href="admin-anggota.php?filter=pending" style="font-size:13px; font-weight:800; color:#854d0e; background:#fde047; padding:8px 14px; border-radius:8px; text-decoration:none;">Buka Persetujuan →</a>
+            <div style="font-size:13px; font-weight:700; color:#854d0e;">Ada <?= $pendingAcc; ?> pendaftar menunggu persetujuan (ACC) admin.</div>
+            <a href="admin-anggota.php?filter=pending" style="min-height:44px; display:inline-flex; align-items:center; font-size:13px; font-weight:800; color:#854d0e; background:#fde047; padding:10px 16px; border-radius:8px; text-decoration:none;">Buka Persetujuan</a>
         </div>
         <?php endif; ?>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 28px;">
@@ -748,7 +748,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
                     <select id="pilihanBuku" name="buku_id" style="width:100%; min-height:44px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--card-bg); color:var(--ink);" required>
                         <option value="">-- pilih buku --</option>
                         <?php foreach ($bukuOptions as $bo): ?>
-                        <option value="<?= (int)$bo['BukuID']; ?>"><?= htmlspecialchars($bo['judul']); ?> — <?= htmlspecialchars($bo['penulis']); ?> (stok <?= (int)$bo['stok']; ?>)</option>
+                        <option value="<?= (int)$bo['BukuID']; ?>"><?= htmlspecialchars($bo['judul']); ?> - <?= htmlspecialchars($bo['penulis']); ?> (stok <?= (int)$bo['stok']; ?>)</option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -894,7 +894,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
                 <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
             </div>
 
-            <a href="#atas" class="footer-navy-top">Kembali ke atas ↑</a>
+            <a href="#atas" class="footer-navy-top">Kembali ke atas</a>
 
         </div>
 
