@@ -406,10 +406,10 @@ html.dark-mode .challenge-list li {
     border-color: #334155 !important;
 }
 
-/* Slot minggu ini saat dark mode menjadi warna putih/terang */
+/* Slot minggu ini saat dark mode menjadi warna kuning */
 html.dark-mode .slot-title,
 html.dark-mode .slot-desc {
-    color: #F1F5F9 !important;
+    color: #FBBF24 !important;
 }
 
 /* Tulisan Tersedia saat dark mode berwarna kuning */
