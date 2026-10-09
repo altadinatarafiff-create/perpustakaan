@@ -20,7 +20,7 @@ $navRole = $role ?? 'siswa';
     <div class="container topbar-inner">
         <p>
             Perpustakaan SMK Negeri 7 Batam,
-            Senin sampai Jumat, 07.00 sampai 15.30
+            Senin sampai Jumat, 07.00 sampai 16.00
         </p>
         <p class="topbar-sub">
             Selamat datang, <?= skaju_nav_aman($navUsername); ?>
@@ -114,7 +114,7 @@ $navRole = $role ?? 'siswa';
 
                         <a href="logout.php" style="display: flex; align-items: center; gap: 10px; padding: 10px; font-size: 13px; color: #dc2626; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                            <span>Keluar</span>
+                            <span style="color: #dc2626 !important;">Keluar</span>
                         </a>
                     </div>
                 </div>
