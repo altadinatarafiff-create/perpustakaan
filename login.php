@@ -8,20 +8,24 @@ if (isset($_POST['login'])) {
     $nama = trim($_POST['nama']);
     $password = $_POST['password'];
 
-    $stmt = mysqli_prepare($conn, "SELECT * FROM user WHERE nama = ? AND status = 'aktif'");
+    // Ambil user berdasarkan nama saja, lalu cek password + status.
+    // Status 'pending' = menunggu ACC admin, tidak boleh masuk.
+    $stmt = mysqli_prepare($conn, "SELECT * FROM user WHERE nama = ?");
     mysqli_stmt_bind_param($stmt, "s", $nama);
     mysqli_stmt_execute($stmt);
 
     $hasil = mysqli_stmt_get_result($stmt);
     $loginBerhasil = false;
+    $statusTerlarang = '';
 
     while ($data = mysqli_fetch_assoc($hasil)) {
         $passwordDB = $data['password'];
+        $cocok = false;
 
         if (password_verify($password, $passwordDB)) {
-            $loginBerhasil = true;
+            $cocok = true;
         } elseif (hash_equals($passwordDB, $password)) {
-            $loginBerhasil = true;
+            $cocok = true;
 
             // Perbarui password teks biasa menjadi hash.
             $passwordBaru = password_hash($password, PASSWORD_DEFAULT);
@@ -42,7 +46,16 @@ if (isset($_POST['login'])) {
             mysqli_stmt_close($update);
         }
 
-        if ($loginBerhasil) {
+        if ($cocok) {
+            $statusUser = strtolower(trim($data['status'] ?? ''));
+            if ($statusUser === 'pending') {
+                $statusTerlarang = 'pending';
+                break;
+            } elseif ($statusUser === 'nonaktif') {
+                $statusTerlarang = 'nonaktif';
+                break;
+            }
+
             session_regenerate_id(true);
 
             $_SESSION['UserID'] = $data['UserID'];
@@ -51,6 +64,7 @@ if (isset($_POST['login'])) {
             $_SESSION['kelas'] = $data['kelas'];
             $_SESSION['login'] = true;
 
+            $loginBerhasil = true;
             break;
         }
     }
@@ -60,6 +74,10 @@ if (isset($_POST['login'])) {
     if ($loginBerhasil) {
         header("Location: index.php");
         exit;
+    } elseif ($statusTerlarang === 'pending') {
+        $pesan = "Akun Anda sedang menunggu persetujuan admin. Silakan hubungi pustakawan dan coba lagi nanti.";
+    } elseif ($statusTerlarang === 'nonaktif') {
+        $pesan = "Akun Anda dinonaktifkan atau pengajuan ditolak admin. Silakan hubungi perpustakaan.";
     } else {
         $pesan = "Nama atau password salah.";
     }

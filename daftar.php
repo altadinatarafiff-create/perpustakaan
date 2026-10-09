@@ -58,7 +58,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $password_hash = password_hash($password, PASSWORD_DEFAULT);
 
             $role = "siswa";
-            $status = "Aktif";
+            // Pendaftar baru wajib menunggu persetujuan (ACC) admin.
+            // Nilai 'pending' ditangani di login.php dan admin-anggota.php.
+            $status = "pending";
             $kelas_lengkap = $kelas . " - " . $jurusan;
 
             $sql = "INSERT INTO user
@@ -80,7 +82,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             if ($stmt->execute()) {
 
-                $pesan = "Pendaftaran berhasil. Silakan masuk menggunakan NIS dan password.";
+                $pesan = "Pendaftaran berhasil dikirim. Akun Anda sedang menunggu persetujuan admin sebelum bisa masuk.";
                 $tipe_pesan = "success";
 
             } else {
@@ -1792,7 +1794,7 @@ require __DIR__ . '/navbar-guest.php';
 
 <p class="description">
 
-    Daftarkan dirimu untuk menikmati layanan perpustakaan digital SMK Negeri 7 Batam.
+    Daftarkan dirimu untuk menikmati layanan perpustakaan digital SMK Negeri 7 Batam. Setelah mendaftar, akunmu akan menunggu persetujuan admin sebelum bisa dipakai masuk.
 
 </p>
 

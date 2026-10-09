@@ -2,11 +2,42 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 
-// Proses aksi admin (misal: ubah status aktif/nonaktif atau hapus anggota)
+// Auto-migrasi: pastikan kolom user.status mendukung 'pending' (menunggu ACC admin).
+// Dijalankan idempoten agar instalasi lama (enum aktif/nonaktif) tetap bisa pakai fitur ACC.
+$cekStatus = @mysqli_query($conn, "SHOW COLUMNS FROM user LIKE 'status'");
+if ($cekStatus && ($colStatus = mysqli_fetch_assoc($cekStatus))) {
+    $tipeStatus = strtolower($colStatus['Type'] ?? '');
+    if (strpos($tipeStatus, 'pending') === false) {
+        @mysqli_query($conn, "ALTER TABLE user MODIFY status ENUM('pending','aktif','nonaktif') NOT NULL DEFAULT 'pending'");
+    }
+    mysqli_free_result($cekStatus);
+}
+
+// Proses aksi admin: setujui / tolak pendaftar + ubah status aktif/nonaktif + hapus anggota
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     
-    if ($action === 'status') {
+    if ($action === 'setujui') {
+        $userID = (int)($_POST['user_id'] ?? 0);
+        if ($userID > 0) {
+            $stmt = $conn->prepare("UPDATE user SET status = 'aktif' WHERE UserID = ? AND role = 'siswa'");
+            $stmt->bind_param("i", $userID);
+            $stmt->execute();
+            $stmt->close();
+            header("Location: admin-anggota.php?acc=disetujui");
+            exit;
+        }
+    } elseif ($action === 'tolak') {
+        $userID = (int)($_POST['user_id'] ?? 0);
+        if ($userID > 0) {
+            $stmt = $conn->prepare("UPDATE user SET status = 'nonaktif' WHERE UserID = ? AND role = 'siswa'");
+            $stmt->bind_param("i", $userID);
+            $stmt->execute();
+            $stmt->close();
+            header("Location: admin-anggota.php?acc=ditolak");
+            exit;
+        }
+    } elseif ($action === 'status') {
         $userID = (int)($_POST['user_id'] ?? 0);
         $statusBaru = $_POST['status'] === 'aktif' ? 'nonaktif' : 'aktif';
         
@@ -31,6 +62,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$pesanAcc = '';
+if (($_GET['acc'] ?? '') === 'disetujui') {
+    $pesanAcc = 'Pendaftar disetujui. Akun siswa kini aktif dan bisa masuk.';
+} elseif (($_GET['acc'] ?? '') === 'ditolak') {
+    $pesanAcc = 'Pendaftar ditolak. Akun siswa dinonaktifkan dan tidak bisa masuk.';
+}
+
 $username = $_SESSION['username'] ?? 'Admin Skaju';
 
 // Ambil data anggota (siswa) dari database
@@ -40,6 +78,16 @@ if ($query) {
     while ($row = mysqli_fetch_assoc($query)) {
         $anggotaList[] = $row;
     }
+}
+
+$hitungPending = 0;
+$hitungAktif = 0;
+$hitungNonaktif = 0;
+foreach ($anggotaList as $agtHitung) {
+    $stHitung = strtolower($agtHitung['status'] ?? '');
+    if ($stHitung === 'pending') $hitungPending++;
+    elseif ($stHitung === 'aktif') $hitungAktif++;
+    else $hitungNonaktif++;
 }
 ?>
 <!DOCTYPE html>
@@ -189,6 +237,16 @@ if ($query) {
             background: rgba(22, 101, 52, 0.3);
             color: #4ade80;
         }
+        .badge-pending {
+            background: #fef9c3;
+            color: #854d0e;
+            border: 1px solid #fde047;
+        }
+        .dark .badge-pending {
+            background: rgba(133, 77, 14, 0.35);
+            color: #fde047;
+            border-color: rgba(253, 224, 71, 0.4);
+        }
         .badge-nonaktif {
             background: #fee2e2;
             color: #991b1b;
@@ -226,18 +284,44 @@ if ($query) {
         <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap:wrap; gap:16px;">
             <div>
                 <h1 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">Kelola Data Anggota</h1>
-                <p style="color: var(--muted); font-size: 13px; margin-top: 4px;">Daftar siswa terdaftar yang menggunakan perpustakaan digital.</p>
+                <p style="color: var(--muted); font-size: 13px; margin-top: 4px;">Setujui pendaftar baru, lalu kelola siswa yang memakai perpustakaan digital.</p>
             </div>
-            <div style="background: var(--card-bg); border: 1px solid var(--line); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;">
-                👥 Total: <?= count($anggotaList); ?> Siswa
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <div style="background: #fef9c3; border: 1px solid #fde047; padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; color:#854d0e;">
+                    ⏳ Menunggu: <?= $hitungPending; ?>
+                </div>
+                <div style="background: var(--card-bg); border: 1px solid var(--line); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;">
+                    ✅ Aktif: <?= $hitungAktif; ?>
+                </div>
+                <div style="background: var(--card-bg); border: 1px solid var(--line); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;">
+                    👥 Total: <?= count($anggotaList); ?> Siswa
+                </div>
             </div>
         </div>
+
+        <?php if (!empty($pesanAcc)): ?>
+        <div style="margin-bottom:16px; padding:12px 16px; border-radius:10px; font-size:13px; font-weight:600; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46;">
+            <?= htmlspecialchars($pesanAcc); ?>
+        </div>
+        <?php endif; ?>
+
+        <?php if ($hitungPending > 0): ?>
+        <div style="margin-bottom:16px; padding:12px 16px; border-radius:10px; font-size:13px; font-weight:600; background:#fffbeb; border:1px solid #fde047; color:#854d0e;">
+            Ada <?= $hitungPending; ?> pendaftar menunggu persetujuan (ACC). Klik tab “Menunggu ACC” lalu tekan Setujui / Tolak.
+        </div>
+        <?php endif; ?>
 
         <!-- PENCARIAN & TABEL ANGGOTA -->
         <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
             
-            <div style="margin-bottom: 20px;">
-                <input type="text" id="searchAnggota" placeholder="Cari nama, NIS, atau kelas..." class="search-input-box" onkeyup="filterTabelAnggota()">
+            <div style="margin-bottom: 16px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input type="text" id="searchAnggota" placeholder="Cari nama, NIS, email, atau kelas..." class="search-input-box" onkeyup="filterTabelAnggota()" style="flex:1; min-width:220px;">
+            </div>
+            <div style="margin-bottom: 20px; display:flex; gap:8px; flex-wrap:wrap;" role="tablist" aria-label="Filter status anggota">
+                <button type="button" data-filter="semua" onclick="setFilterAnggota('semua', this)" style="padding:8px 14px; border-radius:20px; border:1px solid var(--line); background:var(--ink); color:#fff; font-size:12px; font-weight:700; cursor:pointer;">Semua (<?= count($anggotaList); ?>)</button>
+                <button type="button" data-filter="pending" onclick="setFilterAnggota('pending', this)" style="padding:8px 14px; border-radius:20px; border:1px solid #fde047; background:#fef9c3; color:#854d0e; font-size:12px; font-weight:700; cursor:pointer;">⏳ Menunggu ACC (<?= $hitungPending; ?>)</button>
+                <button type="button" data-filter="aktif" onclick="setFilterAnggota('aktif', this)" style="padding:8px 14px; border-radius:20px; border:1px solid var(--line); background:var(--card-bg); color:var(--ink); font-size:12px; font-weight:700; cursor:pointer;">Aktif (<?= $hitungAktif; ?>)</button>
+                <button type="button" data-filter="nonaktif" onclick="setFilterAnggota('nonaktif', this)" style="padding:8px 14px; border-radius:20px; border:1px solid var(--line); background:var(--card-bg); color:var(--ink); font-size:12px; font-weight:700; cursor:pointer;">Nonaktif (<?= $hitungNonaktif; ?>)</button>
             </div>
 
             <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
@@ -247,36 +331,51 @@ if ($query) {
                             <th>ID</th>
                             <th>Nama Lengkap</th>
                             <th>NIS</th>
+                            <th>Email</th>
                             <th>Kelas</th>
                             <th>Status</th>
-                            <th style="text-align: center;">Aksi</th>
+                            <th style="text-align: center;">Aksi ACC / Kelola</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php if (empty($anggotaList)): ?>
                         <tr>
-                            <td colspan="6" style="text-align: center; padding: 24px; color: var(--muted);">Belum ada anggota siswa terdaftar di database.</td>
+                            <td colspan="7" style="text-align: center; padding: 24px; color: var(--muted);">Belum ada anggota siswa terdaftar di database.</td>
                         </tr>
                         <?php else: ?>
                             <?php foreach ($anggotaList as $agt): ?>
-                            <tr>
+                            <?php $status = strtolower(trim($agt['status'] ?? 'aktif')); ?>
+                            <tr data-status="<?= $status; ?>">
                                 <td><strong>USR-0<?= $agt['UserID']; ?></strong></td>
                                 <td><?= htmlspecialchars($agt['nama']); ?></td>
                                 <td><?= htmlspecialchars($agt['nis']); ?></td>
+                                <td><?= htmlspecialchars($agt['email'] ?? '-'); ?></td>
                                 <td><?= htmlspecialchars($agt['kelas'] ?? '-'); ?></td>
                                 <td>
-                                    <?php $status = strtolower($agt['status'] ?? 'aktif'); ?>
                                     <span class="badge-status badge-<?= $status; ?>">
-                                        <?= ucfirst($status); ?>
+                                        <?= $status === 'pending' ? 'Menunggu ACC' : ucfirst($status); ?>
                                     </span>
                                 </td>
                                 <td style="text-align: center; white-space: nowrap;">
+                                    <?php if ($status === 'pending'): ?>
+                                    <form action="" method="POST" style="display:inline;" onsubmit="return confirm('Setujui <?= htmlspecialchars($agt['nama']); ?> sebagai anggota?')">
+                                        <input type="hidden" name="action" value="setujui">
+                                        <input type="hidden" name="user_id" value="<?= $agt['UserID']; ?>">
+                                        <button type="submit" style="padding: 6px 12px; background: #dcfce7; color: #166534; border: 1px solid #86efac; border-radius: 6px; font-weight: 700; font-size: 11px; cursor: pointer; margin-right: 4px;">✓ Setujui</button>
+                                    </form>
+                                    <form action="" method="POST" style="display:inline;" onsubmit="return confirm('Tolak pendaftaran <?= htmlspecialchars($agt['nama']); ?>?')">
+                                        <input type="hidden" name="action" value="tolak">
+                                        <input type="hidden" name="user_id" value="<?= $agt['UserID']; ?>">
+                                        <button type="submit" style="padding: 6px 12px; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; border-radius: 6px; font-weight: 700; font-size: 11px; cursor: pointer; margin-right: 4px;">✕ Tolak</button>
+                                    </form>
+                                    <?php else: ?>
                                     <form action="" method="POST" style="display:inline;">
                                         <input type="hidden" name="action" value="status">
                                         <input type="hidden" name="user_id" value="<?= $agt['UserID']; ?>">
                                         <input type="hidden" name="status" value="<?= $status; ?>">
-                                        <button type="submit" style="padding: 6px 12px; background: #e0f2fe; color: #0369a1; border: none; border-radius: 6px; font-weight: 600; font-size: 11px; cursor: pointer; margin-right: 4px;">Ubah Status</button>
+                                        <button type="submit" title="Ubah aktif/nonaktif" style="padding: 6px 12px; background: #e0f2fe; color: #0369a1; border: none; border-radius: 6px; font-weight: 600; font-size: 11px; cursor: pointer; margin-right: 4px;"><?= $status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan'; ?></button>
                                     </form>
+                                    <?php endif; ?>
 
                                     <form action="" method="POST" style="display:inline;" onsubmit="return confirm('Yakin ingin menghapus anggota <?= htmlspecialchars($agt['nama']); ?>?')">
                                         <input type="hidden" name="action" value="hapus">
@@ -414,15 +513,57 @@ if ($query) {
             }
         }
 
+        let filterStatusAnggota = 'semua';
+
+        function setFilterAnggota(status, btn) {
+            filterStatusAnggota = status;
+            document.querySelectorAll('[data-filter]').forEach(function(b){
+                b.style.opacity = (b.getAttribute('data-filter') === status) ? '1' : '0.75';
+            });
+            if (btn) btn.style.opacity = '1';
+            filterTabelAnggota();
+            // Dukung deep-link ?filter=pending dari dashboard.
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('filter', status);
+                window.history.replaceState({}, '', url);
+            } catch(e) {}
+        }
+
         function filterTabelAnggota() {
             let input = document.getElementById('searchAnggota').value.toLowerCase();
             let rows = document.getElementById('tabelAnggota').getElementsByTagName('tbody')[0].getElementsByTagName('tr');
             
             for (let i = 0; i < rows.length; i++) {
                 let text = rows[i].textContent.toLowerCase();
-                rows[i].style.display = text.includes(input) ? '' : 'none';
+                let cocokCari = text.includes(input);
+                let statusRow = (rows[i].getAttribute('data-status') || 'semua').toLowerCase();
+                let cocokStatus = (filterStatusAnggota === 'semua') || (statusRow === filterStatusAnggota);
+                rows[i].style.display = (cocokCari && cocokStatus) ? '' : 'none';
             }
         }
+
+        (function initFilterDariURL(){
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const f = (params.get('filter') || 'semua').toLowerCase();
+                if (['semua','pending','aktif','nonaktif'].includes(f)) {
+                    filterStatusAnggota = f;
+                    const btn = document.querySelector('[data-filter="'+f+'"]');
+                    if (btn) setFilterAnggota(f, btn);
+                }
+                const acc = params.get('acc');
+                if (acc) {
+                    setTimeout(function(){
+                        try {
+                            const url = new URL(window.location.href);
+                            url.searchParams.delete('acc');
+                            window.history.replaceState({}, '', url);
+                        } catch(e) {}
+                    }, 1500);
+                }
+            } catch(e) {}
+        })();
     </script>
 </body>
 </html>

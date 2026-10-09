@@ -26,6 +26,14 @@ if ($resAnggota) {
     $totalAnggota = (int)mysqli_fetch_assoc($resAnggota)['total'];
 }
 
+// Pendaftar yang menunggu ACC admin (status pending). Bungkus try agar instalasi lama tanpa kolom pending tidak error.
+$pendingAcc = 0;
+$resPending = @mysqli_query($conn, "SELECT COUNT(*) as total FROM user WHERE role = 'siswa' AND status = 'pending'");
+if ($resPending) {
+    $pendingAcc = (int)mysqli_fetch_assoc($resPending)['total'];
+    mysqli_free_result($resPending);
+}
+
 $peminjamanAktif = 0;
 $resPinjam = mysqli_query($conn, "SELECT COUNT(*) as total FROM peminjaman WHERE status_peminjaman = 'dipinjam'");
 if ($resPinjam) {
@@ -551,6 +559,12 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
         </div>
 
         <!-- STATS CARDS -->
+        <?php if ($pendingAcc > 0): ?>
+        <div style="margin-bottom:20px; padding:14px 18px; border-radius:14px; background:#fffbeb; border:1px solid #fde047; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div style="font-size:13px; font-weight:700; color:#854d0e;">⏳ Ada <?= $pendingAcc; ?> pendaftar menunggu persetujuan (ACC) admin.</div>
+            <a href="admin-anggota.php?filter=pending" style="font-size:13px; font-weight:800; color:#854d0e; background:#fde047; padding:8px 14px; border-radius:8px; text-decoration:none;">Buka Persetujuan →</a>
+        </div>
+        <?php endif; ?>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 28px;">
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
                 <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Total Buku</div>
@@ -561,7 +575,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
                 <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Anggota Aktif</div>
                 <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 10px;"><?= $totalAnggota; ?></div>
-                <div style="font-size: 12px; color: var(--muted); margin-top: 6px;">Siswa terdaftar</div>
+                <div style="font-size: 12px; color: var(--muted); margin-top: 6px;">Siswa terdaftar<?php if ($pendingAcc > 0): ?> · <a href="admin-anggota.php?filter=pending" style="font-weight:800; color:#b45309;"><?= $pendingAcc; ?> menunggu ACC</a><?php endif; ?></div>
             </div>
 
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
