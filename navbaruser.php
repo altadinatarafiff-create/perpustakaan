@@ -20,7 +20,7 @@ $navRole = $role ?? 'siswa';
     <div class="container topbar-inner">
         <p>
             Perpustakaan SMK Negeri 7 Batam,
-            Senin sampai Jumat, 07.00 sampai 15.30
+            Senin sampai Jumat, 07.00 sampai 16.00
         </p>
         <p class="topbar-sub">
             Selamat datang, <?= skaju_nav_aman($navUsername); ?>
@@ -165,10 +165,6 @@ $navRole = $role ?? 'siswa';
 </header>
 
 <style>
-html.dark-mode .navbar-theme-btn,
-header .navbar-theme-btn {
-    transition: transform 0.2s ease;
-}
 html.dark-mode #themeToggle {
     background: #1E293B !important;
     color: #FBBF24 !important;
