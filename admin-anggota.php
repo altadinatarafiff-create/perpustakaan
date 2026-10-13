@@ -154,8 +154,8 @@ foreach ($anggotaList as $agtHitung) {
             transition: all 0.2s ease;
         }
         .main-nav a:hover {
-            color: #2563eb;
-            background: rgba(37, 99, 235, 0.08);
+            color: #B45309;
+            background: rgba(250, 204, 21, 0.15);
         }
         .dark .main-nav a:hover {
             color: var(--yellow-accent) !important;
@@ -376,11 +376,11 @@ foreach ($anggotaList as $agtHitung) {
                                         <button type="submit" aria-label="Tolak <?= htmlspecialchars($agt['nama']); ?>" style="min-height:44px; padding: 10px 14px; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; margin-right: 4px;">Tolak</button>
                                     </form>
                                     <?php else: ?>
-                                    <form action="" method="POST" style="display:inline;">
+                                    <form action="" method="POST" style="display:inline;" onsubmit="return confirm('<?= $status === 'aktif' ? 'Ban' : 'Buka ban'; ?> <?= htmlspecialchars($agt['nama']); ?>?<?= $status === 'aktif' ? ' Akun dikunci dan tidak bisa masuk.' : ''; ?>')">
                                         <input type="hidden" name="action" value="status">
                                         <input type="hidden" name="user_id" value="<?= $agt['UserID']; ?>">
                                         <input type="hidden" name="status" value="<?= $status; ?>">
-                                        <button type="submit" title="Ubah aktif/nonaktif" style="padding: 6px 12px; background: #e0f2fe; color: #0369a1; border: none; border-radius: 6px; font-weight: 600; font-size: 11px; cursor: pointer; margin-right: 4px;"><?= $status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan'; ?></button>
+                                        <button type="submit" title="<?= $status === 'aktif' ? 'Ban siswa (kunci login)' : 'Buka ban siswa'; ?>" aria-label="<?= $status === 'aktif' ? 'Ban' : 'Buka ban'; ?> <?= htmlspecialchars($agt['nama']); ?>" style="padding: 6px 12px; background: #e0f2fe; color: #0369a1; border: none; border-radius: 6px; font-weight: 600; font-size: 11px; cursor: pointer; margin-right: 4px;"><?= $status === 'aktif' ? 'Ban' : 'Buka'; ?></button>
                                     </form>
                                     <?php endif; ?>
 

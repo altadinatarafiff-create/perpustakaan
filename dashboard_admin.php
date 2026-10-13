@@ -55,6 +55,15 @@ $tipe_pesan_admin = "";
 $old_admin = ["nama" => "", "email" => "", "nis" => ""];
 $buka_modal_admin = false;
 
+// Admin pertama = akun admin dengan UserID terkecil. Hanya dia yang boleh kick dan ban admin lain.
+// Ban memakai status 'nonaktif' sehingga login.php menolak masuk (berlaku untuk admin dan siswa).
+$adminPertamaID = 0;
+$resFirst = @mysqli_query($conn, "SELECT MIN(UserID) AS id FROM user WHERE role = 'admin'");
+if ($resFirst && ($fr = mysqli_fetch_assoc($resFirst))) $adminPertamaID = (int)($fr['id'] ?? 0);
+if ($resFirst) mysqli_free_result($resFirst);
+$sesiAdminID = (int)($_SESSION["UserID"] ?? 0);
+$isAdminPertama = ($sesiAdminID > 0 && $adminPertamaID > 0 && $sesiAdminID === $adminPertamaID);
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $aksi_admin = $_POST["aksi_admin"] ?? "";
 
@@ -124,12 +133,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     } elseif ($aksi_admin === "hapus") {
         $hapus_id = (int)($_POST["admin_id"] ?? 0);
-        $sesi_id = (int)($_SESSION["UserID"] ?? 0);
-        if ($hapus_id <= 0) {
+        if (!$isAdminPertama) {
+            header("Location: dashboard_admin.php?admin_err=Hanya+admin+pertama+yang+bisa+kick+admin");
+            exit;
+        } elseif ($hapus_id <= 0) {
             header("Location: dashboard_admin.php?admin_err=ID+tidak+valid");
             exit;
-        } elseif ($sesi_id > 0 && $hapus_id === $sesi_id) {
-            header("Location: dashboard_admin.php?admin_err=Tidak+bisa+menghapus+akun+sendiri");
+        } elseif ($hapus_id === $sesiAdminID || $hapus_id === $adminPertamaID) {
+            header("Location: dashboard_admin.php?admin_err=Tidak+bisa+kick+akun+sendiri+atau+admin+pertama");
             exit;
         } else {
             $stmt = $conn->prepare("DELETE FROM user WHERE UserID = ? AND role = 'admin'");
@@ -141,6 +152,29 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             header("Location: dashboard_admin.php?admin_hapus=1");
             exit;
         }
+    } elseif ($aksi_admin === "ban") {
+        $target_id = (int)($_POST["admin_id"] ?? 0);
+        $mode = $_POST["mode"] ?? "";
+        if (!$isAdminPertama) {
+            header("Location: dashboard_admin.php?admin_err=Hanya+admin+pertama+yang+bisa+ban+admin");
+            exit;
+        } elseif ($target_id <= 0 || !in_array($mode, ["ban", "buka"], true)) {
+            header("Location: dashboard_admin.php?admin_err=Aksi+ban+tidak+valid");
+            exit;
+        } elseif ($target_id === $sesiAdminID || $target_id === $adminPertamaID) {
+            header("Location: dashboard_admin.php?admin_err=Tidak+bisa+ban+akun+sendiri+atau+admin+pertama");
+            exit;
+        } else {
+            $statusBaru = $mode === "ban" ? "nonaktif" : "aktif";
+            $stmt = $conn->prepare("UPDATE user SET status = ? WHERE UserID = ? AND role = 'admin'");
+            if ($stmt) {
+                $stmt->bind_param("si", $statusBaru, $target_id);
+                $stmt->execute();
+                $stmt->close();
+            }
+            header("Location: dashboard_admin.php?" . ($mode === "ban" ? "admin_ban=1" : "admin_buka=1"));
+            exit;
+        }
     }
 }
 
@@ -148,7 +182,13 @@ if (isset($_GET["admin_ok"])) {
     $pesan_admin = "Admin baru berhasil ditambahkan.";
     $tipe_pesan_admin = "success";
 } elseif (isset($_GET["admin_hapus"])) {
-    $pesan_admin = "Data admin dihapus.";
+    $pesan_admin = "Admin di-kick. Akun dihapus permanen.";
+    $tipe_pesan_admin = "success";
+} elseif (isset($_GET["admin_ban"])) {
+    $pesan_admin = "Admin di-ban. Akun dikunci dan tidak bisa masuk.";
+    $tipe_pesan_admin = "success";
+} elseif (isset($_GET["admin_buka"])) {
+    $pesan_admin = "Ban dibuka. Akun admin aktif kembali.";
     $tipe_pesan_admin = "success";
 } elseif (isset($_GET["admin_err"])) {
     $pesan_admin = htmlspecialchars($_GET["admin_err"]);
@@ -313,8 +353,8 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
             transition: all 0.2s ease;
         }
         .main-nav a:hover {
-            color: #2563eb;
-            background: rgba(37, 99, 235, 0.08);
+            color: #B45309;
+            background: rgba(250, 204, 21, 0.15);
         }
         .dark .main-nav a:hover {
             color: var(--yellow-accent) !important;
@@ -668,17 +708,38 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
                         <?php else: ?>
                             <?php foreach ($adminList as $adm): ?>
                             <?php $st = strtolower($adm['status'] ?? 'aktif'); ?>
+                            <?php $isBarisPertama = ((int)$adm['UserID'] === $adminPertamaID); ?>
+                            <?php $bolehKelola = ($isAdminPertama && (int)$adm['UserID'] !== $sesiAdminID && !$isBarisPertama); ?>
                             <tr>
-                                <td><?= htmlspecialchars($adm['nama']); ?></td>
+                                <td><?= htmlspecialchars($adm['nama']); ?><?php if ($isBarisPertama): ?> <span class="badge-status badge-aktif">Pertama</span><?php endif; ?></td>
                                 <td><?= htmlspecialchars($adm['email']); ?></td>
                                 <td><?= htmlspecialchars($adm['nis']); ?></td>
-                                <td><span class="badge-status badge-<?= $st === 'aktif' ? 'aktif' : 'nonaktif'; ?>"><?= ucfirst($st); ?></span></td>
+                                <td><span class="badge-status badge-<?= $st === 'aktif' ? 'aktif' : 'nonaktif'; ?>"><?= $st === 'aktif' ? 'Aktif' : 'Dibanned'; ?></span></td>
                                 <td>
-                                    <form action="" method="POST" style="display:inline;" onsubmit="return confirm('Yakin ingin menghapus admin <?= htmlspecialchars($adm['nama']); ?>?')">
-                                        <input type="hidden" name="aksi_admin" value="hapus">
-                                        <input type="hidden" name="admin_id" value="<?= (int)$adm['UserID']; ?>">
-                                        <button type="submit" class="btn-danger" aria-label="Hapus <?= htmlspecialchars($adm['nama']); ?>">Hapus</button>
-                                    </form>
+                                    <?php if ($bolehKelola): ?>
+                                        <?php if ($st === 'aktif'): ?>
+                                        <form action="" method="POST" style="display:inline;" onsubmit="return confirm('Yakin ingin ban admin <?= htmlspecialchars($adm['nama']); ?>? Akun dikunci dan tidak bisa masuk.')">
+                                            <input type="hidden" name="aksi_admin" value="ban">
+                                            <input type="hidden" name="admin_id" value="<?= (int)$adm['UserID']; ?>">
+                                            <input type="hidden" name="mode" value="ban">
+                                            <button type="submit" class="btn-danger" aria-label="Ban <?= htmlspecialchars($adm['nama']); ?>">Ban</button>
+                                        </form>
+                                        <?php else: ?>
+                                        <form action="" method="POST" style="display:inline;" onsubmit="return confirm('Buka ban admin <?= htmlspecialchars($adm['nama']); ?>?')">
+                                            <input type="hidden" name="aksi_admin" value="ban">
+                                            <input type="hidden" name="admin_id" value="<?= (int)$adm['UserID']; ?>">
+                                            <input type="hidden" name="mode" value="buka">
+                                            <button type="submit" class="btn-ghost" aria-label="Buka ban <?= htmlspecialchars($adm['nama']); ?>">Buka</button>
+                                        </form>
+                                        <?php endif; ?>
+                                        <form action="" method="POST" style="display:inline;" onsubmit="return confirm('Yakin ingin kick admin <?= htmlspecialchars($adm['nama']); ?>? Akun dihapus permanen.')">
+                                            <input type="hidden" name="aksi_admin" value="hapus">
+                                            <input type="hidden" name="admin_id" value="<?= (int)$adm['UserID']; ?>">
+                                            <button type="submit" class="btn-danger" aria-label="Kick <?= htmlspecialchars($adm['nama']); ?>">Kick</button>
+                                        </form>
+                                    <?php else: ?>
+                                        <span style="color: var(--muted); font-size: 12px;">Khusus admin pertama</span>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                             <?php endforeach; ?>
@@ -686,7 +747,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
                     </tbody>
                 </table>
             </div>
-            <p class="form-note">Admin baru bisa langsung masuk lewat halaman login dengan nama dan password yang didaftarkan.</p>
+            <p class="form-note">Admin baru bisa langsung masuk lewat halaman login dengan nama dan password yang didaftarkan. Kick menghapus permanen, ban mengunci login. Kick dan ban admin hanya untuk admin pertama.</p>
         </div>
 
         <!-- PILIHAN PUSTAKAWAN -->
