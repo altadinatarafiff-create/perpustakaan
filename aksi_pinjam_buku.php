@@ -7,7 +7,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 /*
  * Endpoint AJAX pengajuan peminjaman.
- * Status baru selalu "pending".
+ * Status baru selalu "pending". Batas pengembalian awal 3 hari setelah tanggal pinjam.
  * Stok TIDAK dikurangi saat pengajuan; stok diproses ketika admin menerima.
  */
 
@@ -152,7 +152,7 @@ try {
      * tgl_kembali sengaja NULL karena buku belum dikembalikan.
      */
     $tglPinjam = date('Y-m-d');
-    $tglJatuhTempo = date('Y-m-d', strtotime('+7 days'));
+    $tglJatuhTempo = date('Y-m-d', strtotime($tglPinjam . ' +3 days'));
     $status = 'pending';
 
     $stmt = mysqli_prepare(

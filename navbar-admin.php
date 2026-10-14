@@ -68,6 +68,9 @@ function skaju_admin_aktif($nama, $aktif)
             <a href="admin-transaksi.php"<?= skaju_admin_aktif('transaksi', $activePage); ?>>
                 Transaksi
             </a>
+            <a href="admin-perpanjangan.php"<?= skaju_admin_aktif('perpanjangan', $activePage); ?>>
+                Perpanjangan
+            </a>
         </nav>
 
         <div class="header-actions">
@@ -110,7 +113,7 @@ function skaju_admin_aktif($nama, $aktif)
             <a href="dashboard_admin.php">Dashboard</a>
             <a href="admin-buku.php">Buku</a>
             <a href="admin-anggota.php">Anggota</a>
-            <a href="admin-transaksi.php">Transaksi</a>
+            <a href="admin-perpanjangan.php">Perpanjangan</a>
             <a href="logout.php">Keluar</a>
         </nav>
     </div>

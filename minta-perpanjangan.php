@@ -1,0 +1,241 @@
+```php
+<?php
+
+session_start();
+
+require_once __DIR__ . '/koneksi.php';
+
+
+// ========================================
+// FUNGSI PESAN DAN REDIRECT
+// ========================================
+
+function selesai_perpanjangan(
+    $pesan,
+    $berhasil = false
+) {
+    $_SESSION['flash_perpanjangan'] = [
+        'pesan' => $pesan,
+        'berhasil' => $berhasil
+    ];
+
+    header('Location: peminjaman-siswa.php');
+    exit;
+}
+
+
+// ========================================
+// CEK LOGIN SISWA
+// ========================================
+
+$role = strtolower(
+    $_SESSION['level'] ?? $_SESSION['role'] ?? ''
+);
+
+if (
+    ($_SESSION['login'] ?? false) !== true ||
+    $role !== 'siswa'
+) {
+    header('Location: login.php');
+    exit;
+}
+
+
+// ========================================
+// PASTIKAN REQUEST MENGGUNAKAN POST
+// ========================================
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+
+    header('Location: peminjaman-siswa.php');
+    exit;
+
+}
+
+
+// ========================================
+// AMBIL ID SISWA DAN PEMINJAMAN
+// ========================================
+
+$userID = (int) (
+    $_SESSION['UserID'] ?? 0
+);
+
+$idPeminjaman = (int) (
+    $_POST['peminjaman_id'] ?? 0
+);
+
+
+// ========================================
+// VALIDASI ID
+// ========================================
+
+if (
+    $userID <= 0 ||
+    $idPeminjaman <= 0
+) {
+
+    selesai_perpanjangan(
+        'Data peminjaman tidak valid.'
+    );
+
+}
+
+
+// ========================================
+// PROSES PENGAJUAN PERPANJANGAN
+// ========================================
+
+try {
+
+    // ------------------------------------
+    // AMBIL STATUS PEMINJAMAN
+    // ------------------------------------
+
+    $statusPeminjaman = '';
+
+    $stmt = $conn->prepare(
+        "SELECT status_peminjaman
+         FROM peminjaman
+         WHERE PeminjamanID = ?
+         AND UserID = ?
+         LIMIT 1"
+    );
+
+    $stmt->bind_param(
+        'ii',
+        $idPeminjaman,
+        $userID
+    );
+
+    $stmt->execute();
+
+    $stmt->bind_result(
+        $statusPeminjaman
+    );
+
+    $dataDitemukan = $stmt->fetch();
+
+    $stmt->close();
+
+
+    // ------------------------------------
+    // PASTIKAN DATA PEMINJAMAN DITEMUKAN
+    // ------------------------------------
+
+    if ($dataDitemukan !== true) {
+
+        selesai_perpanjangan(
+            'Data peminjaman tidak ditemukan.'
+        );
+
+    }
+
+
+    // ------------------------------------
+    // PASTIKAN BUKU SEDANG DIPINJAM
+    // ------------------------------------
+
+    if (
+        strtolower((string) $statusPeminjaman) !== 'dipinjam'
+    ) {
+
+        selesai_perpanjangan(
+            'Perpanjangan hanya dapat diajukan untuk buku yang sedang dipinjam.'
+        );
+
+    }
+
+
+    // ------------------------------------
+    // PERIKSA PERMINTAAN YANG MASIH PENDING
+    // ------------------------------------
+
+    $stmt = $conn->prepare(
+        "SELECT PerpanjanganID
+         FROM permintaan_perpanjangan
+         WHERE PeminjamanID = ?
+         AND status = 'pending'
+         LIMIT 1"
+    );
+
+    $stmt->bind_param(
+        'i',
+        $idPeminjaman
+    );
+
+    $stmt->execute();
+
+    $stmt->store_result();
+
+    $adaPermintaanPending = (
+        $stmt->num_rows > 0
+    );
+
+    $stmt->close();
+
+
+    // ------------------------------------
+    // CEGAH PENGAJUAN GANDA
+    // ------------------------------------
+
+    if ($adaPermintaanPending) {
+
+        selesai_perpanjangan(
+            'Permintaan perpanjangan untuk buku ini masih menunggu admin.'
+        );
+
+    }
+
+
+    // ------------------------------------
+    // SIMPAN PERMINTAAN KE DATABASE
+    // ------------------------------------
+
+    $stmt = $conn->prepare(
+        "INSERT INTO permintaan_perpanjangan
+            (PeminjamanID, UserID)
+         VALUES (?, ?)"
+    );
+
+    $stmt->bind_param(
+        'ii',
+        $idPeminjaman,
+        $userID
+    );
+
+    $stmt->execute();
+
+    $stmt->close();
+
+
+    // ------------------------------------
+    // TAMPILKAN PESAN BERHASIL
+    // ------------------------------------
+
+    selesai_perpanjangan(
+        'Permintaan perpanjangan berhasil dikirim ke admin.',
+        true
+    );
+
+
+} catch (Throwable $exception) {
+
+    // Catat detail error pada log PHP
+
+    error_log(
+        'minta-perpanjangan.php: ' .
+        $exception->getMessage()
+    );
+
+
+    // Tampilkan pesan kepada siswa
+
+    selesai_perpanjangan(
+        'Permintaan gagal diproses. Pastikan tabel permintaan_perpanjangan dan struktur database sudah benar.'
+    );
+
+}
+
+?>
+```

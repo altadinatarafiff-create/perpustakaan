@@ -34,6 +34,7 @@ $stmt = mysqli_prepare(
         p.BukuID,
         b.judul,
         p.tgl_pinjam,
+        p.tgl_jatuh_tempo,
         p.status_peminjaman
      FROM peminjaman p
      INNER JOIN buku b ON p.BukuID = b.BukuID
@@ -79,6 +80,8 @@ foreach ($daftarPeminjaman as $pinjam) {
 function e($nilai) {
     return htmlspecialchars((string) $nilai, ENT_QUOTES, 'UTF-8');
 }
+$flashPerpanjangan = $_SESSION['flash_perpanjangan'] ?? null;
+unset($_SESSION['flash_perpanjangan']);
 ?>
 
 <!DOCTYPE html>
@@ -368,6 +371,8 @@ function e($nilai) {
             color: #fecaca;
         }
 
+        .extension-btn { border:0; border-radius:9px; padding:9px 12px; background:#2563eb; color:#fff; font:600 11px Inter,sans-serif; cursor:pointer; white-space:nowrap; }
+        .extension-btn:hover { background:#1d4ed8; }
         .empty-state {
             text-align: center;
             padding: 48px 20px !important;
@@ -447,6 +452,12 @@ function e($nilai) {
             </div>
         </div>
 
+        <?php if ($flashPerpanjangan): ?>
+            <div style="margin-bottom:18px;padding:13px 16px;border-radius:10px;background:<?= !empty($flashPerpanjangan['berhasil']) ? '#dcfce7' : '#fee2e2' ?>;color:<?= !empty($flashPerpanjangan['berhasil']) ? '#166534' : '#991b1b' ?>;">
+                <?= e($flashPerpanjangan['pesan'] ?? ''); ?>
+            </div>
+        <?php endif; ?>
+
         <section class="intro-card">
             <h2>Halo, <?= e($username); ?>! 📚</h2>
             <p>
@@ -507,7 +518,9 @@ function e($nilai) {
                                 <th>ID Transaksi</th>
                                 <th>Judul Buku</th>
                                 <th>Tanggal Pinjam</th>
+                                <th>Batas Pengembalian</th>
                                 <th>Status</th>
+                                <th>Perpanjangan</th>
                             </tr>
                         </thead>
 
@@ -548,9 +561,23 @@ function e($nilai) {
                                     </td>
 
                                     <td>
+                                        <?= !empty($pinjam['tgl_jatuh_tempo']) ? e(date('d-m-Y', strtotime($pinjam['tgl_jatuh_tempo']))) : '-'; ?>
+                                    </td>
+
+                                    <td>
                                         <span class="status <?= e($kelasStatus); ?>">
                                             <?= e(ucfirst($statusAsli)); ?>
                                         </span>
+                                    </td>
+                                    <td>
+                                        <?php if ($statusAsli === 'dipinjam'): ?>
+                                            <form action="minta-perpanjangan.php" method="post" onsubmit="return confirm('Ajukan perpanjangan waktu pengembalian buku ini?');">
+                                                <input type="hidden" name="peminjaman_id" value="<?= (int)$pinjam['PeminjamanID']; ?>">
+                                                <button type="submit" class="extension-btn">Ajukan perpanjangan</button>
+                                            </form>
+                                        <?php else: ?>
+                                            <span style="color:var(--muted);">-</span>
+                                        <?php endif; ?>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
