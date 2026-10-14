@@ -170,8 +170,8 @@ if ($query) {
             transition: all 0.2s ease;
         }
         .main-nav a:hover {
-            color: #2563eb;
-            background: rgba(37, 99, 235, 0.08);
+            color: #B45309;
+            background: rgba(250, 204, 21, 0.15);
         }
         .dark .main-nav a:hover {
             color: var(--yellow-accent) !important;

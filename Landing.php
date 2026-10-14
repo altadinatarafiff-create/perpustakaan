@@ -322,9 +322,9 @@
     <!-- MODAL BUKU -->
     <div id="bookModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50 backdrop-blur-sm">
         <div class="bg-white dark:bg-darkcard dark:text-white rounded-2xl max-w-md w-full p-6 relative border dark:border-darkborder">
-            <button onclick="closeBookModal()" class="absolute top-4 right-4 text-muted hover:text-navy dark:hover:text-white">
+            <!-- <button onclick="closeBookModal()" class="absolute top-4 right-4 text-muted hover:text-navy dark:hover:text-white">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
+            </button> -->
             <div class="flex gap-4">
                 <img id="modalImg" src="" alt="Cover" class="w-28 h-40 object-cover rounded-lg shadow">
                 <div>

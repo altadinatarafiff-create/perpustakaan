@@ -94,7 +94,7 @@ CREATE TABLE `user` (
   `password` varchar(255) NOT NULL,
   `role` enum('admin','siswa') NOT NULL,
   `kelas` varchar(50) NOT NULL,
-  `status` enum('aktif','nonaktif') NOT NULL
+  `status` enum('pending','aktif','nonaktif') NOT NULL DEFAULT 'pending'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --

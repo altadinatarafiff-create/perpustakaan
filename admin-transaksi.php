@@ -113,6 +113,33 @@ if ($resPList) {
         $peminjamanList[] = $row;
     }
 }
+
+// Data grafik 6 bulan terakhir dari database live (ganti angka contoh statis).
+// Alasan: angka contoh menyesatkan admin, grafik harus mencerminkan peminjaman nyata.
+$namaBulanPendek = [1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'];
+$chartBulan = [];
+for ($i = 5; $i >= 0; $i--) {
+    $ts = strtotime("-$i months");
+    $chartBulan[] = ['ym' => date('Y-m', $ts), 'label' => $namaBulanPendek[(int)date('n', $ts)], 'c' => 0];
+}
+$resChart = mysqli_query($conn, "SELECT DATE_FORMAT(tgl_pinjam, '%Y-%m') ym, COUNT(*) c FROM peminjaman WHERE tgl_pinjam >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) GROUP BY ym");
+if ($resChart) {
+    $mapChart = [];
+    while ($row = mysqli_fetch_assoc($resChart)) $mapChart[$row['ym']] = (int)$row['c'];
+    foreach ($chartBulan as $k => $b) {
+        if (isset($mapChart[$b['ym']])) $chartBulan[$k]['c'] = $mapChart[$b['ym']];
+    }
+}
+$chartMaks = 1;
+foreach ($chartBulan as $b) $chartMaks = max($chartMaks, $b['c']);
+// Capaian literasi = porsi peminjaman 6 bulan terakhir yang sudah kembali.
+$litTotal = 0;
+$litKembali = 0;
+$resLit = mysqli_query($conn, "SELECT COUNT(*) c FROM peminjaman WHERE tgl_pinjam >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)");
+if ($resLit) { $litTotal = (int)mysqli_fetch_assoc($resLit)['c']; }
+$resLit2 = mysqli_query($conn, "SELECT COUNT(*) c FROM peminjaman WHERE tgl_pinjam >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND status_peminjaman = 'kembali'");
+if ($resLit2) { $litKembali = (int)mysqli_fetch_assoc($resLit2)['c']; }
+$literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
 ?>
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -178,8 +205,8 @@ if ($resPList) {
             transition: all 0.2s ease;
         }
         .main-nav a:hover {
-            color: #2563eb;
-            background: rgba(37, 99, 235, 0.08);
+            color: #B45309;
+            background: rgba(250, 204, 21, 0.15);
         }
         .dark .main-nav a:hover {
             color: var(--yellow-accent) !important;
@@ -332,17 +359,15 @@ if ($resPList) {
             <!-- Grafik Batang Statistik -->
             <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                    <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700;">Statistik Peminjaman Buku [Contoh]</h3>
-                    <span style="font-size: 12px; color: var(--muted);">6 Bulan Terakhir</span>
+                    <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700;">Statistik Peminjaman Buku</h3>
+                    <span style="font-size: 12px; color: var(--muted);">6 Bulan Terakhir (data live)</span>
                 </div>
-                
-                <div class="chart-container">
-                    <div class="chart-bar-group"><div class="chart-bar" style="height: 45%;"></div><span class="chart-label">May</span></div>
-                    <div class="chart-bar-group"><div class="chart-bar" style="height: 65%;"></div><span class="chart-label">Jun</span></div>
-                    <div class="chart-bar-group"><div class="chart-bar" style="height: 40%;"></div><span class="chart-label">Jul</span></div>
-                    <div class="chart-bar-group"><div class="chart-bar" style="height: 85%;"></div><span class="chart-label">Aug</span></div>
-                    <div class="chart-bar-group"><div class="chart-bar" style="height: 60%;"></div><span class="chart-label">Sep</span></div>
-                    <div class="chart-bar-group"><div class="chart-bar" style="height: 90%;"></div><span class="chart-label">Oct</span></div>
+
+                <div class="chart-container" role="img" aria-label="Grafik peminjaman 6 bulan terakhir">
+                    <?php foreach ($chartBulan as $b): ?>
+                    <?php $tinggi = $b['c'] > 0 ? max(8, (int)round($b['c'] / $chartMaks * 100)) : 4; ?>
+                    <div class="chart-bar-group"><div class="chart-bar" style="height: <?= $tinggi; ?>%;" title="<?= $b['label']; ?>: <?= $b['c']; ?> pinjam"></div><span class="chart-label"><?= htmlspecialchars($b['label']); ?> (<?= $b['c']; ?>)</span></div>
+                    <?php endforeach; ?>
                 </div>
             </div>
 
@@ -350,18 +375,18 @@ if ($resPList) {
             <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
                     <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; margin-bottom: 4px;">Target Literasi Siswa</h3>
-                    <p style="font-size: 11px; color: var(--muted);">Pencapaian kunjungan & bacaan semester ini.</p>
+                    <p style="font-size: 11px; color: var(--muted);">Peminjaman kembali 6 bulan terakhir (data live).</p>
                 </div>
-                
+
                 <div style="text-align: center; margin: 16px 0;">
-                    <div style="display: inline-flex; align-items: center; justify-content: center; width: 90px; height: 90px; border-radius: 50%; background: conic-gradient(#38bdf8 0% 75%, #334155 75% 100%); position: relative;">
+                    <div style="display: inline-flex; align-items: center; justify-content: center; width: 90px; height: 90px; border-radius: 50%; background: conic-gradient(#38bdf8 0% <?= $literasiPct; ?>%, #334155 <?= $literasiPct; ?>% 100%); position: relative;" role="img" aria-label="Capaian <?= $literasiPct; ?> persen">
                         <div style="width: 70px; height: 70px; border-radius: 50%; background: var(--card-bg); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: var(--ink);">
-                            75%
+                            <?= $literasiPct; ?>%
                         </div>
                     </div>
                 </div>
 
-                <div style="text-align: center; font-size: 12px; font-weight: 600; color: var(--muted);">Target Bulanan Tercapai</div>
+                <div style="text-align: center; font-size: 12px; font-weight: 600; color: var(--muted);"><?= $litKembali; ?> dari <?= $litTotal; ?> transaksi selesai</div>
             </div>
         </div>
 
