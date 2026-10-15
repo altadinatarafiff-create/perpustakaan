@@ -283,10 +283,16 @@ $rCfg = @mysqli_query($conn, "SELECT eyebrow, title, description FROM pilihan_co
 if ($rCfg && ($c = mysqli_fetch_assoc($rCfg))) $pilihanConfig = $c;
 if ($rCfg) mysqli_free_result($rCfg);
 $pilihanList = [];
-$rPil = @mysqli_query($conn, "SELECT BukuID, judul, penulis, kategori, stok FROM buku WHERE is_pilihan = 1 ORDER BY BukuID DESC");
+$rPil = @mysqli_query($conn, "SELECT b.BukuID, b.judul, b.penulis, b.kategori, b.stok,
+    (SELECT AVG(u.rating) FROM ulasan u WHERE u.BukuID = b.BukuID) AS rata,
+    (SELECT COUNT(*) FROM ulasan u WHERE u.BukuID = b.BukuID) AS total_ulasan
+FROM buku b WHERE b.is_pilihan = 1 ORDER BY b.BukuID DESC");
 if ($rPil) { while ($row = mysqli_fetch_assoc($rPil)) $pilihanList[] = $row; mysqli_free_result($rPil); }
 $bukuOptions = [];
-$rOpt = @mysqli_query($conn, "SELECT BukuID, judul, penulis, stok FROM buku WHERE is_pilihan = 0 ORDER BY judul ASC LIMIT 200");
+$rOpt = @mysqli_query($conn, "SELECT b.BukuID, b.judul, b.penulis, b.stok,
+    (SELECT AVG(u.rating) FROM ulasan u WHERE u.BukuID = b.BukuID) AS rata,
+    (SELECT COUNT(*) FROM ulasan u WHERE u.BukuID = b.BukuID) AS total_ulasan
+FROM buku b WHERE b.is_pilihan = 0 ORDER BY b.judul ASC LIMIT 200");
 if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mysqli_free_result($rOpt); }
 ?>
 <!DOCTYPE html>
@@ -756,6 +762,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
                 <div>
                     <h3 style="font-family: var(--font-display); font-size: 17px; font-weight: 700;">Pilihan Pustakawan</h3>
                     <p style="font-size: 13px; color: var(--muted); margin-top: 4px;"><?= count($pilihanList); ?>/3 buku tampil di beranda (index.php #pilihan).</p>
+                    <p style="font-size: 12px; color: var(--muted); margin-top: 4px;">Slot yang tidak disematkan manual diisi otomatis dari rating tertinggi.</p>
                 </div>
             </div>
             <?php if (!empty($pesan_pilihan)): ?>
@@ -779,15 +786,17 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
             </form>
             <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin-bottom:16px;">
                 <table class="data">
-                    <thead><tr><th>Buku</th><th>Penulis</th><th>Stok</th><th>Aksi</th></tr></thead>
+                    <thead><tr><th>Buku</th><th>Penulis</th><th>Rating</th><th>Stok</th><th>Aksi</th></tr></thead>
                     <tbody>
                         <?php if (empty($pilihanList)): ?>
-                        <tr><td colspan="4" style="text-align:center; padding:20px; color:var(--muted);">Belum ada buku pilihan. Tambahkan di bawah. Jika kosong, beranda otomatis pakai 3 buku stok tersedia.</td></tr>
+                        <tr><td colspan="5" style="text-align:center; padding:20px; color:var(--muted);">Belum ada buku pilihan. Tambahkan di bawah, atau biarkan kosong agar beranda otomatis pakai rating tertinggi.</td></tr>
                         <?php else: ?>
                             <?php foreach ($pilihanList as $pb): ?>
+                            <?php $pbRata = $pb['rata'] !== null ? (float)$pb['rata'] : null; $pbTotal = (int)($pb['total_ulasan'] ?? 0); ?>
                             <tr>
                                 <td><strong><?= htmlspecialchars($pb['judul']); ?></strong><br><span style="font-size:12px; color:var(--muted);"><?= htmlspecialchars($pb['kategori'] ?? ''); ?></span></td>
                                 <td><?= htmlspecialchars($pb['penulis']); ?></td>
+                                <td style="white-space:nowrap;"><?= $pbTotal > 0 ? '<span style="color:#e8a100;">★</span> <strong>' . number_format($pbRata, 1, ',', '.') . '</strong> <span style="font-size:12px; color:var(--muted);">(' . $pbTotal . ')</span>' : '<span style="font-size:12px; color:var(--muted);">Belum ada rating</span>'; ?></td>
                                 <td><?= (int)$pb['stok']; ?></td>
                                 <td>
                                     <form action="" method="POST" style="display:inline;" onsubmit="return confirm('Hapus dari pilihan?')">
@@ -809,7 +818,8 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
                     <select id="pilihanBuku" name="buku_id" style="width:100%; min-height:44px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--card-bg); color:var(--ink);" required>
                         <option value="">-- pilih buku --</option>
                         <?php foreach ($bukuOptions as $bo): ?>
-                        <option value="<?= (int)$bo['BukuID']; ?>"><?= htmlspecialchars($bo['judul']); ?> - <?= htmlspecialchars($bo['penulis']); ?> (stok <?= (int)$bo['stok']; ?>)</option>
+                        <?php $boRata = $bo['rata'] !== null ? (float)$bo['rata'] : null; $boTotal = (int)($bo['total_ulasan'] ?? 0); ?>
+                        <option value="<?= (int)$bo['BukuID']; ?>"><?= htmlspecialchars($bo['judul']); ?> - <?= htmlspecialchars($bo['penulis']); ?> (stok <?= (int)$bo['stok']; ?>, <?= $boTotal > 0 ? '★ ' . number_format($boRata, 1, ',', '.') . ' x' . $boTotal : 'belum ada rating'; ?>)</option>
                         <?php endforeach; ?>
                     </select>
                 </div>

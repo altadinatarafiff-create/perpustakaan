@@ -28,7 +28,10 @@ function aman($data)
     );
 }
 
-$queryBuku = mysqli_query($conn, "SELECT * FROM buku ORDER BY BukuID DESC");
+$queryBuku = mysqli_query($conn, "SELECT b.*,
+    (SELECT AVG(u.rating) FROM ulasan u WHERE u.BukuID = b.BukuID) AS rata_rating,
+    (SELECT COUNT(*) FROM ulasan u WHERE u.BukuID = b.BukuID) AS total_ulasan
+FROM buku b ORDER BY b.BukuID DESC");
 $books = [];
 
 if ($queryBuku) {
@@ -51,6 +54,8 @@ if ($queryBuku) {
             'cat' => $kategori,
             'stok' => (int)$row['stok'],
             'pilihan' => (int)($row['is_pilihan'] ?? 0),
+            'rating' => $row['rata_rating'] !== null ? round((float)$row['rata_rating'], 1) : 0,
+            'totalUlasan' => (int)($row['total_ulasan'] ?? 0),
             'status' => (int)$row['stok'] > 0 ? 'Tersedia' : 'Stok habis',
             'img' => !empty($row['cover_path']) ? $row['cover_path'] : 'perpus-images/no-cover.jpg'
         ];
@@ -332,6 +337,23 @@ html.dark-mode #pilihan .pick-card .pick-title {
 
 /* Tulisan "Cek di katalog" menjadi kuning saat dark mode */
 html.dark-mode #pilihan .pick-link {
+    color: #FBBF24 !important;
+}
+
+/* Baris rating di kartu pilihan, emas sama seperti katalog dan detail */
+#pilihan .pick-rating {
+    font-size: 12px;
+    font-weight: 700;
+    color: #8a5a00;
+    margin: 6px 0 0;
+}
+
+#pilihan .pick-rating .stars {
+    color: #e8a100;
+    letter-spacing: 1px;
+}
+
+html.dark-mode #pilihan .pick-rating {
     color: #FBBF24 !important;
 }
 
@@ -789,16 +811,59 @@ function renderRails() {
     }).join('');
 }
 
-const picksDipilih = books.filter(b => Number(b.pilihan) === 1);
-const picks = (picksDipilih.length > 0 ? picksDipilih : books.filter(b => b.stok > 0)).slice(0, 3);
+/* Pilihan Pustakawan hybrid: sematan manual dijamin masuk, sisa slot diisi rating tertinggi. */
+function nilaiPilihan(b) {
+    return (Number(b.totalUlasan || 0) > 0 ? Number(b.rating || 0) : -1);
+}
+function bandingPilihan(a, b) {
+    const ra = nilaiPilihan(a);
+    const rb = nilaiPilihan(b);
+    if (rb !== ra) return rb - ra;
+    if (Number(b.totalUlasan || 0) !== Number(a.totalUlasan || 0)) return Number(b.totalUlasan || 0) - Number(a.totalUlasan || 0);
+    return b.id - a.id;
+}
+function labelSumber(s) {
+    if (s === 'rating') return 'Rating tertinggi';
+    if (s === 'terbaru') return 'Koleksi terbaru';
+    return 'Pilihan pustakawan';
+}
+function bintangPilihan(nilai, total) {
+    if (!total) return '☆☆☆☆☆';
+    let out = '';
+    const bulat = Math.round(Number(nilai || 0));
+    for (let i = 1; i <= 5; i++) out += i <= bulat ? '★' : '☆';
+    return out;
+}
+function teksRatingPilihan(b) {
+    const total = Number(b.totalUlasan || 0);
+    if (!total) return 'Belum ada rating';
+    return Number(b.rating || 0).toFixed(1).replace('.', ',') + ' (' + total + ' ulasan)';
+}
+const picksHasil = [];
+const picksTerpakai = new Set();
+books.filter(b => Number(b.pilihan) === 1).sort(bandingPilihan).forEach(b => {
+    if (picksHasil.length < 3) { b.sumber = 'manual'; picksHasil.push(b); picksTerpakai.add(b.id); }
+});
+if (picksHasil.length < 3) {
+    books.filter(b => !picksTerpakai.has(b.id) && Number(b.totalUlasan || 0) > 0).sort(bandingPilihan).forEach(b => {
+        if (picksHasil.length < 3) { b.sumber = 'rating'; picksHasil.push(b); picksTerpakai.add(b.id); }
+    });
+}
+if (picksHasil.length < 3) {
+    books.filter(b => !picksTerpakai.has(b.id) && b.stok > 0).sort((a, b) => b.id - a.id).forEach(b => {
+        if (picksHasil.length < 3) { b.sumber = 'terbaru'; picksHasil.push(b); picksTerpakai.add(b.id); }
+    });
+}
+const picks = picksHasil;
 
 document.getElementById('staff-picks').innerHTML = picks.map(b => `
     <div class="pick-card">
         <img src="${esc(b.img)}" alt="Cover buku ${esc(b.title)}" loading="lazy" onerror="this.style.display='none'">
-        <p class="pick-label">Pilihan pustakawan</p>
+        <p class="pick-label">${esc(labelSumber(b.sumber || 'manual'))}</p>
         <p class="pick-title">${esc(b.title)}</p>
+        <p class="pick-rating"><span class="stars">${bintangPilihan(b.rating, b.totalUlasan)}</span> ${esc(teksRatingPilihan(b))}</p>
         <p class="pick-desc">Buku karya ${esc(b.author)}.</p>
-        <a href="katalog.php" class="pick-link">Cek di katalog</a>
+        <a href="detail-buku.php?id=${encodeURIComponent(b.id)}" class="pick-link">Lihat detail dan rating</a>
     </div>
 `).join('');
 

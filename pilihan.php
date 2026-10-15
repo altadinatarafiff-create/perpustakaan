@@ -12,6 +12,7 @@ $hurufProfil = strtoupper(substr($username, 0, 1));
 $linkProfile = ($role === 'admin') ? 'dashboard_admin.php' : 'dashboard_siswa.php';
 
 function aman($d) { return htmlspecialchars((string)($d ?? ''), ENT_QUOTES, 'UTF-8'); }
+require_once __DIR__ . '/pilihan_helper.php';
 
 $cfg = ['eyebrow' => 'Pilihan pustakawan', 'title' => 'Bukan sekadar membaca, tetapi menemukan wawasan baru.', 'description' => 'Temukan rekomendasi buku pilihan yang dapat membantu kegiatan belajar dan menambah pengetahuan.'];
 $rC = @mysqli_query($conn, "SELECT eyebrow, title, description FROM pilihan_config WHERE id = 1 LIMIT 1");
@@ -22,13 +23,7 @@ if ($rC && ($c = mysqli_fetch_assoc($rC))) {
 }
 if ($rC) mysqli_free_result($rC);
 
-$picks = [];
-$rP = @mysqli_query($conn, "SELECT BukuID, judul, penulis, cover_path FROM buku WHERE is_pilihan = 1 ORDER BY BukuID DESC LIMIT 3");
-if ($rP) { while ($r = mysqli_fetch_assoc($rP)) $picks[] = $r; mysqli_free_result($rP); }
-if (empty($picks)) {
-    $rF = @mysqli_query($conn, "SELECT BukuID, judul, penulis, cover_path FROM buku WHERE stok > 0 ORDER BY BukuID DESC LIMIT 3");
-    if ($rF) { while ($r = mysqli_fetch_assoc($rF)) $picks[] = $r; mysqli_free_result($rF); }
-}
+$picks = pilihan_pustakawan($conn, 3);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -37,6 +32,11 @@ if (empty($picks)) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pilihan Pustakawan - Perpus Skaju</title>
 <link rel="stylesheet" href="style-skaju-murni.css?v=20261002-status">
+<style>
+.pick-rating{font-size:12px;font-weight:700;color:#8a5a00;margin:6px 0 0;}
+.pick-rating .stars{color:#e8a100;letter-spacing:1px;}
+html.dark-mode .pick-rating{color:#fbbf24 !important;}
+</style>
 </head>
 <body id="atas">
 <?php require __DIR__ . '/navbarkatalog.php'; ?>
@@ -58,10 +58,11 @@ if (empty($picks)) {
                         <?php if (!empty($b['cover_path'])): ?>
                         <img src="<?= aman($b['cover_path']); ?>" alt="Cover <?= aman($b['judul']); ?>" loading="lazy" onerror="this.style.display='none'">
                         <?php endif; ?>
-                        <p class="pick-label">Pilihan pustakawan</p>
+                        <p class="pick-label"><?= aman(pilihan_label_sumber($b['sumber'] ?? 'manual')); ?></p>
                         <p class="pick-title"><?= aman($b['judul']); ?></p>
+                        <p class="pick-rating"><span class="stars"><?= pilihan_bintang($b['rata'] ?? null); ?></span> <?= aman(pilihan_teks_rating($b['rata'] ?? null, (int)($b['total_ulasan'] ?? 0))); ?></p>
                         <p class="pick-desc">Buku karya <?= aman($b['penulis']); ?>.</p>
-                        <a href="katalog.php" class="pick-link">Cek di katalog</a>
+                        <a href="detail-buku.php?id=<?= (int)$b['BukuID']; ?>" class="pick-link">Lihat detail dan rating</a>
                     </div>
                     <?php endforeach; ?>
                 <?php endif; ?>

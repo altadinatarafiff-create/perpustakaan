@@ -2270,7 +2270,7 @@ function bookCard(book)
             stars += i <= bulat ? '★' : '☆';
         }
 
-        const teks = String(nilai).replace('.', ',');
+        const teks = nilai.toFixed(1).replace('.', ',');
         return `<div class="book-rating"><span class="stars">${stars}</span><span>${esc(teks)} (${total})</span></div>`;
     }
 
