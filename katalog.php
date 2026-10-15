@@ -37,7 +37,9 @@ $query = mysqli_query(
         b.kategori,
         b.stok,
         b.cover_path,
-        COUNT(p.PeminjamanID) AS jumlah_dipinjam
+        COUNT(p.PeminjamanID) AS jumlah_dipinjam,
+        (SELECT AVG(u.rating) FROM ulasan u WHERE u.BukuID = b.BukuID) AS rata_rating,
+        (SELECT COUNT(*) FROM ulasan u WHERE u.BukuID = b.BukuID) AS total_ulasan
      FROM buku b
      LEFT JOIN peminjaman p
         ON p.BukuID = b.BukuID
@@ -62,6 +64,8 @@ if ($query) {
             'cat' => strtolower(trim($row['kategori'])),
             'stok' => (int)$row['stok'],
             'popular' => (int)$row['jumlah_dipinjam'],
+            'rating' => $row['rata_rating'] !== null ? round((float)$row['rata_rating'], 1) : 0,
+            'totalUlasan' => (int)($row['total_ulasan'] ?? 0),
             'img' => !empty($row['cover_path'])
                 ? $row['cover_path']
                 : 'perpus-images/no-cover.jpg'
@@ -365,8 +369,7 @@ if ($userID > 0) {
     column-gap:12px;
 
     width:100%;
-    height:220px;
-   
+    min-height:284px;
 
     padding:14px;
     padding-bottom:76px;
@@ -391,6 +394,55 @@ if ($userID > 0) {
     box-shadow:
         0 8px 20px
         rgba(20,40,80,.08);
+}
+
+.book-item[data-detail]{
+    cursor:pointer;
+}
+
+.book-item[data-detail]:focus-visible{
+    outline:3px solid rgba(36,84,220,.4);
+    outline-offset:2px;
+}
+
+.book-rating{
+    display:flex;
+    align-items:center;
+    gap:6px;
+
+    margin:0 0 10px;
+
+    font-size:12px;
+    font-weight:600;
+    color:#60748c;
+}
+
+.book-rating .stars{
+    color:#e8a100;
+    font-size:13px;
+    letter-spacing:1px;
+}
+
+.book-detail-hint{
+    font-size:11px;
+    color:#2454dc;
+    font-weight:700;
+    margin-top:2px;
+}
+
+.book-tenor{
+    width:fit-content;
+
+    margin:0 0 8px;
+    padding:5px 9px;
+
+    border-radius:8px;
+
+    background:#fff8e1;
+    color:#8a5a00;
+
+    font-size:11px;
+    font-weight:700;
 }
 
 
@@ -1508,6 +1560,12 @@ html.dark-mode .book-item .book-stock.stock-empty {
     color: #f87171 !important;
 }
 
+/* Batas waktu pinjam */
+html.dark-mode .book-item .book-tenor {
+    background: #3a2d16 !important;
+    color: #fbbf24 !important;
+}
+
 /* Status menunggu */
 html.dark-mode .book-item .loan-status.pending {
     background: #3a2d16 !important;
@@ -2197,9 +2255,28 @@ function bookCard(book)
     }
 
 
+    function ratingHTML(book)
+    {
+        const nilai = Number(book.rating || 0);
+        const total = Number(book.totalUlasan || 0);
+
+        if (total <= 0) {
+            return `<div class="book-rating"><span class="stars">☆☆☆☆☆</span><span>Belum ada rating</span></div>`;
+        }
+
+        const bulat = Math.round(nilai);
+        let stars = '';
+        for (let i = 1; i <= 5; i++) {
+            stars += i <= bulat ? '★' : '☆';
+        }
+
+        const teks = String(nilai).replace('.', ',');
+        return `<div class="book-rating"><span class="stars">${stars}</span><span>${esc(teks)} (${total})</span></div>`;
+    }
+
     return `
 
-        <article class="book-item">
+        <article class="book-item" data-detail="${book.id}" tabindex="0" role="link" aria-label="Lihat detail ${esc(book.title)}">
 
             <div class="book-cover">
 
@@ -2223,6 +2300,7 @@ function bookCard(book)
                     ${esc(book.author)}
                 </p>
 
+                ${ratingHTML(book)}
 
                 <div class="book-stock ${
                     book.stok > 0
@@ -2241,6 +2319,9 @@ function bookCard(book)
 
                 ${statusHTML(status)}
 
+                <div class="book-tenor">Maks. pinjam 3 hari</div>
+
+                <span class="book-detail-hint">Klik kartu untuk detail dan rating</span>
 
                 ${button}
 
@@ -2454,6 +2535,8 @@ grid.addEventListener(
 
             }
 
+            return;
+
         }
 
 
@@ -2550,6 +2633,45 @@ grid.addEventListener(
 
             }
 
+            return;
+
+        }
+
+
+        /* DETAIL: klik kartu selain tombol akan membuka halaman detail */
+
+        const kartu =
+            event.target.closest('[data-detail]');
+
+        if (kartu) {
+            window.location.href =
+                'detail-buku.php?id=' +
+                encodeURIComponent(kartu.dataset.detail);
+        }
+
+    }
+);
+
+grid.addEventListener(
+    'keydown',
+    function(event) {
+
+        if (
+            event.key !== 'Enter' &&
+            event.key !== ' '
+        ) {
+            return;
+        }
+
+        const kartu =
+            event.target.closest('[data-detail]');
+
+        if (kartu) {
+            event.preventDefault();
+
+            window.location.href =
+                'detail-buku.php?id=' +
+                encodeURIComponent(kartu.dataset.detail);
         }
 
     }

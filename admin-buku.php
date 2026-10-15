@@ -11,6 +11,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $penulis = ucwords(strtolower(trim($_POST['penulis'] ?? '')));
         $kategori = ucwords(strtolower(trim($_POST['kategori'] ?? '')));
         $stok = (int)($_POST['stok'] ?? 0);
+        $deskripsi = trim($_POST['deskripsi'] ?? '');
+        $penerbit = trim($_POST['penerbit'] ?? '');
+        $tahun_terbit = !empty($_POST['tahun_terbit']) ? (int)$_POST['tahun_terbit'] : 0;
+        $isbn = trim($_POST['isbn'] ?? '');
+        $halaman = !empty($_POST['halaman']) ? (int)$_POST['halaman'] : 0;
+        $bahasa = trim($_POST['bahasa'] ?? 'Indonesia');
+        if ($bahasa === '') $bahasa = 'Indonesia';
         $coverPath = 'perpus-images/no-cover.jpg';  
 
         if (isset($_FILES['cover_file']) && $_FILES['cover_file']['error'] === UPLOAD_ERR_OK) {
@@ -34,8 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if (!empty($judul) && !empty($penulis)) {
-            $stmt = $conn->prepare("INSERT INTO buku (judul, penulis, kategori, stok, cover_path) VALUES (?, ?, ?, ?, ?)");
-            $stmt->bind_param("sssis", $judul, $penulis, $kategori, $stok, $coverPath);
+            $stmt = $conn->prepare("INSERT INTO buku (judul, penulis, kategori, stok, cover_path, deskripsi, penerbit, tahun_terbit, isbn, halaman, bahasa) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            $stmt->bind_param("sssisssisis", $judul, $penulis, $kategori, $stok, $coverPath, $deskripsi, $penerbit, $tahun_terbit, $isbn, $halaman, $bahasa);
             $stmt->execute();
             $stmt->close();
             header("Location: admin-buku.php");
@@ -44,9 +51,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'edit') {
         $bukuID = (int)($_POST['buku_id'] ?? 0);
         $judul = trim($_POST['judul'] ?? '');
-        $penulis = ucwords(strtoupper(trim($_POST['penulis'] ?? '')));
-        $kategori = ucwords(strtoupper(trim($_POST['kategori'] ?? '')));
+        $penulis = ucwords(strtolower(trim($_POST['penulis'] ?? '')));
+        $kategori = ucwords(strtolower(trim($_POST['kategori'] ?? '')));
         $stok = (int)($_POST['stok'] ?? 0);
+        $deskripsi = trim($_POST['deskripsi'] ?? '');
+        $penerbit = trim($_POST['penerbit'] ?? '');
+        $tahun_terbit = !empty($_POST['tahun_terbit']) ? (int)$_POST['tahun_terbit'] : 0;
+        $isbn = trim($_POST['isbn'] ?? '');
+        $halaman = !empty($_POST['halaman']) ? (int)$_POST['halaman'] : 0;
+        $bahasa = trim($_POST['bahasa'] ?? 'Indonesia');
+        if ($bahasa === '') $bahasa = 'Indonesia';
 
         if ($bukuID > 0 && !empty($judul)) {
             if (isset($_FILES['cover_file']) && $_FILES['cover_file']['error'] === UPLOAD_ERR_OK) {
@@ -65,8 +79,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     
                     if (move_uploaded_file($fileTmpPath, $dest_path)) {
                         $coverPath = 'buku/' . $newFileName;
-                        $stmt = $conn->prepare("UPDATE buku SET judul = ?, penulis = ?, kategori = ?, stok = ?, cover_path = ? WHERE BukuID = ?");
-                        $stmt->bind_param("sssisi", $judul, $penulis, $kategori, $stok, $coverPath, $bukuID);
+                        $stmt = $conn->prepare("UPDATE buku SET judul = ?, penulis = ?, kategori = ?, stok = ?, cover_path = ?, deskripsi = ?, penerbit = ?, tahun_terbit = ?, isbn = ?, halaman = ?, bahasa = ? WHERE BukuID = ?");
+                        $stmt->bind_param("sssisssisisi", $judul, $penulis, $kategori, $stok, $coverPath, $deskripsi, $penerbit, $tahun_terbit, $isbn, $halaman, $bahasa, $bukuID);
                         $stmt->execute();
                         $stmt->close();
                         header("Location: admin-buku.php");
@@ -75,8 +89,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
-            $stmt = $conn->prepare("UPDATE buku SET judul = ?, penulis = ?, kategori = ?, stok = ? WHERE BukuID = ?");
-            $stmt->bind_param("sssii", $judul, $penulis, $kategori, $stok, $bukuID);
+            $stmt = $conn->prepare("UPDATE buku SET judul = ?, penulis = ?, kategori = ?, stok = ?, deskripsi = ?, penerbit = ?, tahun_terbit = ?, isbn = ?, halaman = ?, bahasa = ? WHERE BukuID = ?");
+            $stmt->bind_param("sssissisisi", $judul, $penulis, $kategori, $stok, $deskripsi, $penerbit, $tahun_terbit, $isbn, $halaman, $bahasa, $bukuID);
             $stmt->execute();
             $stmt->close();
             header("Location: admin-buku.php");
@@ -277,7 +291,9 @@ if ($query) {
             background: var(--card-bg);
             color: var(--ink);
             width: 100%;
-            max-width: 450px;
+            max-width: 520px;
+            max-height: 88vh;
+            overflow-y: auto;
             border-radius: 16px;
             border: 1px solid var(--line);
             padding: 24px;
@@ -307,6 +323,17 @@ if ($query) {
             color: var(--ink);
             outline: none;
             font-size: 13px;
+        }
+        .modal-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card-bg);
+            color: var(--ink);
+            outline: none;
+            font-size: 13px;
+            font-family: inherit;
         }
         .modal-actions {
             display: flex;
@@ -365,6 +392,8 @@ if ($query) {
                             <th>Judul</th>
                             <th>Penulis</th>
                             <th>Kategori</th>
+                            <th>Penerbit</th>
+                            <th>Tahun</th>
                             <th>Stok</th>
                             <th style="text-align: center;">Aksi</th>
                         </tr>
@@ -372,7 +401,7 @@ if ($query) {
                     <tbody>
                         <?php if (empty($bukuList)): ?>
                         <tr>
-                            <td colspan="6" style="text-align: center; padding: 24px; color: var(--muted);">Belum ada koleksi buku di database.</td>
+                            <td colspan="8" style="text-align: center; padding: 24px; color: var(--muted);">Belum ada koleksi buku di database.</td>
                         </tr>
                         <?php else: ?>
                             <?php foreach ($bukuList as $buku): ?>
@@ -380,9 +409,11 @@ if ($query) {
                                 <td>
                                     <img src="<?= htmlspecialchars($buku['cover_path'] ?? 'perpus-images/no-cover.jpg'); ?>" alt="Cover" class="cover-img" onerror="this.src='perpus-images/no-cover.jpg'">
                                 </td>
-                                <td><strong><?= htmlspecialchars($buku['judul']); ?></strong></td>
+                                <td><strong><?= htmlspecialchars($buku['judul']); ?></strong><br><small style="color:var(--muted);"><?= htmlspecialchars(mb_strimwidth($buku['deskripsi'] ?? '', 0, 60, '...')); ?></small></td>
                                 <td><?= htmlspecialchars($buku['penulis']); ?></td>
                                 <td><?= htmlspecialchars($buku['kategori']); ?></td>
+                                <td><?= htmlspecialchars($buku['penerbit'] ?? '-'); ?></td>
+                                <td><?= !empty($buku['tahun_terbit']) ? (int)$buku['tahun_terbit'] : '-'; ?></td>
                                 <td><span style="font-weight:700; color: #2563eb;"><?= (int)$buku['stok']; ?></span></td>
                                 <td style="text-align: center; white-space: nowrap;">
                                     <button onclick="bukaModalEdit(<?= htmlspecialchars(json_encode($buku)); ?>)" style="padding: 6px 12px; background: #e0f2fe; color: #0369a1; border: none; border-radius: 6px; font-weight: 600; font-size: 11px; cursor: pointer; margin-right: 4px;">Edit</button>
@@ -430,6 +461,38 @@ if ($query) {
                 <div class="modal-group">
                     <label>Stok</label>
                     <input type="number" name="stok" id="inputStok" placeholder="Contoh: 5" min="0" required>
+                </div>
+
+                <div class="modal-group">
+                    <label>Deskripsi / Sinopsis</label>
+                    <textarea name="deskripsi" id="inputDeskripsi" placeholder="Ringkasan isi buku..." rows="3" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card-bg);color:var(--ink);font-size:13px;font-family:inherit;resize:vertical;"></textarea>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="modal-group">
+                    <label>Penerbit</label>
+                    <input type="text" name="penerbit" id="inputPenerbit" placeholder="Contoh: Gramedia">
+                </div>
+                <div class="modal-group">
+                    <label>Tahun terbit</label>
+                    <input type="number" name="tahun_terbit" id="inputTahun" placeholder="Contoh: 2020" min="1900" max="2030">
+                </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="modal-group">
+                    <label>ISBN</label>
+                    <input type="text" name="isbn" id="inputIsbn" placeholder="Contoh: 978-602-...">
+                </div>
+                <div class="modal-group">
+                    <label>Jumlah halaman</label>
+                    <input type="number" name="halaman" id="inputHalaman" placeholder="Contoh: 320" min="0">
+                </div>
+                </div>
+
+                <div class="modal-group">
+                    <label>Bahasa</label>
+                    <input type="text" name="bahasa" id="inputBahasa" placeholder="Indonesia" value="Indonesia">
                 </div>
 
                 <div class="modal-group">
@@ -584,6 +647,12 @@ if ($query) {
         const inputPenulis = document.getElementById('inputPenulis');
         const inputKategori = document.getElementById('inputKategori');
         const inputStok = document.getElementById('inputStok');
+        const inputDeskripsi = document.getElementById('inputDeskripsi');
+        const inputPenerbit = document.getElementById('inputPenerbit');
+        const inputTahun = document.getElementById('inputTahun');
+        const inputIsbn = document.getElementById('inputIsbn');
+        const inputHalaman = document.getElementById('inputHalaman');
+        const inputBahasa = document.getElementById('inputBahasa');
 
         function bukaModalTambah() {
             modalTitle.textContent = "Tambah Buku Baru";
@@ -593,6 +662,12 @@ if ($query) {
             inputPenulis.value = "";
             inputKategori.value = "";
             inputStok.value = "";
+            inputDeskripsi.value = "";
+            inputPenerbit.value = "";
+            inputTahun.value = "";
+            inputIsbn.value = "";
+            inputHalaman.value = "";
+            inputBahasa.value = "Indonesia";
             document.getElementById('inputFileCover').value = "";
             modal.style.display = "flex";
         }
@@ -605,6 +680,12 @@ if ($query) {
             inputPenulis.value = buku.penulis;
             inputKategori.value = buku.kategori;
             inputStok.value = buku.stok;
+            inputDeskripsi.value = buku.deskripsi || "";
+            inputPenerbit.value = buku.penerbit || "";
+            inputTahun.value = buku.tahun_terbit || "";
+            inputIsbn.value = buku.isbn || "";
+            inputHalaman.value = buku.halaman || "";
+            inputBahasa.value = buku.bahasa || "Indonesia";
             document.getElementById('inputFileCover').value = "";
             modal.style.display = "flex";
         }
