@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/helper_notif.php';
 
 // Proses aksi persetujuan admin (Kunjungan / Peminjaman)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -21,9 +22,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Persetujuan peminjaman buku oleh admin.
-    // pending -> dipinjam (setuju, stok -1, jatuh tempo +7 hari)
-    // pending -> ditolak  (stok tidak berubah)
-    // dipinjam -> kembali (stok +1, tgl_kembali diisi)
     if ($action === 'peminjaman') {
         $peminjamanID = (int)($_POST['peminjaman_id'] ?? 0);
         $aksiPinjam = $_POST['aksi_pinjam'] ?? '';
@@ -31,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($peminjamanID > 0 && in_array($aksiPinjam, ['setuju', 'tolak', 'kembali'], true)) {
             $conn->begin_transaction();
             try {
-                $stmt = $conn->prepare("SELECT BukuID, status_peminjaman FROM peminjaman WHERE PeminjamanID = ?");
+                $stmt = $conn->prepare("SELECT BukuID, UserID, tgl_jatuh_tempo, status_peminjaman FROM peminjaman WHERE PeminjamanID = ?");
                 $stmt->bind_param("i", $peminjamanID);
                 $stmt->execute();
                 $pinjam = $stmt->get_result()->fetch_assoc();
@@ -42,6 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 $bukuID = (int)$pinjam['BukuID'];
+                $userIDPeminjam = (int)$pinjam['UserID'];
                 $statusLama = $pinjam['status_peminjaman'];
 
                 if ($aksiPinjam === 'setuju' && $statusLama === 'pending') {
@@ -60,17 +59,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt->bind_param("i", $peminjamanID);
                     $stmt->execute();
                     $stmt->close();
+
+                    // Kirim notifikasi peminjaman disetujui
+                    kirimNotifikasi($conn, $userIDPeminjam, 'Peminjaman Buku Disetujui', 'Pengajuan peminjaman buku kamu telah disetujui admin. Batas pengembalian adalah 7 hari.', 'success');
+
                 } elseif ($aksiPinjam === 'tolak' && $statusLama === 'pending') {
                     $stmt = $conn->prepare("UPDATE peminjaman SET status_peminjaman = 'ditolak' WHERE PeminjamanID = ?");
                     $stmt->bind_param("i", $peminjamanID);
                     $stmt->execute();
                     $stmt->close();
+
+                    // Kirim notifikasi peminjaman ditolak
+                    kirimNotifikasi($conn, $userIDPeminjam, 'Peminjaman Buku Ditolak', 'Mohon maaf, pengajuan peminjaman buku kamu belum dapat disetujui oleh admin.', 'danger');
+
                 } elseif ($aksiPinjam === 'kembali' && $statusLama === 'dipinjam') {
+                    $tglJatuhTempo = $pinjam['tgl_jatuh_tempo'] ?? date('Y-m-d');
+                    $tglHariIni = date('Y-m-d');
+
                     $stmt = $conn->prepare("UPDATE peminjaman SET status_peminjaman = 'kembali', tgl_kembali = CURDATE() WHERE PeminjamanID = ?");
                     $stmt->bind_param("i", $peminjamanID);
                     $stmt->execute();
                     $stmt->close();
+
                     $conn->query("UPDATE buku SET stok = stok + 1 WHERE BukuID = " . $bukuID);
+
+                    // Sistem Poin & Notifikasi Pengembalian
+                    if ($tglHariIni <= $tglJatuhTempo) {
+                        $conn->query("UPDATE user SET poin = poin + 2 WHERE UserID = $userIDPeminjam");
+                        kirimNotifikasi($conn, $userIDPeminjam, 'Poin Literasi Bertambah (+2)', 'Terima kasih telah mengembalikan buku tepat waktu. Poin literasi kamu bertambah 2 poin.', 'success');
+                    } else {
+                        $conn->query("UPDATE user SET poin = GREATEST(0, poin - 3) WHERE UserID = $userIDPeminjam");
+                        kirimNotifikasi($conn, $userIDPeminjam, 'Poin Literasi Berkurang (-3)', 'Kamu terlambat mengembalikan buku dari batas waktu yang ditentukan. Poin literasi kamu dikurangi 3 poin.', 'danger');
+                    }
                 } else {
                     throw new Exception('Aksi tidak valid untuk status ini.');
                 }
@@ -114,8 +134,7 @@ if ($resPList) {
     }
 }
 
-// Data grafik 6 bulan terakhir dari database live (ganti angka contoh statis).
-// Alasan: angka contoh menyesatkan admin, grafik harus mencerminkan peminjaman nyata.
+// Data grafik 6 bulan terakhir dari database live
 $namaBulanPendek = [1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'];
 $chartBulan = [];
 for ($i = 5; $i >= 0; $i--) {
@@ -132,7 +151,7 @@ if ($resChart) {
 }
 $chartMaks = 1;
 foreach ($chartBulan as $b) $chartMaks = max($chartMaks, $b['c']);
-// Capaian literasi = porsi peminjaman 6 bulan terakhir yang sudah kembali.
+
 $litTotal = 0;
 $litKembali = 0;
 $resLit = mysqli_query($conn, "SELECT COUNT(*) c FROM peminjaman WHERE tgl_pinjam >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)");
@@ -151,9 +170,8 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- CSS Kustom Skaju Murni -->
     <link rel="stylesheet" href="style-skaju-murni.css">
+    
     <script>
         if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
@@ -161,6 +179,7 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             document.documentElement.classList.remove('dark');
         }
     </script>
+    
     <style>
         :root {
             --bg-body: #f0f6ff;
@@ -194,35 +213,40 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             background: rgba(255, 255, 255, 0.9) !important;
             border-bottom: 1px solid var(--line) !important;
         }
+
         .dark .site-header {
             background: rgba(30, 41, 59, 0.9) !important;
         }
 
-        /* Navigasi & Menu Aktif */
         .main-nav a {
             padding: 6px 12px;
             border-radius: 8px;
             transition: all 0.2s ease;
         }
+
         .main-nav a:hover {
             color: #B45309;
             background: rgba(250, 204, 21, 0.15);
         }
+
         .dark .main-nav a:hover {
             color: var(--yellow-accent) !important;
             background: rgba(250, 204, 21, 0.1) !important;
         }
-        .main-nav a.active, .main-nav a[aria-current="page"] {
+
+        .main-nav a.active, 
+        .main-nav a[aria-current="page"] {
             color: #2563eb;
             background: rgba(37, 99, 235, 0.1);
             font-weight: 700;
         }
-        .dark .main-nav a.active, .dark .main-nav a[aria-current="page"] {
+
+        .dark .main-nav a.active, 
+        .dark .main-nav a[aria-current="page"] {
             color: var(--yellow-accent) !important;
             background: rgba(250, 204, 21, 0.15) !important;
         }
 
-        /* KHUSUS MODE GELAP: Judul Utama, H3, dan Header Tabel Jadi Kuning */
         .dark h1,
         .dark h3,
         .dark .card-table-title,
@@ -230,7 +254,8 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             color: var(--yellow-accent) !important;
         }
 
-        .card-table, .stat-card {
+        .card-table, 
+        .stat-card {
             background: var(--card-bg) !important;
             border-color: var(--line) !important;
             color: var(--ink) !important;
@@ -244,19 +269,23 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             font-size: 11px;
             letter-spacing: .5px;
         }
+
         .dark table.data th {
             background: #111827 !important;
             border-bottom: 1px solid #334155 !important;
         }
+
         table.data td {
             border-bottom: 1px solid var(--line);
             color: var(--ink) !important;
         }
+
         .dark table.data td {
             background: #1e293b !important;
             color: #f1f5f9 !important;
             border-bottom: 1px solid #334155 !important;
         }
+
         .dark table.data tr:hover td {
             background: #273548 !important;
         }
@@ -268,16 +297,47 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             font-weight: 700;
             display: inline-block;
         }
-        .badge-menunggu { background: #fef3c7; color: #b45309; }
-        .dark .badge-menunggu { background: rgba(180, 83, 9, 0.3); color: #fcd34d; }
-        .badge-disetujui { background: #dcfce7; color: #166534; }
-        .dark .badge-disetujui { background: rgba(22, 101, 52, 0.3); color: #4ade80; }
-        .badge-ditolak { background: #fee2e2; color: #b91c1c; }
-        .dark .badge-ditolak { background: rgba(153, 27, 27, 0.3); color: #fca5a5; }
-        .badge-kembali { background: #e2e8f0; color: #475569; }
-        .dark .badge-kembali { background: rgba(71, 85, 105, 0.3); color: #cbd5e1; }
 
-        /* Styling Grafik Batang */
+        .badge-menunggu { 
+            background: #fef3c7; 
+            color: #b45309; 
+        }
+
+        .dark .badge-menunggu { 
+            background: rgba(180, 83, 9, 0.3); 
+            color: #fcd34d; 
+        }
+
+        .badge-disetujui { 
+            background: #dcfce7; 
+            color: #166534; 
+        }
+
+        .dark .badge-disetujui { 
+            background: rgba(22, 101, 52, 0.3); 
+            color: #4ade80; 
+        }
+
+        .badge-ditolak { 
+            background: #fee2e2; 
+            color: #b91c1c; 
+        }
+
+        .dark .badge-ditolak { 
+            background: rgba(153, 27, 27, 0.3); 
+            color: #fca5a5; 
+        }
+
+        .badge-kembali { 
+            background: #e2e8f0; 
+            color: #475569; 
+        }
+
+        .dark .badge-kembali { 
+            background: rgba(71, 85, 105, 0.3); 
+            color: #cbd5e1; 
+        }
+
         .chart-container {
             display: flex;
             align-items: flex-end;
@@ -287,6 +347,7 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             border-bottom: 1px solid var(--line);
             gap: 12px;
         }
+
         .chart-bar-group {
             display: flex;
             flex-direction: column;
@@ -295,12 +356,14 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             height: 100%;
             justify-content: flex-end;
         }
+
         .chart-bar {
             width: 24px;
             background: linear-gradient(180deg, #3b82f6, #1d4ed8);
             border-radius: 6px 6px 0 0;
             transition: height 0.4s ease;
         }
+
         .chart-label {
             font-size: 11px;
             color: var(--muted);
@@ -311,7 +374,6 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
 </head>
 <body>
 
-    <!-- Tombol Toggle Mode Terang/Gelap -->
     <div style="position:fixed; top:20px; right:20px; z-index:99;">
         <button id="themeToggle" onclick="toggleTheme()" class="p-3 bg-white dark:bg-slate-800 text-blue-600 dark:text-yellow-400 border border-blue-200 dark:border-slate-700 rounded-full shadow-lg hover:scale-105 transition-all flex items-center justify-center focus:outline-none" aria-label="Toggle Mode" style="width:45px; height:45px; cursor:pointer; border-radius:50%; border:1px solid var(--line); background:var(--card-bg);">
             <svg id="sunIcon" class="hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
@@ -323,14 +385,12 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
         </button>
     </div>
 
-    <!-- NAVBAR ADMIN KONSISTEN -->
     <?php 
     $adminNama = $username;
     $activePage = 'transaksi';
     require __DIR__ . '/Navbar-admin.php'; 
     ?>
 
-    <!-- CONTENT -->
     <main id="atas" class="container" style="flex:1; padding: 36px 0;">
         
         <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap:wrap; gap:16px;">
@@ -339,11 +399,10 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
                 <p style="color: var(--muted); font-size: 13px; margin-top: 4px;">Persetujuan kunjungan perpustakaan dan peminjaman buku siswa.</p>
             </div>
             <div style="background: var(--card-bg); border: 1px solid var(--line); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #d97706;">
-                🔔 Menunggu Konfirmasi: <?= $kunjunganMenunggu; ?>
+                Menunggu Konfirmasi: <?= $kunjunganMenunggu; ?>
             </div>
         </div>
 
-        <!-- KARTU PERSETUJUAN KUNJUNGAN RINGKAS -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 24px;">
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); position:relative; overflow:hidden;">
                 <div style="position:absolute; top:0; left:0; width:4px; height:100%; background:#d97706;"></div>
@@ -353,10 +412,7 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             </div>
         </div>
 
-        <!-- STATISTIK PEMINJAMAN BUKU (GRAFIK) & TARGET LITERASI -->
         <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 28px; flex-wrap: wrap;">
-            
-            <!-- Grafik Batang Statistik -->
             <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
                     <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700;">Statistik Peminjaman Buku</h3>
@@ -371,7 +427,6 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
                 </div>
             </div>
 
-            <!-- Target Literasi Siswa (Dengan Cincin Grafik & Angka Jelas) -->
             <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
                     <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; margin-bottom: 4px;">Target Literasi Siswa</h3>
@@ -390,7 +445,6 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             </div>
         </div>
 
-        <!-- TABEL PERSETUJUAN KUNJUNGAN -->
         <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 28px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
             <h3 style="font-family: var(--font-display); font-size: 17px; font-weight: 700; margin-bottom: 16px;">Daftar Persetujuan Kunjungan Kelas</h3>
 
@@ -438,7 +492,6 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             </div>
         </div>
 
-        <!-- TABEL TRANSAKSI PEMINJAMAN BUKU -->
         <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
             <h3 style="font-family: var(--font-display); font-size: 17px; font-weight: 700; margin-bottom: 16px;">Semua Transaksi Peminjaman Buku</h3>
 
@@ -501,7 +554,7 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
                                             <button type="submit" style="padding: 6px 12px; background: #e2e8f0; color: #475569; border: none; border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer;">Kembalikan</button>
                                         </form>
                                     <?php else: ?>
-                                        <span style="color: var(--muted);">—</span>
+                                        <span style="color: var(--muted);">-</span>
                                     <?php endif; ?>
                                 </td>
                             </tr>
@@ -513,13 +566,9 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
         </div>
     </main>
 
-    <!-- FOOTER -->
     <footer class="site-footer site-footer-navy">
-
         <div class="container footer-navy-grid">
-
             <div>
-
                 <a href="#atas" class="footer-navy-brand">
                     <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
                     <span>
@@ -527,99 +576,67 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
                         <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
                     </span>
                 </a>
-
                 <p class="footer-navy-desc">
-                    Perpustakaan digital sekolah untuk
-                    menemukan koleksi buku, informasi,
-                    dan kegiatan literasi.
+                    Perpustakaan digital sekolah untuk menemukan koleksi buku, informasi, dan kegiatan literasi.
                 </p>
-
                 <ul class="footer-navy-list">
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
                     </li>
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
                     </li>
-
                 </ul>
-
             </div>
 
-
             <nav aria-label="Layanan perpustakaan">
-
                 <h2 class="footer-navy-heading">Layanan</h2>
-
                 <ul class="footer-navy-list">
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span>Maksimal 3 buku selama 7 hari</span>
                     </li>
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span>Verifikasi dengan kartu pelajar</span>
                     </li>
-
                     <li>
                         <a href="admin-transaksi.php" class="footer-navy-link">Kelola transaksi</a>
                     </li>
-
                     <li>
                         <a href="admin-anggota.php" class="footer-navy-link">Data anggota</a>
                     </li>
-
                 </ul>
-
             </nav>
 
-
             <nav aria-label="Tautan cepat">
-
                 <h2 class="footer-navy-heading">Tautan</h2>
-
                 <ul class="footer-navy-list">
-
                     <li>
                         <a href="dashboard_admin.php" class="footer-navy-link">Dashboard</a>
                     </li>
-
                     <li>
                         <a href="admin-buku.php" class="footer-navy-link">Kelola buku</a>
                     </li>
-
                     <li>
                         <a href="katalog.php" class="footer-navy-link">Katalog buku</a>
                     </li>
-
                     <li>
                         <a href="index.php" class="footer-navy-link">Beranda</a>
                     </li>
-
                 </ul>
-
             </nav>
-
         </div>
 
-
         <div class="container footer-navy-bottom">
-
             <div>
                 <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
                 <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
             </div>
-
-            <a href="#atas" class="footer-navy-top">Kembali ke atas ↑</a>
-
+            <a href="#atas" class="footer-navy-top">Kembali ke atas &uarr;</a>
         </div>
-
     </footer>
 
     <script>
