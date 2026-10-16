@@ -155,7 +155,6 @@ function skaju_siswa_aktif($nama, $aktif)
                             <span>Katalog</span>
                         </a>
 
-                        <!-- MENU PENGATURAN -->
                         <a href="pengaturan.php" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <circle cx="12" cy="12" r="3"></circle>
@@ -166,7 +165,6 @@ function skaju_siswa_aktif($nama, $aktif)
 
                         <hr style="border: 0; border-top: 1px solid #dbe5f0; margin: 6px 0;">
 
-                        <!-- KELUAR MERAH BESERTA ICON -->
                         <a href="logout.php" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: #dc2626 !important; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                             <span style="color: #dc2626 !important; font-weight: 600;">Keluar</span>
@@ -175,7 +173,7 @@ function skaju_siswa_aktif($nama, $aktif)
                 </div>
             </div>
 
-            <!-- TOMBOL DARK MODE PERSIS SEPERTI DI NAVBARUSER -->
+            <!-- TOMBOL DARK MODE -->
             <button
                 id="themeToggle"
                 type="button"
@@ -239,15 +237,15 @@ function skaju_siswa_aktif($nama, $aktif)
 
 <style>
 /* =========================================================
-   STYLE STANDAR NAVBAR SISWA (LIGHT MODE)
+   STYLE STANDAR TOPBAR & NAVBAR (LIGHT & DARK DISAMAKAN KE FOTO 1)
 ========================================================= */
 .topbar {
-    background: #0284c7;
-    color: #ffffff;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    background: #0052b4 !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
 }
 .topbar-sub {
-    color: #e0f2fe;
+    color: #e0f2fe !important;
 }
 .site-header {
     background: rgba(255, 255, 255, 0.95);
@@ -267,13 +265,13 @@ function skaju_siswa_aktif($nama, $aktif)
 }
 
 /* =========================================================
-   STYLE DARK MODE: PERSIS SEPERTI FOTO KE-2 (NAVY BIRU GELAP)
+   STYLE DARK MODE: TOPBAR BIRU NAVY PEKAT DENGAN TEKS PUTIH PERSIS FOTO 1
 ========================================================= */
 html.dark .topbar,
 html.dark-mode .topbar {
-    background: #0284c7 !important;
+    background: #0052b4 !important;
     color: #ffffff !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
 }
 
 html.dark .topbar-sub,
