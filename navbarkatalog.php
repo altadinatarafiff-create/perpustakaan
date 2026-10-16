@@ -34,13 +34,13 @@ $jmlNotifUser = hitungNotifBelumDibaca($conn, $sessUserId, $navRole);
 $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-siswa.php';
 ?>
 
-<div class="topbar">
+<!-- TOPBAR DIKUNCI WARNA BIRU NAVY SESUAI FOTO -->
+<div class="topbar" style="background: #0052b4 !important; color: #ffffff !important; border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;">
     <div class="container topbar-inner">
-        <p>
-            Perpustakaan SMK Negeri 7 Batam,
-            Senin sampai Jumat, 07.00 sampai 15.30 WIB
+        <p style="color: #ffffff !important; margin: 0;">
+            Perpustakaan SMK Negeri 7 Batam, Senin sampai Jumat, 07.00 sampai 15.30 WIB
         </p>
-        <p class="topbar-sub">
+        <p class="topbar-sub" style="color: #e0f2fe !important; margin: 0;">
             Selamat datang, <?= skaju_nav_aman($navUsername); ?>
         </p>
     </div>
@@ -153,7 +153,6 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
                             <span>Katalog</span>
                         </a>
 
-                        <!-- MENU PENGATURAN -->
                         <a href="pengaturan.php" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <circle cx="12" cy="12" r="3"></circle>
@@ -164,7 +163,6 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
 
                         <hr style="border: 0; border-top: 1px solid #dbe5f0; margin: 6px 0;">
 
-                        <!-- KELUAR MERAH BESERTA ICONNYA -->
                         <a href="logout.php" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: #dc2626 !important; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                             <span style="color: #dc2626 !important; font-weight: 600;">Keluar</span>
@@ -222,20 +220,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
 
 <style>
 /* =========================================================
-   STYLE STANDAR TOPBAR
-========================================================= */
-.topbar {
-    background: #0052b4 !important;
-    color: #ffffff !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
-}
-
-.topbar-sub {
-    color: #e0f2fe !important;
-}
-
-/* =========================================================
-   SAAT DARK MODE AKTIF: IDENTIK PERSIS DENGAN NAVBAR-SISWA.PHP
+   SAAT DARK MODE AKTIF: KUNCI WARNA IDENTIK
 ========================================================= */
 html.dark .site-header,
 html.dark-mode .site-header {
@@ -265,9 +250,7 @@ html.dark-mode .main-nav a:hover {
 }
 
 html.dark .main-nav a.active,
-html.dark .main-nav a[aria-current="page"],
-html.dark-mode .main-nav a.active,
-html.dark-mode .main-nav a[aria-current="page"] {
+html.dark-mode .main-nav a.active {
     color: #38BDF8 !important;
     background: rgba(56, 189, 248, 0.15) !important;
     font-weight: 700 !important;
