@@ -45,10 +45,10 @@
     </script>
 </head> 
 
-<body class="bg-white dark:bg-darkbg text-ink dark:text-darktext font-body antialiased transition-colors duration-300">
+<body id="atas" class="bg-white dark:bg-darkbg text-ink dark:text-darktext font-body antialiased transition-colors duration-300">
     
     <!-- NAVBAR -->
-    <header id="atas" class="sticky top-0 z-40 bg-white/95 dark:bg-darkcard/95 border-b border-line dark:border-darkborder backdrop-blur-md">
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-darkcard/95 border-b border-line dark:border-darkborder backdrop-blur-md">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
             <a href="#" class="flex items-center gap-3">
                 <img src="pic/logobuk.jpg" alt="Logo Skaju" class="w-10 h-10 rounded-xl object-cover shadow-md">
@@ -68,7 +68,6 @@
                 <a href="daftar.php" class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors shadow-sm">Daftar</a>
                 <a href="login.php" class="px-4 py-2 text-sm border border-blue-600 text-blue-600 dark:text-sky-400 dark:border-sky-400 hover:bg-blue-50 dark:hover:bg-slate-800 font-semibold rounded-lg transition-colors">Login</a>
                 
-                <!-- TOMBOL DARK MODE DI SEBELAH KANAN LOGIN -->
                 <button id="themeToggle" onclick="toggleTheme()" class="w-10 h-10 bg-white dark:bg-slate-800 text-navy dark:text-skajuyellow border border-line dark:border-darkborder rounded-full shadow-sm hover:scale-105 transition-all flex items-center justify-center focus:outline-none" aria-label="Toggle Mode">
                     <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -121,7 +120,7 @@
             </div>
         </section>
 
-        <!-- FITUR (ANGKA 1 2 3 4 NORMAL, JUDUL KUNING SAAT DARK MODE) -->
+        <!-- FITUR -->
         <section class="py-12 bg-white dark:bg-darkbg border-b border-line dark:border-darkborder transition-colors">
             <div class="max-w-6xl mx-auto px-4 sm:px-6">
                 <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -269,7 +268,7 @@
             </div>
         </section>
 
-        <!-- INFORMASI (HARI & JAM KUNJUNGAN BIRU SAAT DARK MODE) -->
+        <!-- INFORMASI -->
         <section id="informasi" class="py-16 bg-white dark:bg-darkbg transition-colors">
             <div class="max-w-6xl mx-auto px-4 sm:px-6">
                 <div class="bg-navy dark:bg-slate-800 text-white rounded-3xl p-8 sm:p-12 grid lg:grid-cols-2 gap-8 items-center border border-transparent dark:border-darkborder">
@@ -322,9 +321,6 @@
     <!-- MODAL BUKU -->
     <div id="bookModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50 backdrop-blur-sm">
         <div class="bg-white dark:bg-darkcard dark:text-white rounded-2xl max-w-md w-full p-6 relative border dark:border-darkborder">
-            <!-- <button onclick="closeBookModal()" class="absolute top-4 right-4 text-muted hover:text-navy dark:hover:text-white">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button> -->
             <div class="flex gap-4">
                 <img id="modalImg" src="" alt="Cover" class="w-28 h-40 object-cover rounded-lg shadow">
                 <div>
@@ -406,7 +402,7 @@
                     <p class="font-semibold text-white">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
                     <p class="text-xs text-navytint/70 mt-1">&copy; 2026 <strong class="text-skajuyellow">KK KELOMPOK 3</strong>, Pembimbing: <strong class="text-skajuyellow">Debby Fransurya, S.Kom., Gr.</strong></p>
                 </div>
-                <a href="#atas" class="inline-flex items-center min-h-[44px] px-4 py-2 text-xs font-semibold text-navydeep bg-white border border-white/30 rounded-lg hover:bg-navytint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skajuyellow focus-visible:ring-offset-2 focus-visible:ring-offset-navydeep dark:focus-visible:ring-offset-darkcard transition-colors">Kembali ke atas ↑</a>
+                <a href="#atas" class="inline-flex items-center min-h-[44px] px-4 py-2 text-xs font-semibold text-navydeep bg-white border border-white/30 rounded-lg hover:bg-navytint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skajuyellow focus-visible:ring-offset-2 focus-visible:ring-offset-navydeep dark:focus-visible:ring-offset-darkcard transition-colors">Kembali ke atas &uarr;</a>
             </div>
         </div>
     </footer>
