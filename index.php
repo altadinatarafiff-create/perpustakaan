@@ -247,6 +247,12 @@ html.dark-mode textarea {
     border-color: #334155 !important;
 }
 
+/* IKON KALENDER PUTIH DI MODE GELAP */
+html.dark-mode input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) brightness(1.2);
+    cursor: pointer;
+}
+
 html.dark-mode input::placeholder,
 html.dark-mode textarea::placeholder {
     color: #94A3B8 !important;
@@ -333,8 +339,14 @@ html.dark-mode #pilihan .pick-card .pick-title {
     color: #F8FAFC !important;
 }
 
+/* REVISI: TULISAN "Lihat detail dan rating" WARNA BIRU */
+#pilihan .pick-link {
+    color: #2563eb !important;
+    font-weight: 600;
+}
+
 html.dark-mode #pilihan .pick-link {
-    color: #FBBF24 !important;
+    color: #38bdf8 !important;
 }
 
 #pilihan .pick-rating {
@@ -423,9 +435,17 @@ html.dark-mode .challenge-list li {
     border-color: #334155 !important;
 }
 
-html.dark-mode .slot-title,
-html.dark-mode .slot-desc {
+html.dark-mode .slot-title {
     color: #FBBF24 !important;
+}
+
+/* REVISI: TULISAN JADWAL SLOT MINGGU INI WARNA BIRU */
+.slot-desc {
+    color: #2563eb !important;
+}
+
+html.dark-mode .slot-desc {
+    color: #38bdf8 !important;
 }
 
 html.dark-mode .badge.ok {
