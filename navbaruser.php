@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/helper_notif.php';
+
 if (!function_exists('skaju_nav_aman')) {
     function skaju_nav_aman($data)
     {
@@ -10,17 +13,31 @@ if (!function_exists('skaju_nav_aman')) {
     }
 }
 
-$navUsername = $username ?? 'Pengunjung';
+$navRole = strtolower($role ?? $_SESSION['level'] ?? $_SESSION['role'] ?? 'siswa');
+$sessUserId = (int)($_SESSION['UserID'] ?? 0);
+$navUsername = $username ?? $_SESSION['username'] ?? ($navRole === 'admin' ? 'Admin' : 'Pengunjung');
 $navHuruf = $hurufProfil ?? strtoupper(substr((string)$navUsername, 0, 1));
-$navProfile = $linkProfile ?? 'dashboard_siswa.php';
-$navRole = $role ?? 'siswa';
+$navProfile = $linkProfile ?? (($navRole === 'admin') ? 'dashboard_admin.php' : 'dashboard_siswa.php');
+
+// Nama panggilan untuk tombol (jika panjang, ambil kata pertama + ...)
+$pecahNama = explode(' ', trim($navUsername));
+$namaPanggilan = $pecahNama[0];
+if (count($pecahNama) > 1) {
+    $namaTampilTombol = $namaPanggilan . '...';
+} else {
+    $namaTampilTombol = $namaPanggilan;
+}
+
+// Hitung notifikasi belum dibaca
+$jmlNotifUser = hitungNotifBelumDibaca($conn, $sessUserId, $navRole);
+$linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-siswa.php';
 ?>
 
 <div class="topbar">
     <div class="container topbar-inner">
         <p>
             Perpustakaan SMK Negeri 7 Batam,
-            Senin sampai Jumat, 07.00 sampai 16.00
+            Senin sampai Jumat, 07.00 sampai 15.30 WIB
         </p>
         <p class="topbar-sub">
             Selamat datang, <?= skaju_nav_aman($navUsername); ?>
@@ -54,10 +71,34 @@ $navRole = $role ?? 'siswa';
         </nav>
 
         <div class="header-actions" style="display: flex; align-items: center; gap: 10px;">
-            <a href="katalog.php" class="btn btn-outline btn-sm-inline">
-                Cari buku
+            <!-- TOMBOL BUKU DENGAN ICON PENCARIAN -->
+            <a href="katalog.php" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; height: 38px; min-height: 38px; border-radius: 10px; font-size: 13px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>Buku</span>
             </a>
 
+            <!-- ICON NOTIFIKASI LONCENG SVG -->
+            <a
+                href="<?= $linkNotifikasi; ?>"
+                class="notif-btn"
+                aria-label="Pemberitahuan"
+                style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; border: 1px solid #dbeafe; background: #fff; color: #1e293b; text-decoration: none;"
+            >
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <?php if ($jmlNotifUser > 0): ?>
+                    <span style="position: absolute; top: -3px; right: -3px; background: #dc2626; color: #ffffff; font-size: 10px; font-weight: 700; min-width: 18px; height: 18px; border-radius: 99px; display: flex; align-items: center; justify-content: center; padding: 0 3px; border: 2px solid #fff;">
+                        <?= $jmlNotifUser; ?>
+                    </span>
+                <?php endif; ?>
+            </a>
+
+            <!-- DROPDOWN PROFIL -->
             <div class="profile-wrap">
                 <button
                     type="button"
@@ -65,26 +106,27 @@ $navRole = $role ?? 'siswa';
                     id="profileBtn"
                     aria-expanded="false"
                     aria-haspopup="true"
+                    style="display: flex; align-items: center; gap: 8px; background: transparent; border: 0; cursor: pointer; padding: 0;"
                 >
-                    <span class="profile-letter">
+                    <span class="profile-letter" style="width: 38px; height: 38px; border-radius: 50%; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;">
                         <?= skaju_nav_aman($navHuruf); ?>
                     </span>
-                    <span class="profile-name">
-                        Profile
+                    <span class="profile-name" style="font-size: 13px; font-weight: 600; color: #2563eb; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        <?= skaju_nav_aman($namaTampilTombol); ?>
                     </span>
-                    <span class="profile-arrow">
+                    <span class="profile-arrow" style="font-size: 11px; color: #64748b;">
                         ▾
                     </span>
                 </button>
 
-                <div class="profile-menu" id="profileMenu">
-                    <div class="profile-menu-inner" style="padding: 10px;">
+                <div class="profile-menu" id="profileMenu" style="position: absolute; right: 0; top: calc(100% + 8px); width: 230px; background: #fff; border: 1px solid #dbeafe; border-radius: 14px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15); padding: 8px; display: none; z-index: 100;">
+                    <div class="profile-menu-inner" style="padding: 10px; border-bottom: 1px solid #dbe5f0;">
                         <div class="profile-menu-header" style="display: flex; align-items: center; gap: 10px;">
-                            <span class="profile-letter" style="width: 32px; height: 32px; font-size: 14px; display: flex; align-items: center; justify-content: center; background: var(--grad); color: white; border-radius: 50%;">
+                            <span class="profile-letter" style="width: 34px; height: 34px; font-size: 14px; display: flex; align-items: center; justify-content: center; background: #2563eb; color: white; border-radius: 50%; font-weight: bold;">
                                 <?= skaju_nav_aman($navHuruf); ?>
                             </span>
-                            <div>
-                                <span class="profile-name1" style="font-size: 13px; font-weight: bold; color: #2563eb; display: block;">
+                            <div style="overflow: hidden;">
+                                <span class="profile-name1" style="font-size: 13px; font-weight: bold; color: #2563eb; display: block; overflow-wrap: break-word; line-height: 1.3;">
                                     <?= skaju_nav_aman($navUsername); ?>
                                 </span>
                                 <span class="profile-menu-name" style="font-size: 11px; color: #64748b;">
@@ -94,39 +136,49 @@ $navRole = $role ?? 'siswa';
                         </div>
                     </div>
 
-                    <div style="padding: 6px;">
-                        <a href="<?= skaju_nav_aman($navProfile); ?>" style="display: flex; align-items: center; gap: 10px; padding: 10px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
+                    <div style="padding: 6px 0 0;">
+                        <a href="<?= skaju_nav_aman($navProfile); ?>" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                             <span>Profile</span>
                         </a>
 
-                        <a href="<?= $navRole === 'admin' ? 'dashboard_admin.php' : 'dashboard_siswa.php'; ?>" style="display: flex; align-items: center; gap: 10px; padding: 10px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
+                        <a href="<?= $navRole === 'admin' ? 'dashboard_admin.php' : 'dashboard_siswa.php'; ?>" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                             <span>Dashboard</span>
                         </a>
 
-                        <a href="katalog.php" style="display: flex; align-items: center; gap: 10px; padding: 10px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
+                        <a href="katalog.php" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                             <span>Katalog</span>
                         </a>
 
-                        <hr style="border: 0; border-top: 1px solid var(--line); margin: 6px 0;">
+                        <!-- MENU PENGATURAN -->
+                        <a href="pengaturan.php" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"></path>
+                            </svg>
+                            <span>Pengaturan</span>
+                        </a>
 
-                        <a href="logout.php" style="display: flex; align-items: center; gap: 10px; padding: 10px; font-size: 13px; color: #dc2626; text-decoration: none; border-radius: 8px;">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                            <span style="color: #dc2626 !important;">Keluar</span>
+                        <hr style="border: 0; border-top: 1px solid #dbe5f0; margin: 6px 0;">
+
+                        <!-- KELUAR MERAH BESERTA ICONNYA -->
+                        <a href="logout.php" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: #dc2626 !important; text-decoration: none; border-radius: 8px;">
+                            <svg width="16" height="16" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                            <span style="color: #dc2626 !important; font-weight: 600;">Keluar</span>
                         </a>
                     </div>
                 </div>
             </div>
 
-            <!-- TOMBOL DARK MODE DI NAVBAR -->
+            <!-- TOMBOL DARK MODE (WARNA KUNING & BORDER HALUS SAAT DARK MODE) -->
             <button
                 id="themeToggle"
                 type="button"
                 onclick="toggleTheme()"
                 aria-label="Ganti mode tampilan"
-                style="width: 38px !important; height: 38px !important; min-width: 38px !important; min-height: 38px !important; border-radius: 50% !important; background: #ffffff !important; color: #1E3A5F !important; border: 1px solid #dbeafe !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; position: relative !important; z-index: 50 !important; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important; padding: 0 !important;"
+                style="width: 38px; height: 38px; min-width: 38px; min-height: 38px; border-radius: 50%; background: #ffffff; color: #1E3A5F; border: 1px solid #dbeafe; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; transition: all 0.25s ease;"
             >
                 <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none; width: 18px; height: 18px; pointer-events: none;">
                     <circle cx="12" cy="12" r="4"/>
@@ -159,16 +211,61 @@ $navRole = $role ?? 'siswa';
             <a href="#pilihan">Pilihan Pustakawan</a>
             <a href="#baru">Buku Baru</a>
             <a href="#kunjungan">Kunjungan</a>
+            <a href="<?= $linkNotifikasi; ?>">Notifikasi (<?= $jmlNotifUser; ?>)</a>
             <a href="<?= skaju_nav_aman($navProfile); ?>">Profile</a>
+            <a href="pengaturan.php">Pengaturan</a>
+            <a href="logout.php" style="color: #dc2626;">Keluar</a>
         </nav>
     </div>
 </header>
 
 <style>
-html.dark-mode #themeToggle {
-    background: #1E293B !important;
-    color: #FBBF24 !important;
+/* SAAT DARK MODE AKTIF */
+html.dark-mode #themeToggle,
+.dark #themeToggle {
+    background: transparent !important;
+    color: #fbbf24 !important;
+    border-color: rgba(251, 191, 36, 0.35) !important;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.15) !important;
+}
+
+html.dark-mode #sunIcon,
+.dark #sunIcon {
+    display: block !important;
+}
+
+html.dark-mode #moonIcon,
+.dark #moonIcon {
+    display: none !important;
+}
+
+html.dark-mode .notif-btn,
+.dark .notif-btn {
+    background: #1e293b !important;
     border-color: #334155 !important;
+    color: #7dd3fc !important;
+}
+
+html.dark-mode .profile-menu,
+.dark .profile-menu {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
+}
+
+html.dark-mode .profile-menu a,
+.dark .profile-menu a {
+    color: #f1f5f9 !important;
+}
+
+html.dark-mode .profile-menu a:hover,
+.dark .profile-menu a:hover {
+    background: #263449 !important;
+}
+
+html.dark-mode .profile-menu-inner,
+.dark .profile-menu-inner {
+    border-bottom-color: #334155 !important;
 }
 </style>
 
@@ -183,14 +280,14 @@ document.addEventListener('DOMContentLoaded', function () {
     profileBtn.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
-        profileWrap.classList.toggle('open');
-        const isOpen = profileWrap.classList.contains('open');
-        profileBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        const isOpen = profileMenu.style.display === 'block';
+        profileMenu.style.display = isOpen ? 'none' : 'block';
+        profileBtn.setAttribute('aria-expanded', !isOpen);
     });
 
     document.addEventListener('click', function (event) {
         if (!profileWrap.contains(event.target)) {
-            profileWrap.classList.remove('open');
+            profileMenu.style.display = 'none';
             profileBtn.setAttribute('aria-expanded', 'false');
         }
     });
