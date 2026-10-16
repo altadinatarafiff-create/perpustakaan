@@ -174,19 +174,23 @@ if ($stmtTransaksi) {
         --muted: #64748B;
         --line: #E2E8F0;
         --primary: #2563EB;
+        --accent-orange: #EA580C;
+        --accent-yellow: #F59E0B;
         --font-body: 'Inter', sans-serif;
         --font-display: 'Plus Jakarta Sans', sans-serif;
     }
 
-    /* TEMA GELAP BERDASARKAN DASHBOARD ADMIN */
+    /* PALET MODE GELAP SESUAI DASHBOARD ADMIN */
     html.dark,
     html.dark-mode {
-        --bg-body: #0F172A;
-        --card-bg: #1E293B;
+        --bg-body: #0B132B;
+        --card-bg: #14233C;
         --ink: #F1F5F9;
         --muted: #94A3B8;
-        --line: #334155;
+        --line: #1E3A5F;
         --primary: #38BDF8;
+        --accent-orange: #F97316;
+        --accent-yellow: #FBBF24;
     }
 
     body {
@@ -200,15 +204,16 @@ if ($stmtTransaksi) {
         transition: background-color 0.3s ease, color 0.3s ease;
     }
 
-    /* MODE TERANG DENGAN GRADASI HALUS */
+    /* PERCAMPURAN WARNA MODE TERANG: NAVY + OREN + KUNING */
     html:not(.dark):not(.dark-mode) body {
         background:
-            radial-gradient(circle at 5% 10%, rgba(255, 214, 0, 0.14), transparent 28%),
-            radial-gradient(circle at 95% 85%, rgba(37, 99, 235, 0.08), transparent 30%),
-            linear-gradient(180deg, #FFFDF7 0%, #F4F8FD 100%) !important;
+            radial-gradient(circle at 4% 8%, rgba(251, 191, 36, 0.18), transparent 28%),
+            radial-gradient(circle at 96% 12%, rgba(234, 88, 12, 0.10), transparent 26%),
+            radial-gradient(circle at 50% 90%, rgba(23, 35, 60, 0.05), transparent 35%),
+            linear-gradient(180deg, #FFFDF5 0%, #F8FAFC 100%) !important;
     }
 
-    /* KARTU DAN ELEMEN INTERAKTIF */
+    /* BASE KARTU */
     .stat-card,
     .card-table,
     .shortcut-link,
@@ -223,36 +228,22 @@ if ($stmtTransaksi) {
     .shortcut-link:hover {
         transform: translateY(-3px);
         border-color: #93C5FD !important;
-        box-shadow: 0 12px 28px -8px rgba(37, 99, 235, 0.18) !important;
+        box-shadow: 0 12px 28px -8px rgba(23, 35, 60, 0.12) !important;
     }
 
-    /* WARNA AKSEN KUNING SAAT MODE GELAP (SESUAI DASHBOARD ADMIN) */
+    /* JUDUL DAN LABEL EMAS PADA MODE GELAP */
     html.dark .dash-title,
-    html.dark-mode .dash-title {
-        color: #FBBF24 !important;
-    }
-
-    html.dark .stat-card-label,
-    html.dark-mode .stat-card-label {
-        color: #FBBF24 !important;
-    }
-
+    html.dark-mode .dash-title,
     html.dark .section-heading,
-    html.dark-mode .section-heading {
-        color: #FBBF24 !important;
-    }
-
+    html.dark-mode .section-heading,
+    html.dark .stat-card-label,
+    html.dark-mode .stat-card-label,
     html.dark .table-head-th,
     html.dark-mode .table-head-th {
         color: #FBBF24 !important;
     }
 
-    html.dark .empty-note,
-    html.dark-mode .empty-note {
-        color: #FBBF24 !important;
-    }
-
-    /* BANNER HALO SESUAI TAMPILAN INDEX */
+    /* BANNER HALO BIRU */
     .student-welcome {
         background: linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #2563eb 100%) !important;
         border-radius: 20px;
@@ -339,11 +330,11 @@ if ($stmtTransaksi) {
 
     html.dark .shortcut-icon,
     html.dark-mode .shortcut-icon {
-        background: #111C44 !important;
+        background: #0B132B !important;
         color: #38BDF8 !important;
     }
 
-    /* TABEL DATA */
+    /* TABEL PEMINJAMAN SELARAS DENGAN DASHBOARD ADMIN */
     .table-wrap {
         overflow-x: auto;
         border: 1px solid var(--line);
@@ -357,10 +348,10 @@ if ($stmtTransaksi) {
     }
 
     table.data th {
-        background: rgba(15, 23, 42, 0.03);
+        background: rgba(15, 23, 42, 0.04);
         color: var(--muted);
         border-bottom: 1px solid var(--line);
-        padding: 14px 16px;
+        padding: 14px 18px;
         text-align: left;
         font-size: 11px;
         font-weight: 700;
@@ -369,7 +360,7 @@ if ($stmtTransaksi) {
     }
 
     table.data td {
-        padding: 14px 16px;
+        padding: 14px 18px;
         border-bottom: 1px solid var(--line);
         color: var(--ink);
     }
@@ -378,16 +369,45 @@ if ($stmtTransaksi) {
         border-bottom: 0;
     }
 
+    /* WARNA TABEL MODE GELAP PERSIS FOTO 2 */
+    html.dark .card-table,
+    html.dark-mode .card-table {
+        background: #14233C !important;
+        border-color: #1E3A5F !important;
+    }
+
+    html.dark .table-wrap,
+    html.dark-mode .table-wrap {
+        border-color: #1E3A5F !important;
+        background: #101B30 !important;
+    }
+
     html.dark table.data th,
     html.dark-mode table.data th {
         background: #0B132B !important;
+        border-bottom-color: #1E3A5F !important;
+        color: #FBBF24 !important;
     }
 
-    /* STATUS BADGE */
+    html.dark table.data td,
+    html.dark-mode table.data td {
+        background: transparent !important;
+        border-bottom-color: rgba(30, 58, 95, 0.5) !important;
+        color: #E2E8F0 !important;
+    }
+
+    html.dark .empty-box-siswa,
+    html.dark-mode .empty-box-siswa {
+        background: #101B30 !important;
+        color: #94A3B8 !important;
+    }
+
+    /* STATUS PILL ROUNDED */
     .status {
         display: inline-flex;
         align-items: center;
-        padding: 5px 11px;
+        justify-content: center;
+        padding: 5px 14px;
         border-radius: 999px;
         font-size: 11px;
         font-weight: 700;
@@ -395,7 +415,7 @@ if ($stmtTransaksi) {
     }
 
     .status.dipinjam {
-        background: rgba(37, 99, 235, 0.10);
+        background: rgba(37, 99, 235, 0.12);
         color: #1D4ED8;
     }
 
@@ -418,7 +438,7 @@ if ($stmtTransaksi) {
 
     html.dark .status.dipinjam,
     html.dark-mode .status.dipinjam {
-        background: rgba(56, 189, 248, 0.15);
+        background: rgba(56, 189, 248, 0.18);
         color: #7DD3FC;
     }
 
@@ -426,7 +446,7 @@ if ($stmtTransaksi) {
     html.dark-mode .status.kembali,
     html.dark .status.dikembalikan,
     html.dark-mode .status.dikembalikan {
-        background: rgba(34, 197, 94, 0.15);
+        background: rgba(34, 197, 94, 0.18);
         color: #86EFAC;
     }
 
@@ -438,9 +458,9 @@ if ($stmtTransaksi) {
         color: #FCD34D;
     }
 
-    /* FOOTER NAVY TEMA GELAP PERSIS FOTO 2 */
+    /* FOOTER NAVY GELAP SESUAI FOTO 4 */
     .site-footer-navy {
-        background: #142844;
+        background: #14233C;
         color: #EAF0F7;
         margin-top: auto;
         border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -473,7 +493,7 @@ if ($stmtTransaksi) {
         padding: 0 18px;
         border-radius: 10px;
         background: #FFFFFF;
-        color: #142844 !important;
+        color: #14233C !important;
         font-size: 13px;
         font-weight: 700;
         text-decoration: none;
@@ -482,8 +502,8 @@ if ($stmtTransaksi) {
 
     html.dark .site-footer-navy,
     html.dark-mode .site-footer-navy {
-        background: #16284a !important;
-        border-top: 1px solid #1E293B !important;
+        background: #14233C !important;
+        border-top: 1px solid #1E3A5F !important;
     }
     </style>
 </head>
@@ -540,7 +560,7 @@ if ($stmtTransaksi) {
         <!-- Kartu Statistik -->
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:18px; margin-bottom:28px;">
 
-            <div class="stat-card" style="border-radius:18px; padding:22px;">
+            <div class="stat-card" style="border-radius:18px; padding:22px; border-top:3px solid #2563EB;">
                 <div class="stat-card-label" style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">
                     Buku Dipinjam
                 </div>
@@ -552,7 +572,7 @@ if ($stmtTransaksi) {
                 </div>
             </div>
 
-            <div class="stat-card" style="border-radius:18px; padding:22px;">
+            <div class="stat-card" style="border-radius:18px; padding:22px; border-top:3px solid #EA580C;">
                 <div class="stat-card-label" style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">
                     Riwayat Peminjaman
                 </div>
@@ -564,11 +584,11 @@ if ($stmtTransaksi) {
                 </div>
             </div>
 
-            <div class="stat-card" style="border-radius:18px; padding:22px;">
+            <div class="stat-card" style="border-radius:18px; padding:22px; border-top:3px solid #F59E0B;">
                 <div class="stat-card-label" style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">
                     Kunjungan Menunggu
                 </div>
-                <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px;">
+                <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px; color:#F59E0B;">
                     <?= $kunjunganMenunggu; ?>
                 </div>
                 <div style="font-size:12px; color:var(--muted); margin-top:4px;">
@@ -658,7 +678,7 @@ if ($stmtTransaksi) {
                     <tbody>
                         <?php if (empty($transaksiTerakhir)): ?>
                             <tr>
-                                <td colspan="4" class="empty-note" style="text-align:center; padding:32px 16px; font-weight:600;">
+                                <td colspan="4" class="empty-box-siswa" style="text-align:center; padding:38px 16px; font-weight:600; font-size:13px;">
                                     Belum ada transaksi peminjaman. Jelajahi katalog untuk menemukan bacaan favoritmu!
                                 </td>
                             </tr>
@@ -690,7 +710,7 @@ if ($stmtTransaksi) {
 
     </main>
 
-    <!-- FOOTER NAVY (SESUAI FOTO 2) -->
+    <!-- FOOTER NAVY SELARAS TABEL & FOOTER ADMIN (FOTO 4) -->
     <footer class="site-footer site-footer-navy" style="padding-top:45px;">
 
         <div class="container footer-navy-grid">
