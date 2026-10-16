@@ -125,7 +125,46 @@ function skaju_siswa_aktif($nama, $aktif)
 
         <!-- ACTION -->
 
-        <div class="header-actions">
+        <div class="header-actions" style="display: flex; align-items: center; gap: 10px;">
+
+            <!-- IKON NOTIFIKASI -->
+            <a
+                href="notifiksi-siswa.php"
+                aria-label="Pusat Notifikasi"
+                style="
+                    width: 38px !important;
+                    height: 38px !important;
+                    min-width: 38px !important;
+                    min-height: 38px !important;
+                    border-radius: 50% !important;
+                    background: #ffffff !important;
+                    color: #1E3A5F !important;
+                    border: 1px solid #dbeafe !important;
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    cursor: pointer !important;
+                    position: relative !important;
+                    text-decoration: none !important;
+                    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+                "
+                title="Notifikasi"
+            >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span style="
+                    position: absolute;
+                    top: 6px;
+                    right: 6px;
+                    width: 8px;
+                    height: 8px;
+                    background-color: #dc2626;
+                    border-radius: 50%;
+                    border: 1px solid #ffffff;
+                "></span>
+            </a>
 
             <a
                 href="dashboard_siswa.php"
@@ -218,6 +257,10 @@ function skaju_siswa_aktif($nama, $aktif)
 
             <a href="kunjungan-siswa.php">
                 Kunjungan
+            </a>
+
+            <a href="notifiksi-siswa.php">
+                Notifikasi
             </a>
 
             <a href="logout.php">
@@ -379,6 +422,12 @@ function skaju_siswa_aktif($nama, $aktif)
         border-color: #38bdf8 !important;
     }
 
+    .dark a[aria-label="Pusat Notifikasi"] {
+        background: #1E293B !important;
+        color: #38bdf8 !important;
+        border-color: #334155 !important;
+    }
+
 
     /* =====================================================
        MOBILE MENU
@@ -437,4 +486,3 @@ function skaju_siswa_aktif($nama, $aktif)
     });
 
 </script>
-        
