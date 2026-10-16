@@ -1,9 +1,9 @@
 <?php
 session_start();
 require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/helper_notif.php';
 
 // Auto-migrasi: pastikan kolom user.status mendukung 'pending' (menunggu ACC admin).
-// Dijalankan idempoten agar instalasi lama (enum aktif/nonaktif) tetap bisa pakai fitur ACC.
 $cekStatus = @mysqli_query($conn, "SHOW COLUMNS FROM user LIKE 'status'");
 if ($cekStatus && ($colStatus = mysqli_fetch_assoc($cekStatus))) {
     $tipeStatus = strtolower($colStatus['Type'] ?? '');
@@ -24,6 +24,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->bind_param("i", $userID);
             $stmt->execute();
             $stmt->close();
+
+            // Kirim notifikasi akun disetujui
+            kirimNotifikasi($conn, $userID, 'Akun Disetujui', 'Akun perpustakaan kamu sudah diverifikasi oleh admin. Sekarang kamu bisa masuk dan meminjam buku.', 'success');
+
             header("Location: admin-anggota.php?acc=disetujui");
             exit;
         }
@@ -34,6 +38,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->bind_param("i", $userID);
             $stmt->execute();
             $stmt->close();
+
+            // Kirim notifikasi akun ditolak
+            kirimNotifikasi($conn, $userID, 'Pendaftaran Ditolak', 'Mohon maaf, pendaftaran akun perpustakaan kamu belum dapat disetujui oleh admin.', 'danger');
+
             header("Location: admin-anggota.php?acc=ditolak");
             exit;
         }
@@ -100,9 +108,8 @@ foreach ($anggotaList as $agtHitung) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- CSS Kustom Skaju Murni -->
     <link rel="stylesheet" href="style-skaju-murni.css">
+    
     <script>
         if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
@@ -110,6 +117,7 @@ foreach ($anggotaList as $agtHitung) {
             document.documentElement.classList.remove('dark');
         }
     </script>
+    
     <style>
         :root {
             --bg-body: #f0f6ff;
@@ -143,35 +151,40 @@ foreach ($anggotaList as $agtHitung) {
             background: rgba(255, 255, 255, 0.9) !important;
             border-bottom: 1px solid var(--line) !important;
         }
+
         .dark .site-header {
             background: rgba(30, 41, 59, 0.9) !important;
         }
 
-        /* Navigasi & Menu Aktif */
         .main-nav a {
             padding: 6px 12px;
             border-radius: 8px;
             transition: all 0.2s ease;
         }
+
         .main-nav a:hover {
             color: #B45309;
             background: rgba(250, 204, 21, 0.15);
         }
+
         .dark .main-nav a:hover {
             color: var(--yellow-accent) !important;
             background: rgba(250, 204, 21, 0.1) !important;
         }
-        .main-nav a.active, .main-nav a[aria-current="page"] {
+
+        .main-nav a.active, 
+        .main-nav a[aria-current="page"] {
             color: #2563eb;
             background: rgba(37, 99, 235, 0.1);
             font-weight: 700;
         }
-        .dark .main-nav a.active, .dark .main-nav a[aria-current="page"] {
+
+        .dark .main-nav a.active, 
+        .dark .main-nav a[aria-current="page"] {
             color: var(--yellow-accent) !important;
             background: rgba(250, 204, 21, 0.15) !important;
         }
 
-        /* KHUSUS MODE GELAP: Judul Utama dan Header Tabel Jadi Kuning */
         .dark h1,
         .dark h3,
         .dark .card-table-title,
@@ -193,19 +206,23 @@ foreach ($anggotaList as $agtHitung) {
             font-size: 11px;
             letter-spacing: .5px;
         }
+
         .dark table.data th {
             background: #111827 !important;
             border-bottom: 1px solid #334155 !important;
         }
+
         table.data td {
             border-bottom: 1px solid var(--line);
             color: var(--ink) !important;
         }
+
         .dark table.data td {
             background: #1e293b !important;
             color: #f1f5f9 !important;
             border-bottom: 1px solid #334155 !important;
         }
+
         .dark table.data tr:hover td {
             background: #273548 !important;
         }
@@ -229,44 +246,55 @@ foreach ($anggotaList as $agtHitung) {
             font-weight: 700;
             display: inline-block;
         }
+
         .badge-aktif {
             background: #dcfce7;
             color: #166534;
         }
+
         .dark .badge-aktif {
             background: rgba(22, 101, 52, 0.3);
             color: #4ade80;
         }
+
         .badge-pending {
             background: #fef9c3;
             color: #854d0e;
             border: 1px solid #fde047;
         }
+
         .dark .badge-pending {
             background: rgba(133, 77, 14, 0.35);
             color: #fde047;
             border-color: rgba(253, 224, 71, 0.4);
         }
+
         .badge-nonaktif {
             background: #fee2e2;
             color: #991b1b;
         }
+
         .dark .badge-nonaktif {
             background: rgba(153, 27, 27, 0.3);
             color: #f87171;
         }
-        a:focus-visible, button:focus-visible, input:focus-visible {
+
+        a:focus-visible, 
+        button:focus-visible, 
+        input:focus-visible {
             outline: 2px solid #2563eb;
             outline-offset: 2px;
         }
-        .dark a:focus-visible, .dark button:focus-visible, .dark input:focus-visible {
+
+        .dark a:focus-visible, 
+        .dark button:focus-visible, 
+        .dark input:focus-visible {
             outline-color: #facc15;
         }
     </style>
 </head>
 <body>
 
-    <!-- Tombol Toggle Mode Terang/Gelap -->
     <div style="position:fixed; top:20px; right:20px; z-index:99;">
         <button id="themeToggle" onclick="toggleTheme()" class="p-3 bg-white dark:bg-slate-800 text-blue-600 dark:text-yellow-400 border border-blue-200 dark:border-slate-700 rounded-full shadow-lg hover:scale-105 transition-all flex items-center justify-center focus:outline-none" aria-label="Toggle Mode" style="width:45px; height:45px; cursor:pointer; border-radius:50%; border:1px solid var(--line); background:var(--card-bg);">
             <svg id="sunIcon" class="hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
@@ -278,14 +306,12 @@ foreach ($anggotaList as $agtHitung) {
         </button>
     </div>
 
-    <!-- NAVBAR ADMIN KONSISTEN -->
     <?php 
     $adminNama = $username;
     $activePage = 'anggota';
     require __DIR__ . '/Navbar-admin.php'; 
     ?>
 
-    <!-- CONTENT -->
     <main id="atas" class="container" style="flex:1; padding: 36px 0;">
         
         <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap:wrap; gap:16px;">
@@ -314,11 +340,10 @@ foreach ($anggotaList as $agtHitung) {
 
         <?php if ($hitungPending > 0): ?>
         <div style="margin-bottom:16px; padding:12px 16px; border-radius:10px; font-size:13px; font-weight:600; background:#fffbeb; border:1px solid #fde047; color:#854d0e;">
-            Ada <?= $hitungPending; ?> pendaftar menunggu persetujuan (ACC). Klik tab “Menunggu ACC” lalu tekan Setujui / Tolak.
+            Ada <?= $hitungPending; ?> pendaftar menunggu persetujuan (ACC). Klik tab Menunggu ACC lalu tekan Setujui atau Tolak.
         </div>
         <?php endif; ?>
 
-        <!-- PENCARIAN & TABEL ANGGOTA -->
         <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
             
             <div style="margin-bottom: 16px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -400,13 +425,9 @@ foreach ($anggotaList as $agtHitung) {
         </div>
     </main>
 
-    <!-- FOOTER -->
     <footer class="site-footer site-footer-navy">
-
         <div class="container footer-navy-grid">
-
             <div>
-
                 <a href="#atas" class="footer-navy-brand">
                     <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
                     <span>
@@ -414,99 +435,67 @@ foreach ($anggotaList as $agtHitung) {
                         <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
                     </span>
                 </a>
-
                 <p class="footer-navy-desc">
-                    Perpustakaan digital sekolah untuk
-                    menemukan koleksi buku, informasi,
-                    dan kegiatan literasi.
+                    Perpustakaan digital sekolah untuk menemukan koleksi buku, informasi, dan kegiatan literasi.
                 </p>
-
                 <ul class="footer-navy-list">
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
                     </li>
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
                     </li>
-
                 </ul>
-
             </div>
 
-
             <nav aria-label="Layanan perpustakaan">
-
                 <h2 class="footer-navy-heading">Layanan</h2>
-
                 <ul class="footer-navy-list">
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span>Maksimal 3 buku selama 7 hari</span>
                     </li>
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span>Verifikasi dengan kartu pelajar</span>
                     </li>
-
                     <li>
                         <a href="admin-transaksi.php" class="footer-navy-link">Kelola transaksi</a>
                     </li>
-
                     <li>
                         <a href="admin-anggota.php" class="footer-navy-link">Data anggota</a>
                     </li>
-
                 </ul>
-
             </nav>
 
-
             <nav aria-label="Tautan cepat">
-
                 <h2 class="footer-navy-heading">Tautan</h2>
-
                 <ul class="footer-navy-list">
-
                     <li>
                         <a href="dashboard_admin.php" class="footer-navy-link">Dashboard</a>
                     </li>
-
                     <li>
                         <a href="admin-buku.php" class="footer-navy-link">Kelola buku</a>
                     </li>
-
                     <li>
                         <a href="katalog.php" class="footer-navy-link">Katalog buku</a>
                     </li>
-
                     <li>
                         <a href="index.php" class="footer-navy-link">Beranda</a>
                     </li>
-
                 </ul>
-
             </nav>
-
         </div>
 
-
         <div class="container footer-navy-bottom">
-
             <div>
                 <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
                 <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
             </div>
-
-            <a href="#atas" class="footer-navy-top">Kembali ke atas</a>
-
+            <a href="#atas" class="footer-navy-top">Kembali ke atas &uarr;</a>
         </div>
-
     </footer>
 
     <script>
@@ -529,7 +518,6 @@ foreach ($anggotaList as $agtHitung) {
             });
             if (btn) btn.style.opacity = '1';
             filterTabelAnggota();
-            // Dukung deep-link ?filter=pending dari dashboard.
             try {
                 const url = new URL(window.location.href);
                 url.searchParams.set('filter', status);
