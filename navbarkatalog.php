@@ -235,63 +235,51 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
 }
 
 /* =========================================================
-   SAAT DARK MODE AKTIF: KUNCI WARNA IDENTIK DENGAN NAVBARUSER & INDEX
+   SAAT DARK MODE AKTIF: IDENTIK PERSIS DENGAN NAVBAR-SISWA.PHP
 ========================================================= */
-html.dark-mode .topbar,
-html.dark .topbar {
-    background: #0052b4 !important;
-    color: #ffffff !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
-}
-
-html.dark-mode .topbar-sub,
-html.dark .topbar-sub {
-    color: #e0f2fe !important;
-}
-
-html.dark-mode .site-header,
-html.dark .site-header {
+html.dark .site-header,
+html.dark-mode .site-header {
     background: rgba(15, 23, 42, 0.96) !important;
     border-bottom: 1px solid #334155 !important;
 }
 
-html.dark-mode .brand-title,
-html.dark .brand-title {
+html.dark .brand-title,
+html.dark-mode .brand-title {
     color: #F1F5F9 !important;
 }
 
-html.dark-mode .brand-sub,
-html.dark .brand-sub {
+html.dark .brand-sub,
+html.dark-mode .brand-sub {
     color: #94A3B8 !important;
 }
 
-html.dark-mode .main-nav a,
-html.dark .main-nav a {
+html.dark .main-nav a,
+html.dark-mode .main-nav a {
     color: #CBD5E1 !important;
 }
 
-html.dark-mode .main-nav a:hover,
-html.dark .main-nav a:hover {
+html.dark .main-nav a:hover,
+html.dark-mode .main-nav a:hover {
     color: #38BDF8 !important;
     background: rgba(56, 189, 248, 0.12) !important;
 }
 
-html.dark-mode .main-nav a.active,
-html.dark-mode .main-nav a[aria-current="page"],
 html.dark .main-nav a.active,
-html.dark .main-nav a[aria-current="page"] {
+html.dark .main-nav a[aria-current="page"],
+html.dark-mode .main-nav a.active,
+html.dark-mode .main-nav a[aria-current="page"] {
     color: #38BDF8 !important;
     background: rgba(56, 189, 248, 0.15) !important;
     font-weight: 700 !important;
 }
 
-html.dark-mode .profile-name,
-html.dark .profile-name {
+html.dark .profile-name,
+html.dark-mode .profile-name {
     color: #F1F5F9 !important;
 }
 
-html.dark-mode .profile-arrow,
-html.dark .profile-arrow {
+html.dark .profile-arrow,
+html.dark-mode .profile-arrow {
     color: #94A3B8 !important;
 }
 
