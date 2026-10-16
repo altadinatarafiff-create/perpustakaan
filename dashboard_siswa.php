@@ -159,781 +159,458 @@ if ($stmtTransaksi) {
     <link rel="stylesheet" href="style-skaju-murni.css">
 
     <script>
-        if (
-            localStorage.theme === 'dark' ||
-            (
-                !('theme' in localStorage) &&
-                window.matchMedia('(prefers-color-scheme: dark)').matches
-            )
-        ) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark-mode');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark-mode');
+            }
+        })();
     </script>
 
-   <style>
-:root {
-    --bg-body: #f0f6ff;
-    --card-bg: #ffffff;
-    --ink: #0f172a;
-    --muted: #64748b;
-    --line: #dbeafe;
-    --primary: #2563eb;
-    --primary-soft: rgba(37, 99, 235, 0.08);
-    --yellow-accent: #2563eb;
-}
-
-.dark {
-    --bg-body: #0f172a;
-    --card-bg: #1e293b;
-    --ink: #f1f5f9;
-    --muted: #94a3b8;
-    --line: #334155;
-    --primary: #38bdf8;
-    --primary-soft: rgba(56, 189, 248, 0.10);
-    --yellow-accent: #38bdf8;
-}
-
-
-/* =========================================================
-   BODY
-========================================================= */
-
-body {
-    background: var(--bg-body) !important;
-    color: var(--ink) !important;
-    font-family: var(--font-body);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    transition:
-        background-color 0.3s ease,
-        color 0.3s ease;
-}
-
-
-/* =========================================================
-   NAVBAR
-========================================================= */
-
-.site-header {
-    background: rgba(255, 255, 255, 0.9) !important;
-    border-bottom: 1px solid var(--line) !important;
-    transition: background 0.3s ease, border-color 0.3s ease;
-}
-
-.dark .site-header {
-    background: rgba(30, 41, 59, 0.9) !important;
-}
-
-
-/* Nav biasa */
-.main-nav a {
-    padding: 6px 12px;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-}
-
-
-/* Hover light */
-.main-nav a:hover {
-    color: #2563eb !important;
-    background: rgba(37, 99, 235, 0.08);
-}
-
-
-/* Active light */
-.main-nav a.active,
-.main-nav a[aria-current="page"] {
-    color: #2563eb !important;
-    background: rgba(37, 99, 235, 0.10);
-    font-weight: 700;
-}
-
-
-/* Dark navbar */
-.dark .main-nav a {
-    color: #94a3b8 !important;
-}
-
-.dark .main-nav a:hover,
-.dark .main-nav a.active,
-.dark .main-nav a[aria-current="page"] {
-    color: #38bdf8 !important;
-    background: rgba(56, 189, 248, 0.10) !important;
-}
-
-
-/* =========================================================
-   JUDUL
-========================================================= */
-
-h1,
-h2,
-h3 {
-    color: var(--ink);
-}
-
-.dark h1,
-.dark h3 {
-    color: var(--yellow-accent);
-}
-
-
-/* =========================================================
-   THEME TOGGLE
-========================================================= */
-
-.theme-toggle {
-    position: fixed;
-    top: 92px;
-    right: 24px;
-    z-index: 100;
-
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-
-    min-height: 44px;
-    padding: 0 15px;
-
-    border: 1px solid var(--line);
-    border-radius: 999px;
-
-    background: var(--card-bg);
-    color: var(--ink);
-
-    box-shadow:
-        0 8px 22px rgba(15, 23, 42, 0.12);
-
-    font: 600 12px/1 var(--font-body);
-
-    cursor: pointer;
-
-    transition:
-        background-color 0.25s ease,
-        color 0.25s ease,
-        border-color 0.25s ease,
-        box-shadow 0.25s ease,
-        transform 0.25s ease;
-}
-
-.theme-toggle:hover {
-    transform: translateY(-2px);
-
-    box-shadow:
-        0 12px 26px rgba(37, 99, 235, 0.18);
-
-    border-color: #93c5fd;
-}
-
-.theme-toggle:focus-visible {
-    outline: 3px solid rgba(59, 130, 246, 0.35);
-    outline-offset: 3px;
-}
-
-.theme-icon {
-    width: 18px;
-    height: 18px;
-    flex: 0 0 18px;
-}
-
-#sunIcon {
-    display: none;
-}
-
-.dark #moonIcon {
-    display: none;
-}
-
-.dark #sunIcon {
-    display: block;
-}
-
-.dark .theme-toggle {
-    color: #38bdf8;
-    border-color: #475569;
-    background: #1e293b;
-}
-
-
-/* =========================================================
-   WELCOME SISWA
-========================================================= */
-
-.student-welcome {
-    background: linear-gradient(
-        120deg,
-        #2563eb,
-        #38bdf8
-    );
-
-    border-radius: 18px;
-    padding: 24px 28px;
-
-    color: white;
-
-    margin-bottom: 28px;
-
-    box-shadow:
-        0 12px 30px -12px rgba(37, 99, 235, 0.35);
-
-    position: relative;
-    overflow: hidden;
-}
-
-
-/* efek halus */
-.student-welcome::after {
-    content: "";
-    position: absolute;
-    width: 180px;
-    height: 180px;
-    right: -60px;
-    top: -80px;
-
-    border-radius: 50%;
-
-    background: rgba(255, 255, 255, 0.08);
-}
-
-
-.student-welcome h2 {
-    font-family: var(--font-display);
-    font-size: 22px;
-    font-weight: 800;
-    margin-bottom: 6px;
-    color: #ffffff !important;
-}
-
-.student-welcome p {
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.88);
-    line-height: 1.7;
-    margin: 0;
-}
-
-.student-welcome .welcome-date {
-    display: inline-block;
-
-    margin-top: 14px;
-    padding: 7px 11px;
-
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(255, 255, 255, 0.12);
-
-    border-radius: 8px;
-
-    font-size: 12px;
-}
-
-
-/* =========================================================
-   STATISTIC CARDS
-========================================================= */
-
-.stat-card,
-.card-table {
-    background: var(--card-bg) !important;
-    border-color: var(--line) !important;
-    color: var(--ink) !important;
-
-    transition:
-        background-color 0.3s ease,
-        border-color 0.3s ease,
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-
-/* Card statistik hover */
-.stat-card:hover {
-    transform: translateY(-2px);
-
-    box-shadow:
-        0 12px 28px -10px rgba(15, 23, 42, 0.10) !important;
-}
-
-
-/* angka */
-.stat-card div[style*="font-family"] {
-    color: var(--ink) !important;
-}
-
-
-/* label */
-.stat-card div[style*="font-size: 11px"],
-.stat-card div[style*="font-size: 12px"] {
-    color: var(--muted) !important;
-}
-
-
-/* =========================================================
-   AKSES CEPAT
-========================================================= */
-
-.student-shortcuts {
-    display: grid;
-    grid-template-columns:
-        repeat(auto-fit, minmax(190px, 1fr));
-
-    gap: 16px;
-    margin-bottom: 28px;
-}
-
-
-.shortcut-link {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-
-    padding: 18px;
-
-    background: var(--card-bg);
-
-    border: 1px solid var(--line);
-    border-radius: 14px;
-
-    text-decoration: none;
-    color: var(--ink) !important;
-
-    transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease,
-        border-color 0.2s ease;
-}
-
-
-.shortcut-link:hover {
-    transform: translateY(-3px);
-
-    border-color: #93c5fd;
-
-    box-shadow:
-        0 10px 24px -10px rgba(37, 99, 235, 0.25);
-}
-
-
-/* icon */
-.shortcut-icon {
-    width: 43px;
-    height: 43px;
-
-    flex-shrink: 0;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    background: #eff6ff;
-    color: #2563eb;
-
-    border-radius: 12px;
-
-    font-size: 21px;
-}
-
-
-.dark .shortcut-icon {
-    background: #263d59;
-    color: #7dd3fc;
-}
-
-
-/* teks shortcut */
-.shortcut-link strong {
-    display: block;
-
-    font-size: 13px;
-    margin-bottom: 4px;
-
-    color: var(--ink);
-}
-
-.shortcut-link small {
-    color: var(--muted);
-    font-size: 11px;
-}
-
-
-/* =========================================================
-   TABLE
-========================================================= */
-
-.table-wrap {
-    border-color: var(--line) !important;
-}
-
-table.data {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-table.data th {
-    background: rgba(0, 0, 0, 0.02);
-
-    color: var(--muted);
-
-    border-bottom: 1px solid var(--line);
-
-    text-transform: uppercase;
-
-    font-size: 11px;
-    font-weight: 700;
-
-    letter-spacing: 0.5px;
-}
-
-table.data td {
-    border-bottom: 1px solid var(--line);
-    color: var(--ink) !important;
-
-    font-size: 13px;
-}
-
-table.data tr:hover td {
-    background: rgba(37, 99, 235, 0.025);
-}
-
-
-/* Dark table */
-.dark table.data th {
-    background: #111827 !important;
-    color: #94a3b8 !important;
-    border-bottom: 1px solid #334155 !important;
-}
-
-.dark table.data td {
-    background: #1e293b !important;
-    color: #f1f5f9 !important;
-    border-bottom: 1px solid #334155 !important;
-}
-
-.dark table.data tr:hover td {
-    background: #273548 !important;
-}
-
-
-/* =========================================================
-   STATUS PEMINJAMAN
-========================================================= */
-
-.status {
-    display: inline-flex;
-    align-items: center;
-
-    padding: 5px 9px;
-
-    border-radius: 999px;
-
-    font-size: 11px;
-    font-weight: 700;
-}
-
-
-/* dipinjam */
-.status.dipinjam {
-    background: #dbeafe;
-    color: #1d4ed8;
-}
-
-
-/* dikembalikan */
-.status.dikembalikan {
-    background: #dcfce7;
-    color: #15803d;
-}
-
-
-/* menunggu */
-.status.menunggu {
-    background: #fef3c7;
-    color: #b45309;
-}
-
-
-/* dark */
-.dark .status.dipinjam {
-    background: rgba(59, 130, 246, 0.15);
-    color: #60a5fa;
-}
-
-.dark .status.dikembalikan {
-    background: rgba(34, 197, 94, 0.15);
-    color: #4ade80;
-}
-
-.dark .status.menunggu {
-    background: rgba(245, 158, 11, 0.15);
-    color: #fbbf24;
-}
-
-
-/* =========================================================
-   EMPTY STATE
-========================================================= */
-
-.empty-state {
-    text-align: center;
-    padding: 30px 15px !important;
-    color: var(--muted) !important;
-}
-
-
-/* =========================================================
-   FOOTER
-========================================================= */
-
-.site-footer {
-    background: var(--card-bg) !important;
-    border-top: 1px solid var(--line) !important;
-
-    transition:
-        background-color 0.3s ease,
-        border-color 0.3s ease;
-}
-
-.dark .site-footer {
-    background: #1e293b !important;
-    border-top-color: #334155 !important;
-}
-
-
-/* =========================================================
-   RESPONSIVE
-========================================================= */
-
-@media (max-width: 768px) {
-
-    .theme-toggle {
-        top: 82px;
-        right: 14px;
-
-        min-height: 40px;
-        padding: 0 12px;
-        gap: 7px;
+    <style>
+    :root {
+        --bg-body: #FFFDF7;
+        --card-bg: #FFFFFF;
+        --ink: #17233C;
+        --muted: #64748B;
+        --line: #E2E8F0;
+        --primary: #2563EB;
+        --primary-soft: rgba(37, 99, 235, 0.08);
+        --font-body: 'Inter', sans-serif;
+        --font-display: 'Plus Jakarta Sans', sans-serif;
     }
 
-    .theme-label {
-        font-size: 11px;
+    /* TEMA GELAP SELARAS DENGAN DASHBOARD ADMIN */
+    html.dark,
+    html.dark-mode {
+        --bg-body: #0B132B;
+        --card-bg: #111C44;
+        --ink: #F1F5F9;
+        --muted: #94A3B8;
+        --line: #1E293B;
+        --primary: #38BDF8;
+        --primary-soft: rgba(56, 189, 248, 0.12);
     }
 
-    main.container {
-        padding-top: 24px !important;
+    body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-body) !important;
+        color: var(--ink) !important;
+        font-family: var(--font-body);
+        transition: background-color 0.3s ease, color 0.3s ease;
     }
 
+    /* LIGHT MODE GRADASI LEMBUT ALA LANDING */
+    html:not(.dark) body {
+        background:
+            radial-gradient(circle at 5% 10%, rgba(255, 214, 0, 0.14), transparent 28%),
+            radial-gradient(circle at 95% 85%, rgba(37, 99, 235, 0.08), transparent 30%),
+            linear-gradient(180deg, #FFFDF7 0%, #F4F8FD 100%) !important;
+    }
+
+    /* CARD BASE */
+    .stat-card,
+    .card-table,
+    .shortcut-link,
+    .date-badge {
+        background: var(--card-bg) !important;
+        border: 1px solid var(--line) !important;
+        color: var(--ink) !important;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-card:hover,
+    .shortcut-link:hover {
+        transform: translateY(-3px);
+        border-color: #93C5FD !important;
+        box-shadow: 0 12px 28px -8px rgba(37, 99, 235, 0.18) !important;
+    }
+
+    /* WELCOME BANNER */
     .student-welcome {
-        padding: 21px;
+        background: linear-gradient(135deg, #1E3A5F 0%, #1D4ED8 50%, #0284C7 100%);
+        border-radius: 20px;
+        padding: 28px 32px;
+        color: #FFFFFF;
+        margin-bottom: 28px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 14px 34px -10px rgba(29, 78, 216, 0.35);
+        border-top: 3px solid #FBBF24;
+    }
+
+    .student-welcome::after {
+        content: "";
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        right: -60px;
+        top: -80px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 70%);
+        pointer-events: none;
     }
 
     .student-welcome h2 {
-        font-size: 20px;
+        font-family: var(--font-display);
+        font-size: 24px;
+        font-weight: 800;
+        margin: 0 0 8px;
+        color: #FFFFFF !important;
+        letter-spacing: -0.5px;
     }
 
-    .card-table {
-        padding: 16px !important;
+    .student-welcome p {
+        font-size: 13px;
+        color: #DBEAFE;
+        line-height: 1.7;
+        margin: 0;
+        max-width: 620px;
     }
-}
 
+    .student-welcome .welcome-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+        padding: 6px 14px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #F8FAFC;
+        letter-spacing: 0.3px;
+    }
 
-@media (max-width: 600px) {
-
+    /* SHORTCUTS */
     .student-shortcuts {
-        grid-template-columns: 1fr;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-bottom: 28px;
     }
 
-    .stat-card {
-        padding: 20px !important;
+    .shortcut-link {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 18px 20px;
+        border-radius: 16px;
+        text-decoration: none;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.03);
+    }
+
+    .shortcut-icon {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #EFF6FF;
+        color: #2563EB;
+        border-radius: 12px;
+    }
+
+    html.dark .shortcut-icon,
+    html.dark-mode .shortcut-icon {
+        background: #1E293B;
+        color: #38BDF8;
+    }
+
+    /* TABEL DATA */
+    .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 14px;
     }
 
     table.data {
-        min-width: 600px;
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
     }
 
-    .table-wrap {
-        overflow-x: auto;
+    table.data th {
+        background: rgba(15, 23, 42, 0.03);
+        color: var(--muted);
+        border-bottom: 1px solid var(--line);
+        padding: 14px 16px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
     }
-}
-</style>
 
+    table.data td {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+        color: var(--ink);
+    }
+
+    table.data tr:last-child td {
+        border-bottom: 0;
+    }
+
+    html.dark table.data th,
+    html.dark-mode table.data th {
+        background: #0B132B !important;
+        color: #94A3B8 !important;
+    }
+
+    /* STATUS BADGE */
+    .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .status.dipinjam {
+        background: rgba(37, 99, 235, 0.10);
+        color: #1D4ED8;
+    }
+
+    .status.kembali,
+    .status.dikembalikan {
+        background: rgba(22, 163, 74, 0.12);
+        color: #15803D;
+    }
+
+    .status.pending,
+    .status.menunggu {
+        background: rgba(245, 158, 11, 0.14);
+        color: #B45309;
+    }
+
+    .status.ditolak {
+        background: rgba(220, 38, 38, 0.12);
+        color: #DC2626;
+    }
+
+    html.dark .status.dipinjam,
+    html.dark-mode .status.dipinjam {
+        background: rgba(56, 189, 248, 0.15);
+        color: #7DD3FC;
+    }
+
+    html.dark .status.kembali,
+    html.dark-mode .status.kembali,
+    html.dark .status.dikembalikan,
+    html.dark-mode .status.dikembalikan {
+        background: rgba(34, 197, 94, 0.15);
+        color: #86EFAC;
+    }
+
+    html.dark .status.pending,
+    html.dark-mode .status.pending,
+    html.dark .status.menunggu,
+    html.dark-mode .status.menunggu {
+        background: rgba(245, 158, 11, 0.18);
+        color: #FCD34D;
+    }
+
+    html.dark .status.ditolak,
+    html.dark-mode .status.ditolak {
+        background: rgba(239, 68, 68, 0.18);
+        color: #FCA5A5;
+    }
+
+    /* FOOTER NAVY SELARAS INDEX */
+    .site-footer-navy {
+        background: #142844;
+        color: #EAF0F7;
+        margin-top: auto;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    html.dark .site-footer-navy,
+    html.dark-mode .site-footer-navy {
+        background: #0B132B !important;
+        border-top: 1px solid #1E293B !important;
+    }
+    </style>
 </head>
 
 <body>
 
-    <!-- Tombol Tema -->
-    <button
-        type="button"
-        id="themeToggle"
-        class="theme-toggle"
-        onclick="toggleTheme()"
-        aria-label="Aktifkan tema gelap"
-        title="Ganti tema">
-        <svg id="moonIcon" class="theme-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M20.35 15.35A9 9 0 0 1 8.65 3.65 9 9 0 1 0 20.35 15.35Z"
-                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <svg id="sunIcon" class="theme-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/>
-            <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2.5 12h2M19.5 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"
-                stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-        <span id="themeLabel" class="theme-label">Mode Gelap</span>
-    </button>
-
     <?php
     $siswaNama = $username;
     $activePage = 'dashboard';
-
-    /*
-     * Pastikan nama file navbar sesuai dengan
-     * file navbar siswa yang kamu miliki.
-     */
     require __DIR__ . '/Navbar-siswa.php';
     ?>
 
-    <main id="atas" class="container" style="flex:1; padding:36px 0;">
+    <main id="atas" class="container" style="flex:1; padding:32px 16px;">
 
-        <!-- Judul Dashboard -->
-        <div style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
+        <!-- Header Dashboard -->
+        <div style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px;">
             <div>
-                <h1 style="font-family:var(--font-display); font-size:26px; font-weight:800; letter-spacing:-0.5px;">
+                <h1 style="font-family:var(--font-display); font-size:26px; font-weight:800; letter-spacing:-0.5px; margin:0 0 6px;">
                     Dashboard Siswa
                 </h1>
 
-                <p style="color:var(--muted); font-size:13px; margin-top:4px;">
+                <p style="color:var(--muted); font-size:13px; margin:0;">
                     Ruang belajar dan informasi peminjaman Perpustakaan Skaju.
                 </p>
             </div>
 
-            <div style="background:var(--card-bg); border:1px solid var(--line); padding:8px 16px; border-radius:10px; font-size:13px; font-weight:600;">
-                📅 <?= date('d M Y'); ?>
+            <div class="date-badge" style="display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border-radius:12px; font-size:12px; font-weight:700;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span><?= date('d M Y'); ?></span>
             </div>
         </div>
 
-        <!-- Sapaan Siswa -->
+        <!-- Banner Sapaan -->
         <section class="student-welcome">
             <h2>
-                Halo, <?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?>! 👋
+                Halo, <?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?>!
             </h2>
 
             <p>
-                Selamat datang di Perpustakaan Skaju.
-                Yuk, temukan bacaan baru dan pantau aktivitas peminjaman bukumu di sini.
+                Selamat datang di Perpustakaan Digital SMK Negeri 7 Batam.
+                Yuk, temukan buku favoritmu dan pantau aktivitas sirkulasi belajarmu di sini.
             </p>
 
-            <span class="welcome-date">
-                📚 Semangat membaca dan belajar!
-            </span>
+            <div class="welcome-tag">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+                <span>Semangat membaca dan terus berkarya</span>
+            </div>
         </section>
 
         <!-- Kartu Statistik -->
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:20px; margin-bottom:28px;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:18px; margin-bottom:28px;">
 
-            <div class="stat-card" style="border:1px solid var(--line); border-radius:16px; padding:24px; box-shadow:0 10px 25px -5px rgba(15,23,42,0.03);">
-                <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;">
+            <div class="stat-card" style="border-radius:18px; padding:22px; position:relative; overflow:hidden;">
+                <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">
                     Buku Dipinjam
                 </div>
-
-                <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:10px;">
+                <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px; color:var(--primary);">
                     <?= $bukuDipinjam; ?>
                 </div>
-
-                <div style="font-size:12px; color:var(--muted); margin-top:6px;">
+                <div style="font-size:12px; color:var(--muted); margin-top:4px;">
                     Peminjaman yang masih aktif
                 </div>
             </div>
 
-            <div class="stat-card" style="border:1px solid var(--line); border-radius:16px; padding:24px; box-shadow:0 10px 25px -5px rgba(15,23,42,0.03);">
-                <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;">
+            <div class="stat-card" style="border-radius:18px; padding:22px;">
+                <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">
                     Riwayat Peminjaman
                 </div>
-
-                <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:10px;">
+                <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px;">
                     <?= $totalRiwayat; ?>
                 </div>
-
-                <div style="font-size:12px; color:var(--muted); margin-top:6px;">
-                    Total transaksi peminjamanmu
+                <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+                    Total transaksi yang pernah tercatat
                 </div>
             </div>
 
-            <div class="stat-card" style="border:1px solid var(--line); border-radius:16px; padding:24px; box-shadow:0 10px 25px -5px rgba(15,23,42,0.03); position:relative; overflow:hidden;">
-                <div style="position:absolute; top:0; left:0; width:4px; height:100%; background:#d97706;"></div>
-
-                <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;">
+            <div class="stat-card" style="border-radius:18px; padding:22px; border-top:3px solid #F59E0B !important;">
+                <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">
                     Kunjungan Menunggu
                 </div>
-
-                <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:10px; color:#d97706;">
+                <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px; color:#F59E0B;">
                     <?= $kunjunganMenunggu; ?>
                 </div>
-
-                <div style="font-size:12px; color:var(--muted); margin-top:6px;">
-                    Pengajuan yang belum diproses
+                <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+                    Pengajuan yang menunggu konfirmasi
                 </div>
             </div>
 
         </div>
 
-        <!-- Menu Pintasan -->
-        <div style="margin-bottom:15px;">
-            <h3 style="font-family:var(--font-display); font-size:17px; font-weight:700;">
+        <!-- Menu Pintasan Cepat -->
+        <div style="margin-bottom:14px;">
+            <h3 style="font-family:var(--font-display); font-size:17px; font-weight:800; margin:0 0 4px;">
                 Akses Cepat
             </h3>
-
-            <p style="font-size:12px; color:var(--muted); margin-top:4px;">
-                Akses menu perpustakaan yang kamu butuhkan.
+            <p style="font-size:12px; color:var(--muted); margin:0;">
+                Pilih menu sirkulasi buku yang ingin kamu tuju.
             </p>
         </div>
 
         <div class="student-shortcuts">
 
             <a href="peminjaman-siswa.php" class="shortcut-link">
-                <div class="shortcut-icon">📖</div>
+                <div class="shortcut-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                </div>
                 <div>
-                    <strong>Peminjaman Saya</strong>
-                    <small>Pantau buku yang dipinjam</small>
+                    <strong style="display:block; font-size:13px; font-weight:700; margin-bottom:2px;">Peminjaman Saya</strong>
+                    <small style="color:var(--muted); font-size:11px;">Pantau buku yang dipinjam</small>
                 </div>
             </a>
 
             <a href="riwayat-peminjaman.php" class="shortcut-link">
-                <div class="shortcut-icon">🕘</div>
+                <div class="shortcut-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </div>
                 <div>
-                    <strong>Riwayat Peminjaman</strong>
-                    <small>Lihat transaksi sebelumnya</small>
+                    <strong style="display:block; font-size:13px; font-weight:700; margin-bottom:2px;">Riwayat Peminjaman</strong>
+                    <small style="color:var(--muted); font-size:11px;">Lihat transaksi sebelumnya</small>
                 </div>
             </a>
 
             <a href="kunjungan-siswa.php" class="shortcut-link">
-                <div class="shortcut-icon">🏫</div>
+                <div class="shortcut-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                </div>
                 <div>
-                    <strong>Kunjungan Perpustakaan</strong>
-                    <small>Lihat menu kunjungan</small>
+                    <strong style="display:block; font-size:13px; font-weight:700; margin-bottom:2px;">Kunjungan Kelas</strong>
+                    <small style="color:var(--muted); font-size:11px;">Jadwalkan kunjungan baru</small>
                 </div>
             </a>
 
         </div>
 
         <!-- Tabel Peminjaman Terakhir -->
-        <div class="card-table" style="border:1px solid var(--line); border-radius:18px; padding:24px; margin-bottom:28px; box-shadow:0 10px 25px -5px rgba(15,23,42,0.03);">
+        <div class="card-table" style="border-radius:18px; padding:22px; margin-bottom:28px;">
 
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
-                <h3 style="font-family:var(--font-display); font-size:17px; font-weight:700;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+                <h3 style="font-family:var(--font-display); font-size:16px; font-weight:800; margin:0;">
                     Peminjaman Terakhir
                 </h3>
 
-                <a href="riwayat-peminjaman.php" style="font-size:13px; font-weight:600; color:#2563eb;">
-                    Lihat Riwayat &gt;&gt;
+                <a href="riwayat-peminjaman.php" style="font-size:12px; font-weight:700; color:var(--primary); text-decoration:none;">
+                    Lihat Semua &rarr;
                 </a>
             </div>
 
-            <div class="table-wrap" style="overflow-x:auto; border:1px solid var(--line); border-radius:12px;">
-                <table class="data" style="width:100%;">
+            <div class="table-wrap">
+                <table class="data">
                     <thead>
                         <tr>
-                            <th>ID</th>
+                            <th>ID Transaksi</th>
                             <th>Judul Buku</th>
                             <th>Tanggal Pinjam</th>
                             <th>Status</th>
@@ -942,32 +619,23 @@ table.data tr:hover td {
 
                     <tbody>
                         <?php if (empty($transaksiTerakhir)): ?>
-
                             <tr>
-                                <td colspan="4" class="empty-state">
-                                    Belum ada riwayat peminjaman.
-                                    Yuk, temukan buku yang ingin kamu baca!
+                                <td colspan="4" style="text-align:center; padding:32px 16px; color:var(--muted);">
+                                    Belum ada transaksi peminjaman. Jelajahi katalog untuk menemukan bacaan favoritmu!
                                 </td>
                             </tr>
-
                         <?php else: ?>
-
                             <?php foreach ($transaksiTerakhir as $trx): ?>
                                 <tr>
                                     <td>
-                                        <strong>
-                                            TRX-0<?= (int) $trx['PeminjamanID']; ?>
-                                        </strong>
+                                        <strong>TRX-<?= str_pad((int)$trx['PeminjamanID'], 4, '0', STR_PAD_LEFT); ?></strong>
                                     </td>
-
                                     <td>
                                         <?= htmlspecialchars($trx['judul'], ENT_QUOTES, 'UTF-8'); ?>
                                     </td>
-
                                     <td>
-                                        <?= htmlspecialchars($trx['tgl_pinjam'], ENT_QUOTES, 'UTF-8'); ?>
+                                        <?= date('d M Y', strtotime($trx['tgl_pinjam'])); ?>
                                     </td>
-
                                     <td>
                                         <span class="status <?= htmlspecialchars(strtolower($trx['status_peminjaman']), ENT_QUOTES, 'UTF-8'); ?>">
                                             <?= htmlspecialchars(ucfirst($trx['status_peminjaman']), ENT_QUOTES, 'UTF-8'); ?>
@@ -975,7 +643,6 @@ table.data tr:hover td {
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
-
                         <?php endif; ?>
                     </tbody>
                 </table>
@@ -985,15 +652,12 @@ table.data tr:hover td {
 
     </main>
 
-    <!-- Footer -->
-    <!-- ==================== FOOTER ==================== -->
-
-    <footer class="site-footer site-footer-navy">
+    <!-- FOOTER NAVY SELARAS DENGAN INDEX.PHP -->
+    <footer class="site-footer site-footer-navy" style="padding-top:45px;">
 
         <div class="container footer-navy-grid">
 
             <div>
-
                 <a href="#atas" class="footer-navy-brand">
                     <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
                     <span>
@@ -1003,127 +667,88 @@ table.data tr:hover td {
                 </a>
 
                 <p class="footer-navy-desc">
-                    Perpustakaan digital sekolah untuk
-                    menemukan koleksi buku, informasi,
-                    dan kegiatan literasi.
+                    Perpustakaan digital sekolah untuk menemukan koleksi buku, informasi, dan kegiatan literasi.
                 </p>
 
                 <ul class="footer-navy-list">
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
                     </li>
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
                     </li>
-
                 </ul>
-
             </div>
 
-
             <nav aria-label="Layanan perpustakaan">
-
                 <h2 class="footer-navy-heading">Layanan</h2>
-
                 <ul class="footer-navy-list">
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span>Maksimal 3 buku selama 7 hari</span>
                     </li>
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span>Verifikasi dengan kartu pelajar</span>
                     </li>
-
                     <li>
                         <a href="pilihan.php" class="footer-navy-link">Pilihan pustakawan</a>
                     </li>
-
                     <li>
                         <a href="index.php#baru" class="footer-navy-link">Buku baru per rak</a>
                     </li>
-
                 </ul>
-
             </nav>
 
-
             <nav aria-label="Tautan cepat">
-
                 <h2 class="footer-navy-heading">Tautan</h2>
-
                 <ul class="footer-navy-list">
-
                     <li>
                         <a href="index.php" class="footer-navy-link">Beranda</a>
                     </li>
-
                     <li>
                         <a href="katalog.php" class="footer-navy-link">Katalog buku</a>
                     </li>
-
                     <li>
                         <a href="riwayat-peminjaman.php" class="footer-navy-link">Riwayat peminjaman</a>
                     </li>
-
                     <li>
                         <a href="kunjungan-siswa.php" class="footer-navy-link">Kunjungan saya</a>
                     </li>
-
                 </ul>
-
             </nav>
 
         </div>
 
-
-        <div class="container footer-navy-bottom">
-
+        <div class="container footer-navy-bottom" style="margin-top:35px; padding:20px 0;">
             <div>
                 <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
                 <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
             </div>
 
-            <a href="#atas" class="footer-navy-top">Kembali ke atas ↑</a>
-
+            <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
         </div>
 
     </footer>
 
+    <!-- SCRIPT SINKRONISASI TEMA GLOBAL -->
     <script>
-        function syncThemeButton() {
-            const isDark = document.documentElement.classList.contains('dark');
-            const button = document.getElementById('themeToggle');
-            const label = document.getElementById('themeLabel');
-
-            if (!button || !label) return;
-
-            label.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
-            button.setAttribute(
-                'aria-label',
-                isDark ? 'Aktifkan tema terang' : 'Aktifkan tema gelap'
-            );
-            button.setAttribute(
-                'title',
-                isDark ? 'Beralih ke tema terang' : 'Beralih ke tema gelap'
-            );
-        }
-
         function toggleTheme() {
             const root = document.documentElement;
             const isDark = root.classList.toggle('dark');
+            root.classList.toggle('dark-mode', isDark);
 
             localStorage.setItem('theme', isDark ? 'dark' : 'light');
-            syncThemeButton();
-        }
 
-        document.addEventListener('DOMContentLoaded', syncThemeButton);
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+            if (sunIcon && moonIcon) {
+                sunIcon.style.display = isDark ? 'block' : 'none';
+                moonIcon.style.display = isDark ? 'none' : 'block';
+            }
+        }
     </script>
 
 </body>
