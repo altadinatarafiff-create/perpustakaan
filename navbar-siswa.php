@@ -32,11 +32,11 @@ function skaju_siswa_aktif($nama, $aktif)
 }
 ?>
 
+<!-- TOPBAR SISWA -->
 <div class="topbar">
     <div class="container topbar-inner">
         <p>
-            Perpustakaan SMK Negeri 7 Batam,
-            Senin sampai Jumat, 07.00 sampai 15.30 WIB
+            Perpustakaan SMK Negeri 7 Batam, Senin sampai Jumat, 07.00 sampai 15.30 WIB
         </p>
         <p class="topbar-sub">
             Masuk sebagai <?= skaju_siswa_aman($siswaNama); ?> (siswa)
@@ -44,11 +44,12 @@ function skaju_siswa_aktif($nama, $aktif)
     </div>
 </div>
 
+<!-- NAVBAR SISWA -->
 <header class="site-header">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <div class="container header-inner">
 
-        <!-- BRAND PERSIS NAVBARUSER -->
+        <!-- BRAND -->
         <a href="dashboard_siswa.php" class="brand" aria-label="Dashboard siswa">
             <img
                 src="pic/logobuk.jpg"
@@ -63,7 +64,7 @@ function skaju_siswa_aktif($nama, $aktif)
             </span>
         </a>
 
-        <!-- MENU KHUSUS SISWA -->
+        <!-- MENU SISWA -->
         <nav class="main-nav" aria-label="Navigasi siswa">
             <a href="index.php"<?= skaju_siswa_aktif('beranda', $activePage); ?>>Beranda</a>
             <a href="dashboard_siswa.php"<?= skaju_siswa_aktif('dashboard', $activePage); ?>>Dashboard</a>
@@ -74,7 +75,7 @@ function skaju_siswa_aktif($nama, $aktif)
         </nav>
 
         <div class="header-actions" style="display: flex; align-items: center; gap: 10px;">
-            <!-- ICON NOTIFIKASI LONCENG SVG PERSIS NAVBARUSER -->
+            <!-- ICON NOTIFIKASI -->
             <a
                 href="notifikasi-siswa.php"
                 class="notif-btn"
@@ -92,7 +93,7 @@ function skaju_siswa_aktif($nama, $aktif)
                 <?php endif; ?>
             </a>
 
-            <!-- DROPDOWN PROFIL PERSIS NAVBARUSER -->
+            <!-- DROPDOWN PROFIL -->
             <div class="profile-wrap">
                 <button
                     type="button"
@@ -146,7 +147,6 @@ function skaju_siswa_aktif($nama, $aktif)
                             <span>Katalog</span>
                         </a>
 
-                        <!-- MENU PENGATURAN -->
                         <a href="pengaturan.php" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <circle cx="12" cy="12" r="3"></circle>
@@ -157,7 +157,6 @@ function skaju_siswa_aktif($nama, $aktif)
 
                         <hr style="border: 0; border-top: 1px solid #dbe5f0; margin: 6px 0;">
 
-                        <!-- KELUAR MERAH PERSIS NAVBARUSER -->
                         <a href="logout.php" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: #dc2626 !important; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                             <span style="color: #dc2626 !important; font-weight: 600;">Keluar</span>
@@ -166,7 +165,7 @@ function skaju_siswa_aktif($nama, $aktif)
                 </div>
             </div>
 
-            <!-- TOMBOL DARK MODE PERSIS SEPERTI DI NAVBARUSER -->
+            <!-- TOMBOL DARK MODE -->
             <button
                 id="themeToggle"
                 type="button"
@@ -183,7 +182,7 @@ function skaju_siswa_aktif($nama, $aktif)
                 </svg>
             </button>
 
-            <!-- MOBILE MENU BUTTON PERSIS NAVBARUSER -->
+            <!-- TOMBOL MENU MOBILE -->
             <button
                 id="menu-btn"
                 type="button"
@@ -200,7 +199,7 @@ function skaju_siswa_aktif($nama, $aktif)
 
     </div>
 
-    <!-- MOBILE MENU PERSIS NAVBARUSER -->
+    <!-- MENU MOBILE -->
     <div id="menu-mobile" class="mobile-menu">
         <nav class="mobile-nav" aria-label="Navigasi seluler">
             <a href="index.php">Beranda</a>
@@ -217,9 +216,49 @@ function skaju_siswa_aktif($nama, $aktif)
     </div>
 </header>
 
-<!-- STYLE IDENTIK 100% PERSIS DENGAN NAVBARUSER.PHP -->
 <style>
-/* SAAT DARK MODE AKTIF */
+/* SAAT DARK MODE AKTIF: KUNCI WARNA NAVBAR NAVY GELAP PERSIS INDEX.PHP */
+html.dark .site-header,
+html.dark-mode .site-header {
+    background: rgba(15, 23, 42, 0.96) !important;
+    border-bottom: 1px solid #334155 !important;
+}
+
+html.dark .brand-title,
+html.dark-mode .brand-title {
+    color: #F1F5F9 !important;
+}
+
+html.dark .brand-sub,
+html.dark-mode .brand-sub {
+    color: #94A3B8 !important;
+}
+
+html.dark .main-nav a,
+html.dark-mode .main-nav a {
+    color: #CBD5E1 !important;
+}
+
+html.dark .main-nav a:hover,
+html.dark-mode .main-nav a:hover {
+    color: #38BDF8 !important;
+    background: rgba(56, 189, 248, 0.12) !important;
+}
+
+html.dark .main-nav a.active,
+html.dark .main-nav a[aria-current="page"],
+html.dark-mode .main-nav a.active,
+html.dark-mode .main-nav a[aria-current="page"] {
+    color: #38BDF8 !important;
+    background: rgba(56, 189, 248, 0.15) !important;
+    font-weight: 700 !important;
+}
+
+html.dark .profile-name,
+html.dark-mode .profile-name {
+    color: #F1F5F9 !important;
+}
+
 html.dark-mode #themeToggle,
 .dark #themeToggle {
     background: transparent !important;
@@ -268,7 +307,6 @@ html.dark-mode .profile-menu-inner,
 }
 </style>
 
-<!-- SCRIPT IDENTIK 100% PERSIS DENGAN NAVBARUSER.PHP -->
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const profileBtn = document.getElementById('profileBtn');
@@ -292,7 +330,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Mobile menu toggle
     const menuBtn = document.getElementById('menu-btn');
     const mobileMenu = document.getElementById('menu-mobile');
     if (menuBtn && mobileMenu) {
