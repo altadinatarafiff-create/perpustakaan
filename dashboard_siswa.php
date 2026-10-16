@@ -771,5 +771,45 @@ if ($stmtTransaksi) {
 
     </footer>
 
+    <!-- SCRIPT TOGGLE THEME LENGKAP -->
+    <script>
+        function updateThemeIcons(isDark) {
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+            if (!sunIcon || !moonIcon) return;
+
+            if (isDark) {
+                sunIcon.style.display = 'block';
+                moonIcon.style.display = 'none';
+            } else {
+                sunIcon.style.display = 'none';
+                moonIcon.style.display = 'block';
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.contains('dark') || html.classList.contains('dark-mode');
+
+            if (isDark) {
+                html.classList.remove('dark');
+                html.classList.remove('dark-mode');
+                localStorage.setItem('theme', 'light');
+                updateThemeIcons(false);
+            } else {
+                html.classList.add('dark');
+                html.classList.add('dark-mode');
+                localStorage.setItem('theme', 'dark');
+                updateThemeIcons(true);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const html = document.documentElement;
+            const isDark = html.classList.contains('dark') || html.classList.contains('dark-mode');
+            updateThemeIcons(isDark);
+        });
+    </script>
+
 </body>
 </html>
