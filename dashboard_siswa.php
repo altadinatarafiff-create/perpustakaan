@@ -139,23 +139,17 @@ if ($stmtTransaksi) {
     mysqli_stmt_close($stmtTransaksi);
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Dashboard Siswa | Perpustakaan Skaju</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style-skaju-murni.css">
 
     <script>
@@ -180,21 +174,19 @@ if ($stmtTransaksi) {
         --muted: #64748B;
         --line: #E2E8F0;
         --primary: #2563EB;
-        --primary-soft: rgba(37, 99, 235, 0.08);
         --font-body: 'Inter', sans-serif;
         --font-display: 'Plus Jakarta Sans', sans-serif;
     }
 
-    /* TEMA GELAP SELARAS DENGAN DASHBOARD ADMIN */
+    /* TEMA GELAP BERDASARKAN DASHBOARD ADMIN */
     html.dark,
     html.dark-mode {
-        --bg-body: #0B132B;
-        --card-bg: #111C44;
+        --bg-body: #0F172A;
+        --card-bg: #1E293B;
         --ink: #F1F5F9;
         --muted: #94A3B8;
-        --line: #1E293B;
+        --line: #334155;
         --primary: #38BDF8;
-        --primary-soft: rgba(56, 189, 248, 0.12);
     }
 
     body {
@@ -208,15 +200,15 @@ if ($stmtTransaksi) {
         transition: background-color 0.3s ease, color 0.3s ease;
     }
 
-    /* LIGHT MODE GRADASI LEMBUT ALA LANDING */
-    html:not(.dark) body {
+    /* MODE TERANG DENGAN GRADASI HALUS */
+    html:not(.dark):not(.dark-mode) body {
         background:
             radial-gradient(circle at 5% 10%, rgba(255, 214, 0, 0.14), transparent 28%),
             radial-gradient(circle at 95% 85%, rgba(37, 99, 235, 0.08), transparent 30%),
             linear-gradient(180deg, #FFFDF7 0%, #F4F8FD 100%) !important;
     }
 
-    /* CARD BASE */
+    /* KARTU DAN ELEMEN INTERAKTIF */
     .stat-card,
     .card-table,
     .shortcut-link,
@@ -234,17 +226,43 @@ if ($stmtTransaksi) {
         box-shadow: 0 12px 28px -8px rgba(37, 99, 235, 0.18) !important;
     }
 
-    /* WELCOME BANNER */
+    /* WARNA AKSEN KUNING SAAT MODE GELAP (SESUAI DASHBOARD ADMIN) */
+    html.dark .dash-title,
+    html.dark-mode .dash-title {
+        color: #FBBF24 !important;
+    }
+
+    html.dark .stat-card-label,
+    html.dark-mode .stat-card-label {
+        color: #FBBF24 !important;
+    }
+
+    html.dark .section-heading,
+    html.dark-mode .section-heading {
+        color: #FBBF24 !important;
+    }
+
+    html.dark .table-head-th,
+    html.dark-mode .table-head-th {
+        color: #FBBF24 !important;
+    }
+
+    html.dark .empty-note,
+    html.dark-mode .empty-note {
+        color: #FBBF24 !important;
+    }
+
+    /* BANNER HALO SESUAI TAMPILAN INDEX */
     .student-welcome {
-        background: linear-gradient(135deg, #1E3A5F 0%, #1D4ED8 50%, #0284C7 100%);
+        background: linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #2563eb 100%) !important;
         border-radius: 20px;
         padding: 28px 32px;
-        color: #FFFFFF;
+        color: #FFFFFF !important;
         margin-bottom: 28px;
         position: relative;
         overflow: hidden;
-        box-shadow: 0 14px 34px -10px rgba(29, 78, 216, 0.35);
-        border-top: 3px solid #FBBF24;
+        box-shadow: 0 14px 34px -10px rgba(2, 132, 199, 0.40);
+        border: 1px solid rgba(255, 255, 255, 0.15);
     }
 
     .student-welcome::after {
@@ -255,7 +273,7 @@ if ($stmtTransaksi) {
         right: -60px;
         top: -80px;
         border-radius: 50%;
-        background: radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 70%);
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.22), transparent 70%);
         pointer-events: none;
     }
 
@@ -270,10 +288,10 @@ if ($stmtTransaksi) {
 
     .student-welcome p {
         font-size: 13px;
-        color: #DBEAFE;
+        color: #E0F2FE !important;
         line-height: 1.7;
         margin: 0;
-        max-width: 620px;
+        max-width: 650px;
     }
 
     .student-welcome .welcome-tag {
@@ -282,16 +300,15 @@ if ($stmtTransaksi) {
         gap: 8px;
         margin-top: 16px;
         padding: 6px 14px;
-        background: rgba(255, 255, 255, 0.12);
-        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.28);
         border-radius: 999px;
         font-size: 11px;
         font-weight: 600;
-        color: #F8FAFC;
-        letter-spacing: 0.3px;
+        color: #FFFFFF !important;
     }
 
-    /* SHORTCUTS */
+    /* PINTASAN SHORTCUTS */
     .student-shortcuts {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -306,7 +323,6 @@ if ($stmtTransaksi) {
         padding: 18px 20px;
         border-radius: 16px;
         text-decoration: none;
-        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.03);
     }
 
     .shortcut-icon {
@@ -323,8 +339,8 @@ if ($stmtTransaksi) {
 
     html.dark .shortcut-icon,
     html.dark-mode .shortcut-icon {
-        background: #1E293B;
-        color: #38BDF8;
+        background: #111C44 !important;
+        color: #38BDF8 !important;
     }
 
     /* TABEL DATA */
@@ -365,14 +381,12 @@ if ($stmtTransaksi) {
     html.dark table.data th,
     html.dark-mode table.data th {
         background: #0B132B !important;
-        color: #94A3B8 !important;
     }
 
     /* STATUS BADGE */
     .status {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
         padding: 5px 11px;
         border-radius: 999px;
         font-size: 11px;
@@ -420,17 +434,11 @@ if ($stmtTransaksi) {
     html.dark-mode .status.pending,
     html.dark .status.menunggu,
     html.dark-mode .status.menunggu {
-        background: rgba(245, 158, 11, 0.18);
+        background: rgba(245, 158, 11, 0.20);
         color: #FCD34D;
     }
 
-    html.dark .status.ditolak,
-    html.dark-mode .status.ditolak {
-        background: rgba(239, 68, 68, 0.18);
-        color: #FCA5A5;
-    }
-
-    /* FOOTER NAVY SELARAS INDEX */
+    /* FOOTER NAVY TEMA GELAP PERSIS FOTO 2 */
     .site-footer-navy {
         background: #142844;
         color: #EAF0F7;
@@ -438,9 +446,43 @@ if ($stmtTransaksi) {
         border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
+    .footer-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #F97316;
+        display: inline-block;
+        flex-shrink: 0;
+        margin-top: 6px;
+    }
+
+    .footer-navy-heading {
+        font-family: var(--font-display);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #F59E0B !important;
+        margin: 0 0 16px;
+    }
+
+    .footer-navy-top {
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        padding: 0 18px;
+        border-radius: 10px;
+        background: #FFFFFF;
+        color: #142844 !important;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
     html.dark .site-footer-navy,
     html.dark-mode .site-footer-navy {
-        background: #0B132B !important;
+        background: #16284a !important;
         border-top: 1px solid #1E293B !important;
     }
     </style>
@@ -459,10 +501,9 @@ if ($stmtTransaksi) {
         <!-- Header Dashboard -->
         <div style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px;">
             <div>
-                <h1 style="font-family:var(--font-display); font-size:26px; font-weight:800; letter-spacing:-0.5px; margin:0 0 6px;">
+                <h1 class="dash-title" style="font-family:var(--font-display); font-size:26px; font-weight:800; letter-spacing:-0.5px; margin:0 0 6px;">
                     Dashboard Siswa
                 </h1>
-
                 <p style="color:var(--muted); font-size:13px; margin:0;">
                     Ruang belajar dan informasi peminjaman Perpustakaan Skaju.
                 </p>
@@ -479,19 +520,16 @@ if ($stmtTransaksi) {
             </div>
         </div>
 
-        <!-- Banner Sapaan -->
+        <!-- Banner Sapaan Siswa -->
         <section class="student-welcome">
             <h2>
                 Halo, <?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?>!
             </h2>
-
             <p>
-                Selamat datang di Perpustakaan Digital SMK Negeri 7 Batam.
-                Yuk, temukan buku favoritmu dan pantau aktivitas sirkulasi belajarmu di sini.
+                Selamat datang di Perpustakaan Digital SMK Negeri 7 Batam. Yuk, temukan buku favoritmu dan pantau aktivitas sirkulasi belajarmu di sini.
             </p>
-
             <div class="welcome-tag">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
                     <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
                 </svg>
@@ -502,11 +540,11 @@ if ($stmtTransaksi) {
         <!-- Kartu Statistik -->
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:18px; margin-bottom:28px;">
 
-            <div class="stat-card" style="border-radius:18px; padding:22px; position:relative; overflow:hidden;">
-                <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">
+            <div class="stat-card" style="border-radius:18px; padding:22px;">
+                <div class="stat-card-label" style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">
                     Buku Dipinjam
                 </div>
-                <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px; color:var(--primary);">
+                <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px;">
                     <?= $bukuDipinjam; ?>
                 </div>
                 <div style="font-size:12px; color:var(--muted); margin-top:4px;">
@@ -515,7 +553,7 @@ if ($stmtTransaksi) {
             </div>
 
             <div class="stat-card" style="border-radius:18px; padding:22px;">
-                <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">
+                <div class="stat-card-label" style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">
                     Riwayat Peminjaman
                 </div>
                 <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px;">
@@ -526,11 +564,11 @@ if ($stmtTransaksi) {
                 </div>
             </div>
 
-            <div class="stat-card" style="border-radius:18px; padding:22px; border-top:3px solid #F59E0B !important;">
-                <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">
+            <div class="stat-card" style="border-radius:18px; padding:22px;">
+                <div class="stat-card-label" style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">
                     Kunjungan Menunggu
                 </div>
-                <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px; color:#F59E0B;">
+                <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px;">
                     <?= $kunjunganMenunggu; ?>
                 </div>
                 <div style="font-size:12px; color:var(--muted); margin-top:4px;">
@@ -542,7 +580,7 @@ if ($stmtTransaksi) {
 
         <!-- Menu Pintasan Cepat -->
         <div style="margin-bottom:14px;">
-            <h3 style="font-family:var(--font-display); font-size:17px; font-weight:800; margin:0 0 4px;">
+            <h3 class="section-heading" style="font-family:var(--font-display); font-size:17px; font-weight:800; margin:0 0 4px;">
                 Akses Cepat
             </h3>
             <p style="font-size:12px; color:var(--muted); margin:0;">
@@ -597,7 +635,7 @@ if ($stmtTransaksi) {
         <div class="card-table" style="border-radius:18px; padding:22px; margin-bottom:28px;">
 
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-                <h3 style="font-family:var(--font-display); font-size:16px; font-weight:800; margin:0;">
+                <h3 class="section-heading" style="font-family:var(--font-display); font-size:16px; font-weight:800; margin:0;">
                     Peminjaman Terakhir
                 </h3>
 
@@ -610,17 +648,17 @@ if ($stmtTransaksi) {
                 <table class="data">
                     <thead>
                         <tr>
-                            <th>ID Transaksi</th>
-                            <th>Judul Buku</th>
-                            <th>Tanggal Pinjam</th>
-                            <th>Status</th>
+                            <th class="table-head-th">ID Transaksi</th>
+                            <th class="table-head-th">Judul Buku</th>
+                            <th class="table-head-th">Tanggal Pinjam</th>
+                            <th class="table-head-th">Status</th>
                         </tr>
                     </thead>
 
                     <tbody>
                         <?php if (empty($transaksiTerakhir)): ?>
                             <tr>
-                                <td colspan="4" style="text-align:center; padding:32px 16px; color:var(--muted);">
+                                <td colspan="4" class="empty-note" style="text-align:center; padding:32px 16px; font-weight:600;">
                                     Belum ada transaksi peminjaman. Jelajahi katalog untuk menemukan bacaan favoritmu!
                                 </td>
                             </tr>
@@ -652,7 +690,7 @@ if ($stmtTransaksi) {
 
     </main>
 
-    <!-- FOOTER NAVY SELARAS DENGAN INDEX.PHP -->
+    <!-- FOOTER NAVY (SESUAI FOTO 2) -->
     <footer class="site-footer site-footer-navy" style="padding-top:45px;">
 
         <div class="container footer-navy-grid">
@@ -732,24 +770,6 @@ if ($stmtTransaksi) {
         </div>
 
     </footer>
-
-    <!-- SCRIPT SINKRONISASI TEMA GLOBAL -->
-    <script>
-        function toggleTheme() {
-            const root = document.documentElement;
-            const isDark = root.classList.toggle('dark');
-            root.classList.toggle('dark-mode', isDark);
-
-            localStorage.setItem('theme', isDark ? 'dark' : 'light');
-
-            const sunIcon = document.getElementById('sunIcon');
-            const moonIcon = document.getElementById('moonIcon');
-            if (sunIcon && moonIcon) {
-                sunIcon.style.display = isDark ? 'block' : 'none';
-                moonIcon.style.display = isDark ? 'none' : 'block';
-            }
-        }
-    </script>
 
 </body>
 </html>
