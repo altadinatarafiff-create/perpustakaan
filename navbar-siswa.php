@@ -238,58 +238,157 @@ function skaju_siswa_aktif($nama, $aktif)
 </header>
 
 <style>
-/* SAAT DARK MODE AKTIF */
-html.dark-mode #themeToggle,
-.dark #themeToggle {
+/* =========================================================
+   STYLE STANDAR NAVBAR SISWA (LIGHT MODE)
+========================================================= */
+.topbar {
+    background: #0284c7;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+.topbar-sub {
+    color: #e0f2fe;
+}
+.site-header {
+    background: rgba(255, 255, 255, 0.95);
+    border-bottom: 1px solid #dbeafe;
+}
+.main-nav a {
+    color: #475569;
+}
+.main-nav a:hover {
+    color: #2563eb !important;
+    background: rgba(37, 99, 235, 0.08);
+}
+.main-nav a[aria-current="page"] {
+    color: #2563eb !important;
+    background: rgba(37, 99, 235, 0.10);
+    font-weight: 700;
+}
+
+/* =========================================================
+   STYLE DARK MODE: PERSIS SEPERTI FOTO KE-2 (NAVY BIRU GELAP)
+========================================================= */
+html.dark .topbar,
+html.dark-mode .topbar {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
+}
+
+html.dark .topbar-sub,
+html.dark-mode .topbar-sub {
+    color: #e0f2fe !important;
+}
+
+html.dark .site-header,
+html.dark-mode .site-header {
+    background: #0f1c34 !important;
+    border-bottom: 1px solid #1e3a5f !important;
+}
+
+html.dark .brand-title,
+html.dark-mode .brand-title {
+    color: #ffffff !important;
+}
+
+html.dark .brand-sub,
+html.dark-mode .brand-sub {
+    color: #94a3b8 !important;
+}
+
+html.dark .main-nav a,
+html.dark-mode .main-nav a {
+    color: #cbd5e1 !important;
+}
+
+html.dark .main-nav a:hover,
+html.dark-mode .main-nav a:hover {
+    color: #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.12) !important;
+}
+
+html.dark .main-nav a[aria-current="page"],
+html.dark-mode .main-nav a[aria-current="page"] {
+    color: #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.15) !important;
+    font-weight: 700 !important;
+}
+
+html.dark .notif-btn,
+html.dark-mode .notif-btn {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #7dd3fc !important;
+}
+
+html.dark .profile-name,
+html.dark-mode .profile-name {
+    color: #ffffff !important;
+}
+
+html.dark .profile-arrow,
+html.dark-mode .profile-arrow {
+    color: #94a3b8 !important;
+}
+
+/* DARK MODE BUTTON THEME */
+html.dark #themeToggle,
+html.dark-mode #themeToggle {
     background: transparent !important;
     color: #fbbf24 !important;
     border-color: rgba(251, 191, 36, 0.35) !important;
     box-shadow: 0 0 12px rgba(251, 191, 36, 0.15) !important;
 }
 
-html.dark-mode #sunIcon,
-.dark #sunIcon {
+html.dark #sunIcon,
+html.dark-mode #sunIcon {
     display: block !important;
 }
 
-html.dark-mode #moonIcon,
-.dark #moonIcon {
+html.dark #moonIcon,
+html.dark-mode #moonIcon {
     display: none !important;
 }
 
-html.dark-mode .notif-btn,
-.dark .notif-btn {
-    background: #1e293b !important;
-    border-color: #334155 !important;
-    color: #7dd3fc !important;
-}
-
-html.dark-mode .profile-menu,
-.dark .profile-menu {
-    background: #1e293b !important;
-    border-color: #334155 !important;
+/* DROPDOWN MENU SAAT DARK */
+html.dark .profile-menu,
+html.dark-mode .profile-menu {
+    background: #14233C !important;
+    border-color: #1E3A5F !important;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
 }
 
-html.dark-mode .profile-menu a,
-.dark .profile-menu a {
+html.dark .profile-menu a,
+html.dark-mode .profile-menu a {
     color: #f1f5f9 !important;
 }
 
-html.dark-mode .profile-menu a:hover,
-.dark .profile-menu a:hover {
-    background: #263449 !important;
+html.dark .profile-menu a:hover,
+html.dark-mode .profile-menu a:hover {
+    background: #1e3a5f !important;
 }
 
-html.dark-mode .profile-menu-inner,
-.dark .profile-menu-inner {
-    border-bottom-color: #334155 !important;
+html.dark .profile-menu-inner,
+html.dark-mode .profile-menu-inner {
+    border-bottom-color: #1E3A5F !important;
+}
+
+html.dark .mobile-menu,
+html.dark-mode .mobile-menu {
+    background: #0f1c34 !important;
+    border-color: #1e3a5f !important;
+}
+
+html.dark .mobile-nav a,
+html.dark-mode .mobile-nav a {
+    color: #cbd5e1 !important;
+    border-bottom-color: #1e3a5f !important;
 }
 </style>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // Menu mobile
     const menuBtn = document.getElementById('menu-btn');
     const mobileMenu = document.getElementById('menu-mobile');
 
@@ -302,7 +401,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Dropdown Profile
     const profileBtn = document.getElementById('profileBtnSiswa');
     const profileMenu = document.getElementById('profileMenuSiswa');
     const profileWrap = profileBtn ? profileBtn.closest('.profile-wrap') : null;
