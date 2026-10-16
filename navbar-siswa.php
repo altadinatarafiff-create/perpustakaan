@@ -28,18 +28,15 @@ $jmlNotifSiswa = hitungNotifBelumDibaca($conn, $sessUserId, 'siswa');
 
 function skaju_siswa_aktif($nama, $aktif)
 {
-    return $nama === $aktif ? ' aria-current="page"' : '';
+    return $nama === $aktif ? ' class="active" aria-current="page"' : '';
 }
 ?>
-
-<!-- =========================================================
-     TOPBAR SISWA
-========================================================= -->
 
 <div class="topbar">
     <div class="container topbar-inner">
         <p>
-            Perpustakaan SMK Negeri 7 Batam, Senin sampai Jumat, 07.00 sampai 15.30 WIB
+            Perpustakaan SMK Negeri 7 Batam,
+            Senin sampai Jumat, 07.00 sampai 15.30 WIB
         </p>
         <p class="topbar-sub">
             Masuk sebagai <?= skaju_siswa_aman($siswaNama); ?> (siswa)
@@ -47,15 +44,11 @@ function skaju_siswa_aktif($nama, $aktif)
     </div>
 </div>
 
-<!-- =========================================================
-     NAVBAR SISWA
-========================================================= -->
-
 <header class="site-header">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <div class="container header-inner">
 
-        <!-- BRAND -->
+        <!-- BRAND PERSIS NAVBARUSER -->
         <a href="dashboard_siswa.php" class="brand" aria-label="Dashboard siswa">
             <img
                 src="pic/logobuk.jpg"
@@ -70,7 +63,7 @@ function skaju_siswa_aktif($nama, $aktif)
             </span>
         </a>
 
-        <!-- NAVIGASI DESKTOP -->
+        <!-- MENU KHUSUS SISWA -->
         <nav class="main-nav" aria-label="Navigasi siswa">
             <a href="index.php"<?= skaju_siswa_aktif('beranda', $activePage); ?>>Beranda</a>
             <a href="dashboard_siswa.php"<?= skaju_siswa_aktif('dashboard', $activePage); ?>>Dashboard</a>
@@ -80,14 +73,12 @@ function skaju_siswa_aktif($nama, $aktif)
             <a href="kunjungan-siswa.php"<?= skaju_siswa_aktif('kunjungan', $activePage); ?>>Kunjungan</a>
         </nav>
 
-        <!-- ACTION -->
         <div class="header-actions" style="display: flex; align-items: center; gap: 10px;">
-
-            <!-- ICON NOTIFIKASI SISWA -->
+            <!-- ICON NOTIFIKASI LONCENG SVG PERSIS NAVBARUSER -->
             <a
                 href="notifikasi-siswa.php"
                 class="notif-btn"
-                aria-label="Notifikasi Siswa"
+                aria-label="Pemberitahuan"
                 style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; border: 1px solid #dbeafe; background: #fff; color: #1e293b; text-decoration: none;"
             >
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -101,12 +92,12 @@ function skaju_siswa_aktif($nama, $aktif)
                 <?php endif; ?>
             </a>
 
-            <!-- DROPDOWN PROFIL -->
+            <!-- DROPDOWN PROFIL PERSIS NAVBARUSER -->
             <div class="profile-wrap">
                 <button
                     type="button"
                     class="profile-btn"
-                    id="profileBtnSiswa"
+                    id="profileBtn"
                     aria-expanded="false"
                     aria-haspopup="true"
                     style="display: flex; align-items: center; gap: 8px; background: transparent; border: 0; cursor: pointer; padding: 0;"
@@ -122,7 +113,7 @@ function skaju_siswa_aktif($nama, $aktif)
                     </span>
                 </button>
 
-                <div class="profile-menu" id="profileMenuSiswa" style="position: absolute; right: 0; top: calc(100% + 8px); width: 230px; background: #fff; border: 1px solid #dbeafe; border-radius: 14px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15); padding: 8px; display: none; z-index: 100;">
+                <div class="profile-menu" id="profileMenu" style="position: absolute; right: 0; top: calc(100% + 8px); width: 230px; background: #fff; border: 1px solid #dbeafe; border-radius: 14px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15); padding: 8px; display: none; z-index: 100;">
                     <div class="profile-menu-inner" style="padding: 10px; border-bottom: 1px solid #dbe5f0;">
                         <div class="profile-menu-header" style="display: flex; align-items: center; gap: 10px;">
                             <span class="profile-letter" style="width: 34px; height: 34px; font-size: 14px; display: flex; align-items: center; justify-content: center; background: #2563eb; color: white; border-radius: 50%; font-weight: bold;">
@@ -155,6 +146,7 @@ function skaju_siswa_aktif($nama, $aktif)
                             <span>Katalog</span>
                         </a>
 
+                        <!-- MENU PENGATURAN -->
                         <a href="pengaturan.php" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <circle cx="12" cy="12" r="3"></circle>
@@ -165,6 +157,7 @@ function skaju_siswa_aktif($nama, $aktif)
 
                         <hr style="border: 0; border-top: 1px solid #dbe5f0; margin: 6px 0;">
 
+                        <!-- KELUAR MERAH PERSIS NAVBARUSER -->
                         <a href="logout.php" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: #dc2626 !important; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                             <span style="color: #dc2626 !important; font-weight: 600;">Keluar</span>
@@ -173,7 +166,7 @@ function skaju_siswa_aktif($nama, $aktif)
                 </div>
             </div>
 
-            <!-- TOMBOL DARK MODE -->
+            <!-- TOMBOL DARK MODE PERSIS SEPERTI DI NAVBARUSER -->
             <button
                 id="themeToggle"
                 type="button"
@@ -190,7 +183,7 @@ function skaju_siswa_aktif($nama, $aktif)
                 </svg>
             </button>
 
-            <!-- MOBILE MENU BUTTON -->
+            <!-- MOBILE MENU BUTTON PERSIS NAVBARUSER -->
             <button
                 id="menu-btn"
                 type="button"
@@ -199,224 +192,114 @@ function skaju_siswa_aktif($nama, $aktif)
                 aria-controls="menu-mobile"
                 aria-label="Buka menu"
             >
-                <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    aria-hidden="true"
-                >
-                    <path
-                        d="M3 5h14M3 10h14M3 15h14"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                    />
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                 </svg>
             </button>
-
         </div>
 
     </div>
 
-    <!-- MOBILE MENU -->
+    <!-- MOBILE MENU PERSIS NAVBARUSER -->
     <div id="menu-mobile" class="mobile-menu">
-        <nav class="mobile-nav" aria-label="Navigasi seluler siswa">
+        <nav class="mobile-nav" aria-label="Navigasi seluler">
             <a href="index.php">Beranda</a>
             <a href="dashboard_siswa.php">Dashboard</a>
-            <a href="notifikasi-siswa.php">Notifikasi (<?= $jmlNotifSiswa; ?>)</a>
+            <a href="katalog.php">Katalog</a>
             <a href="peminjaman-siswa.php">Peminjaman</a>
             <a href="riwayat-peminjaman.php">Riwayat</a>
             <a href="kunjungan-siswa.php">Kunjungan</a>
+            <a href="notifikasi-siswa.php">Notifikasi (<?= $jmlNotifSiswa; ?>)</a>
+            <a href="dashboard_siswa.php">Profile</a>
             <a href="pengaturan.php">Pengaturan</a>
             <a href="logout.php" style="color: #dc2626;">Keluar</a>
         </nav>
     </div>
-
 </header>
 
+<!-- STYLE IDENTIK 100% PERSIS DENGAN NAVBARUSER.PHP -->
 <style>
-/* =========================================================
-   STYLE STANDAR TOPBAR & NAVBAR (LIGHT & DARK DISAMAKAN KE FOTO 1)
-========================================================= */
-.topbar {
-    background: #0052b4 !important;
-    color: #ffffff !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
-}
-.topbar-sub {
-    color: #e0f2fe !important;
-}
-.site-header {
-    background: rgba(255, 255, 255, 0.95);
-    border-bottom: 1px solid #dbeafe;
-}
-.main-nav a {
-    color: #475569;
-}
-.main-nav a:hover {
-    color: #2563eb !important;
-    background: rgba(37, 99, 235, 0.08);
-}
-.main-nav a[aria-current="page"] {
-    color: #2563eb !important;
-    background: rgba(37, 99, 235, 0.10);
-    font-weight: 700;
-}
-
-/* =========================================================
-   STYLE DARK MODE: TOPBAR BIRU NAVY PEKAT DENGAN TEKS PUTIH PERSIS FOTO 1
-========================================================= */
-html.dark .topbar,
-html.dark-mode .topbar {
-    background: #0052b4 !important;
-    color: #ffffff !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
-}
-
-html.dark .topbar-sub,
-html.dark-mode .topbar-sub {
-    color: #e0f2fe !important;
-}
-
-html.dark .site-header,
-html.dark-mode .site-header {
-    background: #0f1c34 !important;
-    border-bottom: 1px solid #1e3a5f !important;
-}
-
-html.dark .brand-title,
-html.dark-mode .brand-title {
-    color: #ffffff !important;
-}
-
-html.dark .brand-sub,
-html.dark-mode .brand-sub {
-    color: #94a3b8 !important;
-}
-
-html.dark .main-nav a,
-html.dark-mode .main-nav a {
-    color: #cbd5e1 !important;
-}
-
-html.dark .main-nav a:hover,
-html.dark-mode .main-nav a:hover {
-    color: #38bdf8 !important;
-    background: rgba(56, 189, 248, 0.12) !important;
-}
-
-html.dark .main-nav a[aria-current="page"],
-html.dark-mode .main-nav a[aria-current="page"] {
-    color: #38bdf8 !important;
-    background: rgba(56, 189, 248, 0.15) !important;
-    font-weight: 700 !important;
-}
-
-html.dark .notif-btn,
-html.dark-mode .notif-btn {
-    background: #1e293b !important;
-    border-color: #334155 !important;
-    color: #7dd3fc !important;
-}
-
-html.dark .profile-name,
-html.dark-mode .profile-name {
-    color: #ffffff !important;
-}
-
-html.dark .profile-arrow,
-html.dark-mode .profile-arrow {
-    color: #94a3b8 !important;
-}
-
-/* DARK MODE BUTTON THEME */
-html.dark #themeToggle,
-html.dark-mode #themeToggle {
+/* SAAT DARK MODE AKTIF */
+html.dark-mode #themeToggle,
+.dark #themeToggle {
     background: transparent !important;
     color: #fbbf24 !important;
     border-color: rgba(251, 191, 36, 0.35) !important;
     box-shadow: 0 0 12px rgba(251, 191, 36, 0.15) !important;
 }
 
-html.dark #sunIcon,
-html.dark-mode #sunIcon {
+html.dark-mode #sunIcon,
+.dark #sunIcon {
     display: block !important;
 }
 
-html.dark #moonIcon,
-html.dark-mode #moonIcon {
+html.dark-mode #moonIcon,
+.dark #moonIcon {
     display: none !important;
 }
 
-/* DROPDOWN MENU SAAT DARK */
-html.dark .profile-menu,
-html.dark-mode .profile-menu {
-    background: #14233C !important;
-    border-color: #1E3A5F !important;
+html.dark-mode .notif-btn,
+.dark .notif-btn {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #7dd3fc !important;
+}
+
+html.dark-mode .profile-menu,
+.dark .profile-menu {
+    background: #1e293b !important;
+    border-color: #334155 !important;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
 }
 
-html.dark .profile-menu a,
-html.dark-mode .profile-menu a {
+html.dark-mode .profile-menu a,
+.dark .profile-menu a {
     color: #f1f5f9 !important;
 }
 
-html.dark .profile-menu a:hover,
-html.dark-mode .profile-menu a:hover {
-    background: #1e3a5f !important;
+html.dark-mode .profile-menu a:hover,
+.dark .profile-menu a:hover {
+    background: #263449 !important;
 }
 
-html.dark .profile-menu-inner,
-html.dark-mode .profile-menu-inner {
-    border-bottom-color: #1E3A5F !important;
-}
-
-html.dark .mobile-menu,
-html.dark-mode .mobile-menu {
-    background: #0f1c34 !important;
-    border-color: #1e3a5f !important;
-}
-
-html.dark .mobile-nav a,
-html.dark-mode .mobile-nav a {
-    color: #cbd5e1 !important;
-    border-bottom-color: #1e3a5f !important;
+html.dark-mode .profile-menu-inner,
+.dark .profile-menu-inner {
+    border-bottom-color: #334155 !important;
 }
 </style>
 
+<!-- SCRIPT IDENTIK 100% PERSIS DENGAN NAVBARUSER.PHP -->
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const profileBtn = document.getElementById('profileBtn');
+    const profileMenu = document.getElementById('profileMenu');
+    const profileWrap = document.querySelector('.profile-wrap');
+
+    if (!profileBtn || !profileMenu || !profileWrap) return;
+
+    profileBtn.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        const isOpen = profileMenu.style.display === 'block';
+        profileMenu.style.display = isOpen ? 'none' : 'block';
+        profileBtn.setAttribute('aria-expanded', !isOpen);
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!profileWrap.contains(event.target)) {
+            profileMenu.style.display = 'none';
+            profileBtn.setAttribute('aria-expanded', 'false');
+        }
+    });
+
+    // Mobile menu toggle
     const menuBtn = document.getElementById('menu-btn');
     const mobileMenu = document.getElementById('menu-mobile');
-
     if (menuBtn && mobileMenu) {
         menuBtn.addEventListener('click', function () {
             const isOpen = menuBtn.getAttribute('aria-expanded') === 'true';
             menuBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
             mobileMenu.classList.toggle('open', !isOpen);
-            mobileMenu.classList.toggle('is-open', !isOpen);
-        });
-    }
-
-    const profileBtn = document.getElementById('profileBtnSiswa');
-    const profileMenu = document.getElementById('profileMenuSiswa');
-    const profileWrap = profileBtn ? profileBtn.closest('.profile-wrap') : null;
-
-    if (profileBtn && profileMenu) {
-        profileBtn.addEventListener('click', function (event) {
-            event.preventDefault();
-            event.stopPropagation();
-            const isOpen = profileMenu.style.display === 'block';
-            profileMenu.style.display = isOpen ? 'none' : 'block';
-            profileBtn.setAttribute('aria-expanded', !isOpen);
-        });
-
-        document.addEventListener('click', function (event) {
-            if (profileWrap && !profileWrap.contains(event.target)) {
-                profileMenu.style.display = 'none';
-                profileBtn.setAttribute('aria-expanded', 'false');
-            }
         });
     }
 });
