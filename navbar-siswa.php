@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/helper_notif.php';
 
 if (!function_exists('skaju_siswa_aman')) {
 
@@ -12,9 +14,13 @@ if (!function_exists('skaju_siswa_aman')) {
     }
 }
 
-$siswaNama = $siswaNama ?? 'Siswa';
+$siswaNama = $siswaNama ?? $_SESSION['username'] ?? 'Siswa';
 $siswaHuruf = strtoupper(substr((string)$siswaNama, 0, 1));
 $activePage = $activePage ?? 'dashboard';
+
+// Ambil ID siswa dari sesi dan hitung notifikasi belum dibaca
+$sessUserId = (int)($_SESSION['UserID'] ?? 0);
+$jmlNotifSiswa = hitungNotifBelumDibaca($conn, $sessUserId, 'siswa');
 
 function skaju_siswa_aktif($nama, $aktif)
 {
@@ -125,45 +131,24 @@ function skaju_siswa_aktif($nama, $aktif)
 
         <!-- ACTION -->
 
-        <div class="header-actions" style="display: flex; align-items: center; gap: 10px;">
+        <div class="header-actions">
 
-            <!-- IKON NOTIFIKASI -->
+            <!-- ICON NOTIFIKASI SISWA -->
             <a
-                href="notifiksi-siswa.php"
-                aria-label="Pusat Notifikasi"
-                style="
-                    width: 38px !important;
-                    height: 38px !important;
-                    min-width: 38px !important;
-                    min-height: 38px !important;
-                    border-radius: 50% !important;
-                    background: #ffffff !important;
-                    color: #1E3A5F !important;
-                    border: 1px solid #dbeafe !important;
-                    display: flex !important;
-                    align-items: center !important;
-                    justify-content: center !important;
-                    cursor: pointer !important;
-                    position: relative !important;
-                    text-decoration: none !important;
-                    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
-                "
-                title="Notifikasi"
+                href="notifikasi-siswa.php"
+                class="notif-btn"
+                aria-label="Notifikasi Siswa"
+                style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; border: 1px solid #dbeafe; background: #fff; color: #2563eb; text-decoration: none;"
             >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                     <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                 </svg>
-                <span style="
-                    position: absolute;
-                    top: 6px;
-                    right: 6px;
-                    width: 8px;
-                    height: 8px;
-                    background-color: #dc2626;
-                    border-radius: 50%;
-                    border: 1px solid #ffffff;
-                "></span>
+                <?php if ($jmlNotifSiswa > 0): ?>
+                    <span style="position: absolute; top: -3px; right: -3px; background: #dc2626; color: #ffffff; font-size: 10px; font-weight: 700; min-width: 18px; height: 18px; border-radius: 99px; display: flex; align-items: center; justify-content: center; padding: 0 3px; border: 2px solid #fff;">
+                        <?= $jmlNotifSiswa; ?>
+                    </span>
+                <?php endif; ?>
             </a>
 
             <a
@@ -247,6 +232,10 @@ function skaju_siswa_aktif($nama, $aktif)
                 Dashboard
             </a>
 
+            <a href="notifikasi-siswa.php">
+                Notifikasi (<?= $jmlNotifSiswa; ?>)
+            </a>
+
             <a href="peminjaman-siswa.php">
                 Peminjaman
             </a>
@@ -257,10 +246,6 @@ function skaju_siswa_aktif($nama, $aktif)
 
             <a href="kunjungan-siswa.php">
                 Kunjungan
-            </a>
-
-            <a href="notifiksi-siswa.php">
-                Notifikasi
             </a>
 
             <a href="logout.php">
@@ -375,6 +360,16 @@ function skaju_siswa_aktif($nama, $aktif)
         border-bottom-color: #334155 !important;
     }
 
+    .dark .notif-btn {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        color: #7dd3fc !important;
+    }
+
+    .dark .notif-btn span {
+        border-color: #1e293b !important;
+    }
+
 
     .dark .main-nav a {
         color: #94a3b8 !important;
@@ -420,12 +415,6 @@ function skaju_siswa_aktif($nama, $aktif)
         color: #bae6fd !important;
         background: rgba(56, 189, 248, 0.10) !important;
         border-color: #38bdf8 !important;
-    }
-
-    .dark a[aria-label="Pusat Notifikasi"] {
-        background: #1E293B !important;
-        color: #38bdf8 !important;
-        border-color: #334155 !important;
     }
 
 
@@ -476,10 +465,8 @@ function skaju_siswa_aktif($nama, $aktif)
                 isOpen ? 'false' : 'true'
             );
 
-            mobileMenu.classList.toggle(
-                'is-open',
-                !isOpen
-            );
+            mobileMenu.classList.toggle('open', !isOpen);
+            mobileMenu.classList.toggle('is-open', !isOpen);
 
         });
 
