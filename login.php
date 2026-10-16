@@ -6,7 +6,7 @@ $pesan = '';
 
 if (isset($_POST['login'])) {
     $nama = trim($_POST['nama']);
-    $password = $_POST['password'];
+    $password =$_POST['password'];
 
     // Ambil user berdasarkan nama saja, lalu cek password + status.
     // Status 'pending' = menunggu ACC admin, tidak boleh masuk.
@@ -14,32 +14,25 @@ if (isset($_POST['login'])) {
     mysqli_stmt_bind_param($stmt, "s", $nama);
     mysqli_stmt_execute($stmt);
 
-    $hasil = mysqli_stmt_get_result($stmt);
-    $loginBerhasil = false;
+    $hasil = mysqli_stmt_get_result($stmt);$loginBerhasil = false;
     $statusTerlarang = '';
 
-    while ($data = mysqli_fetch_assoc($hasil)) {
-        $passwordDB = $data['password'];
-        $cocok = false;
+    while ($data = mysqli_fetch_assoc($hasil)) {$passwordDB = $data['password'];$cocok = false;
 
-        if (password_verify($password, $passwordDB)) {
-            $cocok = true;
-        } elseif (hash_equals($passwordDB, $password)) {
-            $cocok = true;
+        if (password_verify($password, $passwordDB)) {$cocok = true;
+        } elseif (hash_equals($passwordDB, $password)) {$cocok = true;
 
             // Perbarui password teks biasa menjadi hash.
             $passwordBaru = password_hash($password, PASSWORD_DEFAULT);
 
-            $update = mysqli_prepare(
-                $conn,
+            $update = mysqli_prepare($conn,
                 "UPDATE user SET password = ? WHERE UserID = ?"
             );
 
             mysqli_stmt_bind_param(
                 $update,
                 "si",
-                $passwordBaru,
-                $data['UserID']
+                $passwordBaru,$data['UserID']
             );
 
             mysqli_stmt_execute($update);
@@ -48,21 +41,15 @@ if (isset($_POST['login'])) {
 
         if ($cocok) {
             $statusUser = strtolower(trim($data['status'] ?? ''));
-            if ($statusUser === 'pending') {
-                $statusTerlarang = 'pending';
+            if ($statusUser === 'pending') {$statusTerlarang = 'pending';
                 break;
-            } elseif ($statusUser === 'nonaktif') {
-                $statusTerlarang = 'nonaktif';
+            } elseif ($statusUser === 'nonaktif') {$statusTerlarang = 'nonaktif';
                 break;
             }
 
             session_regenerate_id(true);
 
-            $_SESSION['UserID'] = $data['UserID'];
-            $_SESSION['username'] = $data['nama'];
-            $_SESSION['level'] = $data['role'];
-            $_SESSION['kelas'] = $data['kelas'];
-            $_SESSION['login'] = true;
+            $_SESSION['UserID'] = $data['UserID'];$_SESSION['username'] = $data['nama'];$_SESSION['level'] = $data['role'];$_SESSION['kelas'] = $data['kelas'];$_SESSION['login'] = true;
 
             $loginBerhasil = true;
             break;
@@ -74,10 +61,8 @@ if (isset($_POST['login'])) {
     if ($loginBerhasil) {
         header("Location: index.php");
         exit;
-    } elseif ($statusTerlarang === 'pending') {
-        $pesan = "Akun Anda sedang menunggu persetujuan admin. Silakan hubungi pustakawan dan coba lagi nanti.";
-    } elseif ($statusTerlarang === 'nonaktif') {
-        $pesan = "Akun Anda dinonaktifkan atau pengajuan ditolak admin. Silakan hubungi perpustakaan.";
+    } elseif ($statusTerlarang === 'pending') {$pesan = "Akun Anda sedang menunggu persetujuan admin. Silakan hubungi pustakawan dan coba lagi nanti.";
+    } elseif ($statusTerlarang === 'nonaktif') {$pesan = "Akun Anda dinonaktifkan atau pengajuan ditolak admin. Silakan hubungi perpustakaan.";
     } else {
         $pesan = "Nama atau password salah.";
     }
@@ -924,7 +909,6 @@ if (isset($_POST['login'])) {
             </div>
 
             <div class="bookshelf">
-                <!-- Buku warna-warni yang senada dengan nuansa biru -->
                 <div class="book b1" title="Fiksi"></div>
                 <div class="book b2" title="Sains"></div>
                 <div class="book b3" title="Sejarah"></div>
@@ -950,8 +934,7 @@ if (isset($_POST['login'])) {
 
             <?php
             $guest_variant = 'auth';
-            $auth_page = 'login';
-            $home_url = 'index.php';
+            $auth_page = 'login';$home_url = 'Landing.php';
             require __DIR__ . '/navbar-guest.php';
             ?>
 
@@ -1016,6 +999,7 @@ if (isset($_POST['login'])) {
                                 aria-label="Tampilkan password"
                             >
                                 <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <!-- Posisi awal: password tertutup/bintang, ikon mata terbuka (klik untuk melihat) -->
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                 </svg>
@@ -1049,14 +1033,19 @@ if (isset($_POST['login'])) {
     function togglePassword() {
         const password = document.getElementById("password");
         const icon = document.getElementById("eyeIcon");
+        const toggleBtn = document.getElementById("passwordToggle");
 
         if (password.type === "password") {
+            // Password ditampilkan menjadi teks biasa -> ganti ke ikon mata dicoret
             password.type = "text";
+            toggleBtn.setAttribute("aria-label", "Sembunyikan password");
             icon.innerHTML = `
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
             `;
         } else {
+            // Password dikembalikan jadi titik/bintang -> kembalikan ke ikon mata terbuka
             password.type = "password";
+            toggleBtn.setAttribute("aria-label", "Tampilkan password");
             icon.innerHTML = `
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
