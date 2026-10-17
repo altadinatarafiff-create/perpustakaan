@@ -48,18 +48,16 @@ if ($userID > 0 && $role === 'siswa') {
         mysqli_stmt_close($stmtBuku);
     }
 
-    // 2. Hitung ulasan minimal 150 kata
-    $stmtUlas = mysqli_prepare($conn, "SELECT Ulasan FROM ulasanbuku WHERE UserID = ?");
-    if ($stmtUlas) {
-        mysqli_stmt_bind_param($stmtUlas, "i", $userID);
-        mysqli_stmt_execute($stmtUlas);
-        $resU = mysqli_stmt_get_result($stmtUlas);
+    // 2. Hitung ulasan minimal 150 kata (Pakai tabel 'ulasan')
+    // Cek kolom yang tersedia pada tabel ulasan secara fleksibel
+    $resU = @mysqli_query($conn, "SELECT * FROM ulasan WHERE UserID = $userID");
+    if ($resU) {
         while ($rowU = mysqli_fetch_assoc($resU)) {
-            if (str_word_count($rowU['Ulasan']) >= 150) {
+            $teksUlasan = $rowU['ulasan'] ?? $rowU['Ulasan'] ?? $rowU['komentar'] ?? $rowU['isi'] ?? '';
+            if (str_word_count($teksUlasan) >= 150) {
                 $totalUlasanValid++;
             }
         }
-        mysqli_stmt_close($stmtUlas);
     }
 
     // 3. Cek apakah sudah dapat bonus +10 poin di log_poin
@@ -75,7 +73,7 @@ if ($userID > 0 && $role === 'siswa') {
     }
 }
 
-// Hitung persentase progres tantangan (maksimal 2 buku + 1 ulasan = 3 langkah)
+// Hitung persentase progres tantangan (2 buku + 1 ulasan = 3 target)
 $langkahSelesai = min(2, $totalBukuSelesai) + ($totalUlasanValid > 0 ? 1 : 0);
 $persenTantangan = (int)round(($langkahSelesai / 3) * 100);
 
@@ -206,7 +204,7 @@ if ($userID > 0) {
 
 <style>
 /* =========================================================
-   DARK MODE - TERSTRUKTUR KE BAWAH
+   DARK MODE
    ========================================================= */
 
 html.dark-mode {
@@ -504,7 +502,7 @@ html.dark-mode .badge.ok {
     color: #FBBF24 !important;
 }
 
-/* STYLING TAMBAHAN PROGRES TANTANGAN */
+/* STYLING PROGRESS TANTANGAN */
 .challenge-progress-bar {
     width: 100%;
     height: 8px;
@@ -559,7 +557,7 @@ html.dark-mode .challenge-progress-bar {
                     </div>
                 </div>
 
-                <!-- SLIDE 1: TANTANGAN MEMBACA (LIVE PROGRESS TERHUBUNG DATABASE) -->
+                <!-- SLIDE 1: TANTANGAN MEMBACA (LIVE PROGRESS) -->
                 <div class="slide" data-slide="1" hidden>
                     <div class="slide-text">
                         <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
