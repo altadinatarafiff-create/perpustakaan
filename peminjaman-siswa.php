@@ -70,9 +70,9 @@ foreach ($daftarPeminjaman as $pinjam) {
 
     if ($status === 'dipinjam') {
         $totalAktif++;
-    } elseif ($status === 'dikembalikan') {
+    } elseif ($status === 'kembali' || $status === 'dikembalikan') {
         $totalSelesai++;
-    } elseif ($status === 'menunggu') {
+    } elseif ($status === 'menunggu' || $status === 'pending') {
         $totalMenunggu++;
     }
 }
@@ -83,7 +83,6 @@ function e($nilai) {
 $flashPerpanjangan = $_SESSION['flash_perpanjangan'] ?? null;
 unset($_SESSION['flash_perpanjangan']);
 ?>
-
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 
@@ -103,34 +102,38 @@ unset($_SESSION['flash_perpanjangan']);
     <link rel="stylesheet" href="style-skaju-murni.css">
 
     <script>
-        if (
-            localStorage.theme === 'dark' ||
-            (
-                !('theme' in localStorage) &&
-                window.matchMedia('(prefers-color-scheme: dark)').matches
-            )
-        ) {
-            document.documentElement.classList.add('dark');
-        }
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark-mode');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark-mode');
+            }
+        })();
     </script>
 
     <style>
         :root {
-            --bg-body: #f0f6ff;
-            --card-bg: #ffffff;
-            --ink: #0f172a;
-            --muted: #64748b;
-            --line: #dbeafe;
-            --primary: #2563eb;
+            --bg-body: #FFFDF7;
+            --card-bg: #FFFFFF;
+            --ink: #17233C;
+            --muted: #64748B;
+            --line: #E2E8F0;
+            --primary: #2563EB;
+            --font-body: 'Inter', sans-serif;
+            --font-display: 'Plus Jakarta Sans', sans-serif;
         }
 
-        .dark {
-            --bg-body: #0f172a;
-            --card-bg: #1e293b;
-            --ink: #f1f5f9;
-            --muted: #94a3b8;
-            --line: #334155;
-            --primary: #38bdf8;
+        html.dark, html.dark-mode {
+            --bg-body: #0B132B;
+            --card-bg: #14233C;
+            --ink: #F1F5F9;
+            --muted: #94A3B8;
+            --line: #1E3A5F;
+            --primary: #38BDF8;
         }
 
         body {
@@ -140,11 +143,8 @@ unset($_SESSION['flash_perpanjangan']);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            transition: background .3s, color .3s;
-        }
-
-        .dark .site-header {
-            background: rgba(30, 41, 59, .95) !important;
+            transition: background-color .3s ease, color .3s ease;
+            margin: 0;
         }
 
         .page-heading {
@@ -158,94 +158,125 @@ unset($_SESSION['flash_perpanjangan']);
 
         .page-heading h1 {
             font-family: var(--font-display);
-            font-size: clamp(24px, 4vw, 32px);
+            font-size: clamp(24px, 4vw, 30px);
             font-weight: 800;
             letter-spacing: -.7px;
             color: var(--ink);
-            margin-bottom: 8px;
+            margin: 0 0 6px;
+        }
+
+        /* WARNA KUNING EMAS PADA KALIMAT SAAT DARK MODE */
+        html.dark .page-heading h1,
+        html.dark-mode .page-heading h1,
+        html.dark .panel-heading h2,
+        html.dark-mode .panel-heading h2,
+        html.dark .stat-box small,
+        html.dark-mode .stat-box small,
+        html.dark th,
+        html.dark-mode th {
+            color: #FBBF24 !important;
         }
 
         .page-heading p {
             color: var(--muted);
             font-size: 13px;
             line-height: 1.7;
+            margin: 0;
         }
 
         .date-badge {
-            padding: 10px 15px;
-            background: var(--card-bg);
-            border: 1px solid var(--line);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            background: var(--card-bg) !important;
+            border: 1px solid var(--line) !important;
             border-radius: 12px;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
+            color: var(--ink) !important;
         }
 
         .intro-card {
             position: relative;
             overflow: hidden;
-            padding: 27px;
+            padding: 28px 32px;
             border-radius: 20px;
-            margin-bottom: 26px;
-            color: #fff;
-            background: linear-gradient(120deg, #1d4ed8, #38bdf8);
-            box-shadow: 0 14px 32px -12px rgba(37, 99, 235, .4);
+            margin-bottom: 28px;
+            color: #FFFFFF !important;
+            background: linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #2563eb 100%) !important;
+            box-shadow: 0 14px 34px -10px rgba(2, 132, 199, 0.40);
+            border: 1px solid rgba(255, 255, 255, 0.15);
         }
 
         .intro-card h2 {
-            color: #fff !important;
+            color: #FFFFFF !important;
             font-family: var(--font-display);
-            font-size: 21px;
+            font-size: 24px;
             font-weight: 800;
-            margin-bottom: 8px;
+            margin: 0 0 8px;
         }
 
         .intro-card p {
-            color: rgba(255, 255, 255, .88);
+            color: #E0F2FE !important;
             font-size: 13px;
-            line-height: 1.8;
-            max-width: 620px;
+            line-height: 1.7;
+            max-width: 650px;
+            margin: 0;
         }
 
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 16px;
+            gap: 18px;
             margin-bottom: 28px;
         }
 
         .stat-box {
-            padding: 21px;
-            border-radius: 16px;
-            border: 1px solid var(--line);
-            background: var(--card-bg);
-            transition: transform .2s, box-shadow .2s;
+            padding: 22px;
+            border-radius: 18px;
+            border: 1px solid var(--line) !important;
+            background: var(--card-bg) !important;
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
         }
+
+        .stat-box:nth-child(1) { border-top: 3px solid #2563EB !important; }
+        .stat-box:nth-child(2) { border-top: 3px solid #EA580C !important; }
+        .stat-box:nth-child(3) { border-top: 3px solid #0284C7 !important; }
 
         .stat-box:hover {
             transform: translateY(-3px);
-            box-shadow: 0 12px 25px rgba(15, 23, 42, .06);
+            border-color: #93C5FD !important;
+            box-shadow: 0 12px 28px -8px rgba(23, 35, 60, 0.12) !important;
         }
 
         .stat-box small {
             display: block;
             color: var(--muted);
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: .4px;
+            letter-spacing: .5px;
         }
 
+        /* WARNA ANGKA DI DALAM KOTAK (BIRU) */
         .stat-box strong {
             display: block;
             font-family: var(--font-display);
-            font-size: 30px;
-            margin-top: 10px;
-            color: var(--ink);
+            font-size: 32px;
+            margin-top: 8px;
+            font-weight: 800;
+            color: #2563EB;
+        }
+
+        html.dark .stat-box strong,
+        html.dark-mode .stat-box strong {
+            color: #38BDF8 !important;
         }
 
         .panel {
-            background: var(--card-bg);
-            border: 1px solid var(--line);
+            background: var(--card-bg) !important;
+            border: 1px solid var(--line) !important;
             border-radius: 18px;
             padding: 24px;
             margin-bottom: 28px;
@@ -257,50 +288,75 @@ unset($_SESSION['flash_perpanjangan']);
             align-items: center;
             flex-wrap: wrap;
             gap: 12px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .panel-heading h2 {
             font-family: var(--font-display);
-            font-size: 17px;
+            font-size: 16px;
             font-weight: 800;
             color: var(--ink);
+            margin: 0;
         }
 
         .panel-heading p {
             color: var(--muted);
             font-size: 12px;
-            margin-top: 5px;
+            margin-top: 4px;
         }
 
         .table-wrap {
             overflow-x: auto;
             border: 1px solid var(--line);
-            border-radius: 12px;
+            border-radius: 14px;
+            background: transparent;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
+            font-size: 13px;
             min-width: 620px;
+            background: transparent !important;
         }
 
         th {
-            padding: 15px;
+            padding: 14px 18px;
             text-align: left;
-            font-size: 10px;
+            font-size: 11px;
             letter-spacing: .5px;
             text-transform: uppercase;
+            font-weight: 700;
             color: var(--muted);
-            background: rgba(37, 99, 235, .04);
+            background: rgba(15, 23, 42, 0.04);
             border-bottom: 1px solid var(--line);
         }
 
         td {
-            padding: 16px 15px;
-            font-size: 12px;
+            padding: 14px 18px;
+            font-size: 13px;
             color: var(--ink);
             border-bottom: 1px solid var(--line);
+            background: transparent !important;
+        }
+
+        html.dark .table-wrap,
+        html.dark-mode .table-wrap {
+            background: #101B30 !important;
+            border-color: #1E3A5F !important;
+        }
+
+        html.dark th,
+        html.dark-mode th {
+            background: #0B132B !important;
+            border-bottom-color: #1E3A5F !important;
+        }
+
+        html.dark td,
+        html.dark-mode td {
+            background: #14233C !important;
+            border-bottom-color: rgba(30, 58, 95, 0.6) !important;
+            color: #E2E8F0 !important;
         }
 
         tbody tr:last-child td {
@@ -308,7 +364,12 @@ unset($_SESSION['flash_perpanjangan']);
         }
 
         tbody tr:hover td {
-            background: rgba(37, 99, 235, .035);
+            background: rgba(37, 99, 235, .04) !important;
+        }
+
+        html.dark tbody tr:hover td,
+        html.dark-mode tbody tr:hover td {
+            background: #1B2E4F !important;
         }
 
         .book-title {
@@ -324,69 +385,103 @@ unset($_SESSION['flash_perpanjangan']);
         .status {
             display: inline-flex;
             align-items: center;
-            padding: 6px 10px;
+            justify-content: center;
+            padding: 5px 14px;
             border-radius: 999px;
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 700;
+            line-height: 1;
             white-space: nowrap;
         }
 
         .status.dipinjam {
-            background: #dbeafe;
-            color: #1d4ed8;
+            background: rgba(37, 99, 235, 0.12);
+            color: #1D4ED8;
         }
 
+        .status.kembali,
         .status.dikembalikan {
-            background: #dcfce7;
-            color: #15803d;
+            background: rgba(22, 163, 74, 0.12);
+            color: #15803D;
         }
 
-        .status.menunggu {
-            background: #fef3c7;
-            color: #92400e;
+        .status.menunggu,
+        .status.pending {
+            background: rgba(245, 158, 11, 0.12);
+            color: #B45309;
         }
 
         .status.ditolak {
-            background: #fee2e2;
-            color: #b91c1c;
+            background: rgba(220, 38, 38, 0.12);
+            color: #B91C1C;
         }
 
-        .dark .status.dipinjam {
-            background: #1e3a5f;
-            color: #93c5fd;
+        html.dark .status.dipinjam,
+        html.dark-mode .status.dipinjam {
+            background: rgba(56, 189, 248, 0.18);
+            color: #7DD3FC;
         }
 
-        .dark .status.dikembalikan {
-            background: #14532d;
-            color: #86efac;
+        html.dark .status.kembali,
+        html.dark.dark-mode .status.kembali,
+        html.dark .status.dikembalikan,
+        html.dark-mode .status.dikembalikan {
+            background: rgba(34, 197, 94, 0.18);
+            color: #86EFAC;
         }
 
-        .dark .status.menunggu {
-            background: #78350f;
-            color: #fde68a;
+        html.dark .status.menunggu,
+        html.dark-mode .status.menunggu,
+        html.dark .status.pending,
+        html.dark-mode .status.pending {
+            background: rgba(251, 191, 36, 0.18);
+            color: #FDE68A;
         }
 
-        .dark .status.ditolak {
-            background: #7f1d1d;
-            color: #fecaca;
+        html.dark .status.ditolak,
+        html.dark-mode .status.ditolak {
+            background: rgba(239, 68, 68, 0.18);
+            color: #FCA5A5;
         }
 
-        .extension-btn { border:0; border-radius:9px; padding:9px 12px; background:#2563eb; color:#fff; font:600 11px Inter,sans-serif; cursor:pointer; white-space:nowrap; }
-        .extension-btn:hover { background:#1d4ed8; }
+        .extension-btn {
+            border: 0;
+            border-radius: 8px;
+            padding: 7px 12px;
+            background: #2563eb;
+            color: #fff;
+            font: 600 11px var(--font-body);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+
+        .extension-btn:hover {
+            background: #1d4ed8;
+        }
+
         .empty-state {
             text-align: center;
             padding: 48px 20px !important;
+            background: transparent !important;
         }
 
         .empty-icon {
-            width: 62px;
-            height: 62px;
-            margin: 0 auto 16px;
-            border-radius: 18px;
-            display: grid;
-            place-items: center;
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 14px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             background: rgba(37, 99, 235, .09);
-            font-size: 27px;
+            color: #2563EB;
+        }
+
+        html.dark .empty-icon,
+        html.dark-mode .empty-icon {
+            background: #101B30;
+            color: #38BDF8;
         }
 
         .empty-state h3 {
@@ -394,22 +489,14 @@ unset($_SESSION['flash_perpanjangan']);
             font-size: 16px;
             margin-bottom: 8px;
             color: var(--ink);
+            font-weight: 700;
         }
 
         .empty-state p {
-            font-size: 12px;
+            font-size: 13px;
             line-height: 1.7;
             color: var(--muted);
-        }
-
-        .footer-note {
-            margin-top: auto;
-            padding: 24px 0;
-            text-align: center;
-            background: var(--card-bg);
-            border-top: 1px solid var(--line);
-            color: var(--muted);
-            font-size: 12px;
+            margin: 0;
         }
 
         @media (max-width: 700px) {
@@ -436,7 +523,7 @@ unset($_SESSION['flash_perpanjangan']);
 
     <?php require __DIR__ . '/Navbar-siswa.php'; ?>
 
-    <main id="atas" class="container" style="flex:1; padding:36px 0;">
+    <main id="atas" class="container" style="flex:1; padding:32px 16px;">
 
         <div class="page-heading">
             <div>
@@ -447,8 +534,15 @@ unset($_SESSION['flash_perpanjangan']);
                 </p>
             </div>
 
+            <!-- BADGE TANGGAL DENGAN ICON SVG BERSIH -->
             <div class="date-badge">
-                📅 <?= date('d M Y'); ?>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span><?= date('d M Y'); ?></span>
             </div>
         </div>
 
@@ -458,8 +552,9 @@ unset($_SESSION['flash_perpanjangan']);
             </div>
         <?php endif; ?>
 
+        <!-- INTRO CARD -->
         <section class="intro-card">
-            <h2>Halo, <?= e($username); ?>! 📚</h2>
+            <h2>Halo, <?= e($username); ?>!</h2>
             <p>
                 Semua informasi peminjamanmu ada di sini.
                 Periksa status transaksi secara berkala dan
@@ -467,6 +562,7 @@ unset($_SESSION['flash_perpanjangan']);
             </p>
         </section>
 
+        <!-- KARTU STATISTIK -->
         <section class="stats-grid">
             <div class="stat-box">
                 <small>Total Transaksi</small>
@@ -484,6 +580,7 @@ unset($_SESSION['flash_perpanjangan']);
             </div>
         </section>
 
+        <!-- PANEL TABEL TRANSAKSI -->
         <section class="panel">
 
             <div class="panel-heading">
@@ -495,12 +592,17 @@ unset($_SESSION['flash_perpanjangan']);
 
             <?php if ($pesanError !== ''): ?>
 
-                <p><?= e($pesanError); ?></p>
+                <p style="color:var(--muted);"><?= e($pesanError); ?></p>
 
             <?php elseif (empty($daftarPeminjaman)): ?>
 
                 <div class="empty-state">
-                    <div class="empty-icon">📚</div>
+                    <div class="empty-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                    </div>
                     <h3>Belum Ada Peminjaman</h3>
                     <p>
                         Kamu belum memiliki transaksi peminjaman.
@@ -557,7 +659,7 @@ unset($_SESSION['flash_perpanjangan']);
                                     </td>
 
                                     <td>
-                                        <?= e($pinjam['tgl_pinjam']); ?>
+                                        <?= e(date('d-m-Y', strtotime($pinjam['tgl_pinjam']))); ?>
                                     </td>
 
                                     <td>
@@ -576,7 +678,7 @@ unset($_SESSION['flash_perpanjangan']);
                                                 <button type="submit" class="extension-btn">Ajukan perpanjangan</button>
                                             </form>
                                         <?php else: ?>
-                                            <span style="color:var(--muted);">-</span>
+                                            <span style="color:var(--muted); font-size:12px;">-</span>
                                         <?php endif; ?>
                                     </td>
                                 </tr>
@@ -591,14 +693,10 @@ unset($_SESSION['flash_perpanjangan']);
 
     </main>
 
-    <!-- ==================== FOOTER ==================== -->
-
+    <!-- FOOTER NAVY LENGKAP -->
     <footer class="site-footer site-footer-navy">
-
         <div class="container footer-navy-grid">
-
             <div>
-
                 <a href="#atas" class="footer-navy-brand">
                     <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
                     <span>
@@ -606,100 +704,96 @@ unset($_SESSION['flash_perpanjangan']);
                         <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
                     </span>
                 </a>
-
                 <p class="footer-navy-desc">
-                    Perpustakaan digital sekolah untuk
-                    menemukan koleksi buku, informasi,
-                    dan kegiatan literasi.
+                    Perpustakaan digital sekolah untuk menemukan koleksi buku, informasi, dan kegiatan literasi.
                 </p>
-
                 <ul class="footer-navy-list">
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
                     </li>
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
                     </li>
-
                 </ul>
-
             </div>
 
-
             <nav aria-label="Layanan perpustakaan">
-
                 <h2 class="footer-navy-heading">Layanan</h2>
-
                 <ul class="footer-navy-list">
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span>Maksimal 3 buku selama 7 hari</span>
                     </li>
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span>Verifikasi dengan kartu pelajar</span>
                     </li>
-
                     <li>
                         <a href="pilihan.php" class="footer-navy-link">Pilihan pustakawan</a>
                     </li>
-
                     <li>
                         <a href="index.php#baru" class="footer-navy-link">Buku baru per rak</a>
                     </li>
-
                 </ul>
-
             </nav>
 
-
             <nav aria-label="Tautan cepat">
-
                 <h2 class="footer-navy-heading">Tautan</h2>
-
                 <ul class="footer-navy-list">
-
                     <li>
                         <a href="index.php" class="footer-navy-link">Beranda</a>
                     </li>
-
                     <li>
                         <a href="katalog.php" class="footer-navy-link">Katalog buku</a>
                     </li>
-
                     <li>
                         <a href="riwayat-peminjaman.php" class="footer-navy-link">Riwayat peminjaman</a>
                     </li>
-
                     <li>
                         <a href="kunjungan-siswa.php" class="footer-navy-link">Kunjungan saya</a>
                     </li>
-
                 </ul>
-
             </nav>
-
         </div>
 
-
         <div class="container footer-navy-bottom">
-
             <div>
                 <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
                 <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
             </div>
-
-            <a href="#atas" class="footer-navy-top">Kembali ke atas ↑</a>
-
+            <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
         </div>
-
     </footer>
 
+    <!-- SCRIPT TEMA: MEMPERBAIKI TOGGLE DARK / LIGHT MODE -->
+    <script>
+        function updateThemeIcons(isDark) {
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+            if (sunIcon) sunIcon.style.display = isDark ? 'block' : 'none';
+            if (moonIcon) moonIcon.style.display = isDark ? 'none' : 'block';
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.contains('dark') || html.classList.contains('dark-mode');
+            if (isDark) {
+                html.classList.remove('dark', 'dark-mode');
+                localStorage.setItem('theme', 'light');
+                updateThemeIcons(false);
+            } else {
+                html.classList.add('dark', 'dark-mode');
+                localStorage.setItem('theme', 'dark');
+                updateThemeIcons(true);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const isDark = document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('dark-mode');
+            updateThemeIcons(isDark);
+        });
+    </script>
 </body>
 </html>
