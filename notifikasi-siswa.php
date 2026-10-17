@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/helper_notif.php';
 
 $role = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true || $role !== 'siswa') {
@@ -10,15 +11,26 @@ if (!isset($_SESSION['login']) || $_SESSION['login'] !== true || $role !== 'sisw
 
 $userID = (int)($_SESSION['UserID'] ?? 0);
 $username = $_SESSION['username'] ?? 'Siswa';
+$hurufProfil = strtoupper(substr($username, 0, 1));
 
-// Tandai semua sudah dibaca jika diklik
+// Tandai semua sudah dibaca
 if (isset($_GET['baca_semua'])) {
     $conn->query("UPDATE notifikasi SET dibaca = 1 WHERE UserID = $userID");
     header("Location: notifikasi-siswa.php");
     exit;
 }
 
-// Ambil daftar notifikasi
+// Tandai satu notifikasi telah dibaca
+if (isset($_GET['baca_id'])) {
+    $bacaID = (int)$_GET['baca_id'];
+    if ($bacaID > 0) {
+        $conn->query("UPDATE notifikasi SET dibaca = 1 WHERE NotifikasiID = $bacaID AND UserID = $userID");
+    }
+    header("Location: notifikasi-siswa.php");
+    exit;
+}
+
+// Ambil daftar notifikasi siswa
 $notifList = [];
 $stmt = $conn->prepare("SELECT * FROM notifikasi WHERE UserID = ? ORDER BY NotifikasiID DESC LIMIT 50");
 if ($stmt) {
@@ -30,74 +42,299 @@ if ($stmt) {
     }
     $stmt->close();
 }
+
+function aman($data) {
+    return htmlspecialchars((string)($data ?? ''), ENT_QUOTES, 'UTF-8');
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notifikasi & Poin - Perpustakaan Skaju</title>
-    <link rel="stylesheet" href="style-skaju-murni.css">
+    <title>Notifikasi & Aktivitas | Perpustakaan Skaju</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style-skaju-murni.css?v=20261002-status">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark-mode');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark-mode');
+            }
+        })();
+    </script>
+
     <style>
-        .notif-card {
-            transition: all 0.2s ease;
+        :root {
+            --bg-body: #FFFDF7;
+            --card-bg: #FFFFFF;
+            --ink: #17233C;
+            --muted: #64748B;
+            --line: #E2E8F0;
+            --primary: #2563EB;
+            --gold: #F59E0B;
         }
-        .notif-card:hover {
+
+        html.dark, html.dark-mode {
+            --bg-body: #0B132B;
+            --card-bg: #14233C;
+            --ink: #F1F5F9;
+            --muted: #94A3B8;
+            --line: #1E3A5F;
+            --primary: #38BDF8;
+            --gold: #FBBF24;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-body) !important;
+            color: var(--ink) !important;
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .notif-container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 30px 16px 60px;
+            flex: 1;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .notif-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .notif-card-box {
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+        }
+
+        .notif-item {
+            padding: 16px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            margin-bottom: 12px;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .notif-item:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(0,0,0,0.04);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Varian status belum dibaca vs sudah dibaca */
+        .notif-unread {
+            background: rgba(37, 99, 235, 0.04);
+            border-left: 4px solid var(--primary) !important;
+        }
+
+        html.dark .notif-unread,
+        html.dark-mode .notif-unread {
+            background: rgba(56, 189, 248, 0.08);
+            border-left: 4px solid var(--primary) !important;
+        }
+
+        .notif-read {
+            background: var(--card-bg);
+            opacity: 0.85;
+        }
+
+        .notif-icon-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 18px;
+        }
+
+        /* Warna tipe notifikasi */
+        .tipe-sukses .notif-icon-circle {
+            background: rgba(22, 163, 74, 0.12);
+            color: #16a34a;
+        }
+        .tipe-peringatan .notif-icon-circle,
+        .tipe-bahaya .notif-icon-circle {
+            background: rgba(220, 38, 38, 0.12);
+            color: #dc2626;
+        }
+        .tipe-info .notif-icon-circle {
+            background: rgba(37, 99, 235, 0.12);
+            color: #2563eb;
+        }
+
+        html.dark .tipe-sukses .notif-icon-circle {
+            background: rgba(34, 197, 94, 0.18);
+            color: #4ade80;
+        }
+        html.dark .tipe-peringatan .notif-icon-circle,
+        html.dark .tipe-bahaya .notif-icon-circle {
+            background: rgba(239, 68, 68, 0.18);
+            color: #f87171;
+        }
+        html.dark .tipe-info .notif-icon-circle {
+            background: rgba(56, 189, 248, 0.18);
+            color: #38bdf8;
         }
     </style>
 </head>
-<body style="background:var(--bg-body, #f0f6ff); font-family:var(--font-body, Inter, sans-serif); padding:30px;">
-    <div class="container" style="max-width:800px; margin:0 auto;">
+<body>
+
+    <?php 
+    $siswaNama = $username;
+    $activePage = 'notifikasi';
+    require __DIR__ . '/Navbar-siswa.php'; 
+    ?>
+
+    <main class="notif-container">
         
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-            <h1 style="display:flex; align-items:center; gap:10px; font-size:24px;">
-                <i class="bi bi-bell-fill" style="color:#2563eb;"></i> Notifikasi & Aktivitas Saya
-            </h1>
+        <div class="notif-header">
             <div>
-                <a href="notifikasi-siswa.php?baca_semua=1" style="font-size:13px; font-weight:600; margin-right:15px; color:#2563eb; text-decoration:none;">
-                    <i class="bi bi-check2-all"></i> Tandai semua dibaca
-                </a>
-                <a href="dashboard_siswa.php" style="font-size:13px; font-weight:600; color:#2563eb; text-decoration:none;">
-                    &larr; Dashboard
+                <h1 style="font-family:'Plus Jakarta Sans', sans-serif; font-size:24px; font-weight:800; margin:0 0 6px;">
+                    Notifikasi & Aktivitas
+                </h1>
+                <p style="font-size:13px; color:var(--muted); margin:0;">
+                    Informasi peminjaman, batas pengembalian, dan riwayat perolehan poin literasi.
+                </p>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:12px;">
+                <a href="notifikasi-siswa.php?baca_semua=1" class="btn btn-outline" style="height:38px; padding:0 14px; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:6px; border-radius:10px; text-decoration:none;">
+                    <i class="bi bi-check2-all" style="font-size:15px;"></i>
+                    <span>Tandai Semua Dibaca</span>
                 </a>
             </div>
         </div>
 
-        <div style="background:#fff; border-radius:14px; border:1px solid #dbeafe; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,0.03);">
+        <div class="notif-card-box">
             <?php if (empty($notifList)): ?>
-                <div style="text-align:center; color:#64748b; padding:40px;">
-                    <i class="bi bi-inbox" style="font-size:36px; display:block; margin-bottom:10px; color:#94a3b8;"></i>
-                    Belum ada notifikasi saat ini.
+                <div style="text-align:center; color:var(--muted); padding:50px 20px;">
+                    <div style="width:60px; height:60px; border-radius:50%; background:rgba(100,116,139,0.1); display:flex; align-items:center; justify-content:center; margin:0 auto 14px;">
+                        <i class="bi bi-inbox" style="font-size:28px; color:var(--muted);"></i>
+                    </div>
+                    <strong style="display:block; font-size:15px; margin-bottom:4px; color:var(--ink);">Belum ada notifikasi</strong>
+                    <span style="font-size:13px;">Semua info peminjaman dan perolehan poin akan muncul di sini.</span>
                 </div>
             <?php else: ?>
-                <div style="display:flex; flex-direction:column; gap:12px;">
+                <div>
                     <?php foreach ($notifList as $n): ?>
-                        <div class="notif-card" style="padding:14px 16px; border-radius:10px; border:1px solid #e2e8f0; background: <?= $n['dibaca'] ? '#f8fafc' : '#eff6ff'; ?>; display:flex; gap:14px; align-items:flex-start;">
-                            <div style="font-size:20px; color: <?= $n['tipe'] === 'success' ? '#16a34a' : ($n['tipe'] === 'danger' ? '#dc2626' : '#2563eb'); ?>; margin-top:2px;">
-                                <?php if ($n['tipe'] === 'success'): ?>
-                                    <i class="bi bi-check-circle-fill"></i>
-                                <?php elseif ($n['tipe'] === 'danger'): ?>
-                                    <i class="bi bi-exclamation-triangle-fill"></i>
+                        <?php 
+                        $tipe = strtolower($n['tipe'] ?? 'info');
+                        $isUnread = !(bool)$n['dibaca'];
+                        ?>
+                        <div class="notif-item <?= $isUnread ? 'notif-unread' : 'notif-read'; ?> tipe-<?= aman($tipe); ?>">
+                            
+                            <div class="notif-icon-circle">
+                                <?php if ($tipe === 'sukses' || $tipe === 'success'): ?>
+                                    <i class="bi bi-patch-check-fill"></i>
+                                <?php elseif ($tipe === 'peringatan' || $tipe === 'danger' || $tipe === 'bahaya'): ?>
+                                    <i class="bi bi-exclamation-octagon-fill"></i>
                                 <?php else: ?>
                                     <i class="bi bi-info-circle-fill"></i>
                                 <?php endif; ?>
                             </div>
+
                             <div style="flex:1;">
-                                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                                    <strong style="font-size:14px; color:#0f172a;"><?= htmlspecialchars($n['judul']); ?></strong>
-                                    <span style="font-size:11px; color:#64748b;"><?= $n['created_at']; ?></span>
+                                <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px; gap:8px;">
+                                    <strong style="font-size:14px; color:var(--ink);">
+                                        <?= aman($n['judul']); ?>
+                                        <?php if ($isUnread): ?>
+                                            <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#2563eb; margin-left:6px; vertical-align:middle;"></span>
+                                        <?php endif; ?>
+                                    </strong>
+                                    <span style="font-size:11px; color:var(--muted); white-space:nowrap;">
+                                        <?= !empty($n['created_at']) ? date('d M Y, H:i', strtotime($n['created_at'])) : ''; ?>
+                                    </span>
                                 </div>
-                                <p style="font-size:13px; color:#334155; margin:0; line-height:1.5;"><?= htmlspecialchars($n['pesan']); ?></p>
+                                
+                                <p style="font-size:13px; color:var(--muted); margin:0; line-height:1.6;">
+                                    <?= aman($n['pesan']); ?>
+                                </p>
+
+                                <?php if ($isUnread): ?>
+                                    <div style="margin-top:8px;">
+                                        <a href="notifikasi-siswa.php?baca_id=<?= (int)$n['NotifikasiID']; ?>" style="font-size:11px; font-weight:700; color:var(--primary); text-decoration:none;">
+                                            Tandai sudah dibaca
+                                        </a>
+                                    </div>
+                                <?php endif; ?>
                             </div>
+
                         </div>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
         </div>
 
-    </div>
+    </main>
+
+    <!-- FOOTER NAVY -->
+    <footer class="site-footer site-footer-navy" style="padding-top:40px;">
+        <div class="container footer-navy-bottom" style="margin-top:20px; padding:20px 0;">
+            <div>
+                <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+                <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
+            </div>
+            <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
+        </div>
+    </footer>
+
+    <!-- SCRIPT TEMA -->
+    <script>
+        function updateThemeIcons(isDark) {
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+            if (!sunIcon || !moonIcon) return;
+            sunIcon.style.display = isDark ? 'block' : 'none';
+            moonIcon.style.display = isDark ? 'none' : 'block';
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.contains('dark') || html.classList.contains('dark-mode');
+            if (isDark) {
+                html.classList.remove('dark', 'dark-mode');
+                localStorage.setItem('theme', 'light');
+                updateThemeIcons(false);
+            } else {
+                html.classList.add('dark', 'dark-mode');
+                localStorage.setItem('theme', 'dark');
+                updateThemeIcons(true);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const isDark = document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('dark-mode');
+            updateThemeIcons(isDark);
+        });
+    </script>
 </body>
 </html>
