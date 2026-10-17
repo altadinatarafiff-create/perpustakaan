@@ -13,14 +13,27 @@ if (!function_exists('skaju_nav_aman')) {
     }
 }
 
-// Ambil data akun yang sedang login dari session
 $navRole = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? 'siswa');
 $sessUserId = (int)($_SESSION['UserID'] ?? 0);
 $navUsername = $_SESSION['nama'] ?? $_SESSION['username'] ?? 'User';
 $navHuruf = strtoupper(substr((string)$navUsername, 0, 1));
 $navProfile = ($navRole === 'admin') ? 'dashboard_admin.php' : 'dashboard_siswa.php';
 
-// Nama panggilan untuk tombol profil
+// Ambil data Poin dan Peringkat Siswa Otomatis dari Database
+$poinUser = 3;
+$rankUser = '-';
+if ($sessUserId > 0 && $navRole === 'siswa') {
+    $qUserPoin = mysqli_query($conn, "SELECT COALESCE(poin, 3) AS poin FROM user WHERE UserID = $sessUserId");
+    if ($qUserPoin && $rUserPoin = mysqli_fetch_assoc($qUserPoin)) {
+        $poinUser = (int)$rUserPoin['poin'];
+    }
+
+    $qHitungRank = mysqli_query($conn, "SELECT COUNT(*) AS di_atas FROM user WHERE poin > $poinUser AND LOWER(COALESCE(role, 'siswa')) = 'siswa'");
+    if ($qHitungRank && $rRank = mysqli_fetch_assoc($qHitungRank)) {
+        $rankUser = (int)$rRank['di_atas'] + 1;
+    }
+}
+
 $pecahNama = explode(' ', trim($navUsername));
 $namaPanggilan = $pecahNama[0];
 if (count($pecahNama) > 1) {
@@ -29,15 +42,11 @@ if (count($pecahNama) > 1) {
     $namaTampilTombol = $namaPanggilan;
 }
 
-// Hitung notifikasi belum dibaca
 $jmlNotifUser = hitungNotifBelumDibaca($conn, $sessUserId, $navRole);
 $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-siswa.php';
-
-// Deteksi halaman aktif secara dinamis
 $currentPage = $halamanAktifKatalog ?? basename($_SERVER['PHP_SELF'], ".php");
 ?>
 
-<!-- TOPBAR BIRU NAVY DIKUNCI -->
 <div class="topbar" style="background: #0052b4 !important; color: #ffffff !important; border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;">
     <div class="container topbar-inner">
         <p style="color: #ffffff !important; margin: 0;">
@@ -67,7 +76,7 @@ $currentPage = $halamanAktifKatalog ?? basename($_SERVER['PHP_SELF'], ".php");
             </span>
         </a>
 
-        <!-- MENU KATALOG DINAMIS -->
+        <!-- MENU KATALOG DINAMIS (LEADERBOARD BERADA DI DROPDOWN) -->
         <nav class="main-nav" aria-label="Navigasi utama">
             <a href="index.php" <?= ($currentPage === 'index') ? 'class="active" aria-current="page"' : ''; ?>>Beranda</a>
             <a href="katalog.php" <?= ($currentPage === 'katalog') ? 'class="active" aria-current="page"' : ''; ?>>Katalog Buku</a>
@@ -75,7 +84,6 @@ $currentPage = $halamanAktifKatalog ?? basename($_SERVER['PHP_SELF'], ".php");
         </nav>
 
         <div class="header-actions" style="display: flex; align-items: center; gap: 10px;">
-            <!-- TOMBOL BUKU DENGAN ICON PENCARIAN -->
             <a href="katalog.php" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; height: 38px; min-height: 38px; border-radius: 10px; font-size: 13px;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="11" cy="11" r="8"></circle>
@@ -84,7 +92,6 @@ $currentPage = $halamanAktifKatalog ?? basename($_SERVER['PHP_SELF'], ".php");
                 <span>Buku</span>
             </a>
 
-            <!-- ICON NOTIFIKASI LONCENG SVG -->
             <a
                 href="<?= $linkNotifikasi; ?>"
                 class="notif-btn"
@@ -102,7 +109,6 @@ $currentPage = $halamanAktifKatalog ?? basename($_SERVER['PHP_SELF'], ".php");
                 <?php endif; ?>
             </a>
 
-            <!-- DROPDOWN PROFIL -->
             <div class="profile-wrap">
                 <button
                     type="button"
@@ -123,10 +129,10 @@ $currentPage = $halamanAktifKatalog ?? basename($_SERVER['PHP_SELF'], ".php");
                     </span>
                 </button>
 
-                <div class="profile-menu" id="profileMenu" style="position: absolute; right: 0; top: calc(100% + 8px); width: 230px; background: #fff; border: 1px solid #dbeafe; border-radius: 14px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15); padding: 8px; display: none; z-index: 100;">
+                <div class="profile-menu" id="profileMenu" style="position: absolute; right: 0; top: calc(100% + 8px); width: 240px; background: #fff; border: 1px solid #dbeafe; border-radius: 14px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15); padding: 8px; display: none; z-index: 100;">
                     <div class="profile-menu-inner" style="padding: 10px; border-bottom: 1px solid #dbe5f0;">
                         <div class="profile-menu-header" style="display: flex; align-items: center; gap: 10px;">
-                            <span class="profile-letter" style="width: 34px; height: 34px; font-size: 14px; display: flex; align-items: center; justify-content: center; background: #2563eb; color: white; border-radius: 50%; font-weight: bold;">
+                            <span class="profile-letter" style="width: 36px; height: 36px; font-size: 14px; display: flex; align-items: center; justify-content: center; background: #2563eb; color: white; border-radius: 50%; font-weight: bold; flex-shrink: 0;">
                                 <?= skaju_nav_aman($navHuruf); ?>
                             </span>
                             <div style="overflow: hidden;">
@@ -138,26 +144,61 @@ $currentPage = $halamanAktifKatalog ?? basename($_SERVER['PHP_SELF'], ".php");
                                 </span>
                             </div>
                         </div>
+
+                        <!-- BADGE PERINGKAT & POIN TANPA EMOJI -->
+                        <?php if ($navRole === 'siswa'): ?>
+                        <div style="display: flex; gap: 6px; margin-top: 10px;">
+                            <span style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #D97706; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                                    <path d="M4 22h16"></path>
+                                    <path d="M10 14.66V17c0 .55-.45 1-1 1H7"></path>
+                                    <path d="M14 14.66V17c0 .55.45 1 1 1h2"></path>
+                                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                                </svg>
+                                <span>Rank #<?= $rankUser; ?></span>
+                            </span>
+                            <span style="background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.3); color: #2563EB; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                </svg>
+                                <span><?= $poinUser; ?> Poin</span>
+                            </span>
+                        </div>
+                        <?php endif; ?>
                     </div>
 
                     <div style="padding: 6px 0 0;">
-                        <a href="<?= skaju_nav_aman($navProfile); ?>" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
+                        <a href="<?= skaju_nav_aman($navProfile); ?>" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                             <span>Profile</span>
                         </a>
 
-                        <a href="<?= $navRole === 'admin' ? 'dashboard_admin.php' : 'dashboard_siswa.php'; ?>" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
+                        <a href="<?= $navRole === 'admin' ? 'dashboard_admin.php' : 'dashboard_siswa.php'; ?>" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                             <span>Dashboard</span>
                         </a>
 
-                        <a href="katalog.php" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
+                        <!-- MENU LEADERBOARD -->
+                        <a href="leaderboard.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                                <path d="M4 22h16"></path>
+                                <path d="M10 14.66V17c0 .55-.45 1-1 1H7"></path>
+                                <path d="M14 14.66V17c0 .55.45 1 1 1h2"></path>
+                                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                            </svg>
+                            <span>Leaderboard</span>
+                        </a>
+
+                        <a href="katalog.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                             <span>Katalog</span>
                         </a>
 
-                        <!-- MENU PENGATURAN -->
-                        <a href="pengaturan.php" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
+                        <a href="pengaturan.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <circle cx="12" cy="12" r="3"></circle>
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"></path>
@@ -167,8 +208,7 @@ $currentPage = $halamanAktifKatalog ?? basename($_SERVER['PHP_SELF'], ".php");
 
                         <hr style="border: 0; border-top: 1px solid #dbe5f0; margin: 6px 0;">
 
-                        <!-- KELUAR MERAH BESERTA ICON -->
-                        <a href="logout.php" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: #dc2626 !important; text-decoration: none; border-radius: 8px;">
+                        <a href="logout.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: #dc2626 !important; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                             <span style="color: #dc2626 !important; font-weight: 600;">Keluar</span>
                         </a>
@@ -210,11 +250,13 @@ $currentPage = $halamanAktifKatalog ?? basename($_SERVER['PHP_SELF'], ".php");
 
     </div>
 
+    <!-- MENU MOBILE -->
     <div id="menu-mobile" class="mobile-menu">
         <nav class="mobile-nav" aria-label="Navigasi seluler">
             <a href="index.php">Beranda</a>
             <a href="katalog.php">Katalog Buku</a>
             <a href="pilihan.php">Pilihan Pustakawan</a>
+            <a href="leaderboard.php">Leaderboard</a>
             <a href="<?= $linkNotifikasi; ?>">Notifikasi (<?= $jmlNotifUser; ?>)</a>
             <a href="<?= skaju_nav_aman($navProfile); ?>">Dashboard</a>
             <a href="pengaturan.php">Pengaturan</a>
@@ -224,7 +266,7 @@ $currentPage = $halamanAktifKatalog ?? basename($_SERVER['PHP_SELF'], ".php");
 </header>
 
 <style>
-/* SAAT DARK MODE AKTIF: MENGIKUTI NAVBAR-SISWA.PHP */
+/* SAAT DARK MODE AKTIF */
 html.dark .site-header,
 html.dark-mode .site-header {
     background: rgba(15, 23, 42, 0.96) !important;
@@ -253,9 +295,7 @@ html.dark-mode .main-nav a:hover {
 }
 
 html.dark .main-nav a.active,
-html.dark .main-nav a[aria-current="page"],
-html.dark-mode .main-nav a.active,
-html.dark-mode .main-nav a[aria-current="page"] {
+html.dark-mode .main-nav a.active {
     color: #38BDF8 !important;
     background: rgba(56, 189, 248, 0.15) !important;
     font-weight: 700 !important;
