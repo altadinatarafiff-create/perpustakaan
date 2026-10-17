@@ -1,0 +1,351 @@
+<?php
+session_start();
+require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/helper_notif.php';
+
+// Cek Login
+$role = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
+if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
+    header("Location: login.php");
+    exit;
+}
+
+$userID = (int)($_SESSION['UserID'] ?? 0);
+$username = $_SESSION['username'] ?? 'Siswa Skaju';
+$siswaNama = $username;
+$activePage = 'profil';
+
+// Ambil data detail user dari database
+$stmtUser = mysqli_prepare($conn, "SELECT * FROM user WHERE UserID = ? LIMIT 1");
+mysqli_stmt_bind_param($stmtUser, "i", $userID);
+mysqli_stmt_execute($stmtUser);
+$resUser = mysqli_stmt_get_result($stmtUser);
+$userData = mysqli_fetch_assoc($resUser) ?: [];
+mysqli_stmt_close($stmtUser);
+
+$namaLengkap = $userData['nama'] ?? $userData['nama_lengkap'] ?? $username;
+$emailUser = $userData['email'] ?? '-';
+$nisUser = $userData['nis'] ?? '-';
+$kelasUser = $userData['kelas'] ?? ($_SESSION['kelas'] ?? '-');
+$fotoProfil = !empty($userData['foto']) ? $userData['foto'] : (!empty($userData['avatar']) ? $userData['avatar'] : '');
+$hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
+
+// Data Poin & Peringkat Leaderboard
+$dataRank = ambilPeringkatDanPoinSiswa($conn, $userID);
+$poinSiswa = $dataRank['poin'];
+$rankSiswa = $dataRank['rank'];
+
+// Total Buku Selesai Dibaca
+$totalDibaca = 0;
+$stmtBaca = mysqli_prepare($conn, "SELECT COUNT(*) as total FROM peminjaman WHERE UserID = ? AND status_peminjaman = 'kembali'");
+if ($stmtBaca) {
+    mysqli_stmt_bind_param($stmtBaca, "i", $userID);
+    mysqli_stmt_execute($stmtBaca);
+    $resB = mysqli_stmt_get_result($stmtBaca);
+    if ($rB = mysqli_fetch_assoc($resB)) {
+        $totalDibaca = (int)$rB['total'];
+    }
+    mysqli_stmt_close($stmtBaca);
+}
+
+// Ambil Buku yang Sedang Dipinjam
+$bukuAktif = [];
+$stmtAktif = mysqli_prepare($conn, "SELECT p.*, b.judul, b.cover_path FROM peminjaman p JOIN buku b ON p.BukuID = b.BukuID WHERE p.UserID = ? AND p.status_peminjaman = 'dipinjam' ORDER BY p.PeminjamanID DESC");
+if ($stmtAktif) {
+    mysqli_stmt_bind_param($stmtAktif, "i", $userID);
+    mysqli_stmt_execute($stmtAktif);
+    $resAktif = mysqli_stmt_get_result($stmtAktif);
+    while ($row = mysqli_fetch_assoc($resAktif)) {
+        $bukuAktif[] = $row;
+    }
+    mysqli_stmt_close($stmtAktif);
+}
+?>
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil Saya | Perpustakaan Skaju</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style-skaju-murni.css">
+
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark-mode');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark-mode');
+            }
+        })();
+    </script>
+
+    <style>
+        :root {
+            --bg-body: #FFFDF7;
+            --card-bg: #FFFFFF;
+            --ink: #17233C;
+            --muted: #64748B;
+            --line: #E2E8F0;
+            --primary: #2563EB;
+            --font-body: 'Inter', sans-serif;
+            --font-display: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        html.dark, html.dark-mode {
+            --bg-body: #0B132B;
+            --card-bg: #14233C;
+            --ink: #F1F5F9;
+            --muted: #94A3B8;
+            --line: #1E3A5F;
+            --primary: #38BDF8;
+        }
+
+        body {
+            background: var(--bg-body) !important;
+            color: var(--ink) !important;
+            font-family: var(--font-body);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .profile-container {
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 36px 16px;
+            flex: 1;
+        }
+
+        .profile-card {
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+
+        /* Teks aksen kuning di Dark Mode */
+        html.dark .text-kuning,
+        html.dark-mode .text-kuning {
+            color: #FBBF24 !important;
+        }
+
+        .avatar-circle {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #38BDF8;
+            background: #2563EB;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .stat-metric {
+            font-family: var(--font-display);
+            font-size: 26px;
+            font-weight: 800;
+            color: #2563EB;
+        }
+        html.dark .stat-metric,
+        html.dark-mode .stat-metric {
+            color: #38BDF8 !important;
+        }
+
+        .btn-edit-profil {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            background: #17233C;
+            color: #fff;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        html.dark .btn-edit-profil,
+        html.dark-mode .btn-edit-profil {
+            background: #2563EB;
+        }
+        .btn-edit-profil:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--line);
+        }
+
+        .info-item small {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .info-item span {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+    </style>
+</head>
+<body>
+
+    <?php require __DIR__ . '/Navbar-siswa.php'; ?>
+
+    <main id="atas" class="profile-container">
+
+        <!-- KARTU PROFIL UTAMA (Sesuai Foto ke-2) -->
+        <div class="profile-card">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <?php if (!empty($fotoProfil) && file_exists(__DIR__ . '/' . $fotoProfil)): ?>
+                        <img src="<?= htmlspecialchars($fotoProfil); ?>" alt="Avatar" class="avatar-circle">
+                    <?php else: ?>
+                        <div class="avatar-circle"><?= $hurufDepan; ?></div>
+                    <?php endif; ?>
+
+                    <div>
+                        <h1 class="text-kuning" style="font-family: var(--font-display); font-size: 24px; font-weight: 800; margin: 0 0 4px;">
+                            @<?= htmlspecialchars($username); ?>
+                        </h1>
+                        <p style="font-size: 15px; font-weight: 600; color: var(--muted); margin: 0 0 8px;">
+                            <?= htmlspecialchars($namaLengkap); ?>
+                        </p>
+                        <span style="display: inline-block; padding: 4px 12px; background: rgba(37, 99, 235, 0.12); color: #2563EB; font-size: 11px; font-weight: 700; border-radius: 999px; text-transform: uppercase;">
+                            <?= htmlspecialchars($role); ?>
+                        </span>
+                    </div>
+                </div>
+
+                <a href="pengaturan.php" class="btn-edit-profil">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                    Edit Profil
+                </a>
+            </div>
+
+            <!-- TIGA METRIK UTAMA (Poin, Peringkat, Buku Selesai) -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center;">
+                <div>
+                    <div class="stat-metric"><?= $poinSiswa; ?></div>
+                    <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Poin Literasi</div>
+                </div>
+                <div>
+                    <div class="stat-metric" style="color: #F59E0B;">#<?= $rankSiswa; ?></div>
+                    <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Peringkat Leaderboard</div>
+                </div>
+                <div>
+                    <div class="stat-metric"><?= $totalDibaca; ?></div>
+                    <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Buku Dibaca</div>
+                </div>
+            </div>
+
+            <!-- DETAIL IDENTITAS SISWA -->
+            <div class="info-grid">
+                <div class="info-item">
+                    <small>NIS / Nomor Induk</small>
+                    <span><?= htmlspecialchars($nisUser); ?></span>
+                </div>
+                <div class="info-item">
+                    <small>Kelas</small>
+                    <span><?= htmlspecialchars($kelasUser); ?></span>
+                </div>
+                <div class="info-item">
+                    <small>Email Terdaftar</small>
+                    <span><?= htmlspecialchars($emailUser); ?></span>
+                </div>
+                <div class="info-item">
+                    <small>Status Akun</small>
+                    <span style="color: #16A34A; display: inline-flex; align-items: center; gap: 6px;">
+                        <span style="width: 8px; height: 8px; border-radius: 50%; background: #16A34A;"></span> Aktif
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- BUKU YANG SEDANG DIPINJAM -->
+        <div class="profile-card">
+            <h3 class="text-kuning" style="font-family: var(--font-display); font-size: 17px; font-weight: 800; margin: 0 0 16px;">
+                Buku yang Sedang Dipinjam
+            </h3>
+            <?php if (empty($bukuAktif)): ?>
+                <p style="color: var(--muted); font-size: 13px; margin: 0;">Saat ini tidak ada buku yang sedang kamu pinjam.</p>
+            <?php else: ?>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;">
+                    <?php foreach ($bukuAktif as $b): ?>
+                        <div style="padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0,0,0,0.02);">
+                            <div style="font-weight: 700; font-size: 13px; margin-bottom: 4px;"><?= htmlspecialchars($b['judul']); ?></div>
+                            <div style="font-size: 11px; color: var(--muted);">Jatuh tempo: <?= !empty($b['tgl_jatuh_tempo']) ? date('d M Y', strtotime($b['tgl_jatuh_tempo'])) : '-'; ?></div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+
+    </main>
+
+    <!-- FOOTER LENGKAP -->
+    <footer class="site-footer site-footer-navy">
+        <div class="container footer-navy-bottom">
+            <div>
+                <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+                <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
+            </div>
+            <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
+        </div>
+    </footer>
+
+    <script>
+        function updateThemeIcons(isDark) {
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+            if (sunIcon) sunIcon.style.display = isDark ? 'block' : 'none';
+            if (moonIcon) moonIcon.style.display = isDark ? 'none' : 'block';
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.contains('dark') || html.classList.contains('dark-mode');
+            if (isDark) {
+                html.classList.remove('dark', 'dark-mode');
+                localStorage.setItem('theme', 'light');
+                updateThemeIcons(false);
+            } else {
+                html.classList.add('dark', 'dark-mode');
+                localStorage.setItem('theme', 'dark');
+                updateThemeIcons(true);
+            }
+        }
+    </script>
+</body>
+</html>
