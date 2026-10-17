@@ -17,7 +17,10 @@ $navRole = strtolower($role ?? $_SESSION['level'] ?? $_SESSION['role'] ?? 'siswa
 $sessUserId = (int)($_SESSION['UserID'] ?? 0);
 $navUsername = $username ?? $_SESSION['username'] ?? ($navRole === 'admin' ? 'Admin' : 'Pengunjung');
 $navHuruf = $hurufProfil ?? strtoupper(substr((string)$navUsername, 0, 1));
-$navProfile = $linkProfile ?? (($navRole === 'admin') ? 'dashboard_admin.php' : 'dashboard_siswa.php');
+
+// Tautan Dashboard dan Profil yang benar
+$navDashboard = ($navRole === 'admin') ? 'dashboard_admin.php' : 'dashboard_siswa.php';
+$navProfile = 'profil.php';
 
 // Ambil data Poin dan Peringkat Siswa sinkron dengan Leaderboard
 $poinUser = 3;
@@ -109,7 +112,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
             </a>
 
             <!-- DROPDOWN PROFIL -->
-            <div class="profile-wrap">
+            <div class="profile-wrap" style="position: relative;">
                 <button
                     type="button"
                     class="profile-btn"
@@ -170,12 +173,14 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
                     </div>
 
                     <div style="padding: 6px 0 0;">
-                        <a href="<?= skaju_nav_aman($navProfile); ?>" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
+                        <!-- ITEM PROFILE MENGARAH KE profil.php -->
+                        <a href="profil.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                             <span>Profile</span>
                         </a>
 
-                        <a href="<?= $navRole === 'admin' ? 'dashboard_admin.php' : 'dashboard_siswa.php'; ?>" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
+                        <!-- ITEM DASHBOARD MENGARAH KE dashboard_siswa.php / dashboard_admin.php -->
+                        <a href="<?= skaju_nav_aman($navDashboard); ?>" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                             <span>Dashboard</span>
                         </a>
@@ -259,7 +264,8 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
             <a href="#kunjungan">Kunjungan</a>
             <a href="leaderboard.php">Leaderboard</a>
             <a href="<?= $linkNotifikasi; ?>">Notifikasi (<?= $jmlNotifUser; ?>)</a>
-            <a href="<?= skaju_nav_aman($navProfile); ?>">Profile</a>
+            <a href="profil.php">Profile</a>
+            <a href="<?= skaju_nav_aman($navDashboard); ?>">Dashboard</a>
             <a href="pengaturan.php">Pengaturan</a>
             <a href="logout.php" style="color: #dc2626;">Keluar</a>
         </nav>
