@@ -33,7 +33,6 @@ $picks = pilihan_pustakawan($conn, 3);
 <title>Pilihan Pustakawan - Perpus Skaju</title>
 <link rel="stylesheet" href="style-skaju-murni.css?v=20261002-status">
 
-<!-- SCRIPT INISIALISASI TEMA SAAT PERTAMA KALI HALAMAN DIBUKA -->
 <script>
 (function () {
     const savedTheme = localStorage.getItem('theme');
@@ -49,10 +48,9 @@ $picks = pilihan_pustakawan($conn, 3);
 </script>
 
 <style>
-/* JARAK AMAN SECTION KE FOOTER */
 #pilihan {
     padding-top: 40px;
-    padding-bottom: 90px !important; /* Memberikan ruang lega sebelum footer */
+    padding-bottom: 90px !important;
     min-height: calc(100vh - 350px);
 }
 
@@ -68,7 +66,9 @@ $picks = pilihan_pustakawan($conn, 3);
     letter-spacing: 1px;
 }
 
-/* GAYA DARK MODE PILIHAN PUSTAKAWAN */
+/* =========================================================
+   DARK MODE PILIHAN PUSTAKAWAN (PERSIS FOTO 2)
+========================================================= */
 html.dark-mode,
 html.dark {
     background: #0F172A;
@@ -80,16 +80,32 @@ html.dark body {
     color: #F1F5F9 !important;
 }
 
-html.dark-mode .pick-rating,
-html.dark .pick-rating {
-    color: #fbbf24 !important;
+/* WADAH UTAMA & SISI KANAN KARTU BUKU (HILANGKAN PUTIH) */
+html.dark-mode .picks,
+html.dark .picks {
+    background: #14233C !important;
+    border: 1px solid #1E3A5F !important;
 }
 
+html.dark-mode .picks-grid-wrap,
+html.dark .picks-grid-wrap {
+    background: #14233C !important; /* Menyamakan warna kotak pembungkus kartu */
+    border-color: #1E3A5F !important;
+}
+
+/* KARTU BUKU */
 html.dark-mode .pick-card,
 html.dark .pick-card {
-    background: #1E293B !important;
-    border: 1px solid #334155 !important;
+    background: #1B2B48 !important;
+    border: 1px solid #283D63 !important;
     color: #F1F5F9 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+}
+
+html.dark-mode .pick-card:hover,
+html.dark .pick-card:hover {
+    border-color: #38BDF8 !important;
+    background: #203356 !important;
 }
 
 html.dark-mode .pick-card .pick-title,
@@ -109,6 +125,11 @@ html.dark .pick-card .pick-link {
     color: #38BDF8 !important;
 }
 
+html.dark-mode .pick-rating,
+html.dark .pick-rating {
+    color: #fbbf24 !important;
+}
+
 html.dark-mode .site-footer-navy,
 html.dark .site-footer-navy {
     background: #14233C !important;
@@ -117,7 +138,11 @@ html.dark .site-footer-navy {
 </style>
 </head>
 <body id="atas">
-<?php require __DIR__ . '/Navbarkatalog.php'; ?>
+<?php 
+// Set penanda halaman aktif untuk navbar
+$halamanAktifKatalog = 'pilihan';
+require __DIR__ . '/Navbarkatalog.php'; 
+?>
 
 <section id="pilihan" class="section large">
     <div class="container">
@@ -186,7 +211,7 @@ html.dark .site-footer-navy {
                     <span>Verifikasi dengan kartu pelajar</span>
                 </li>
                 <li>
-                    <a href="index.php#pilihan" class="footer-navy-link">Pilihan pustakawan</a>
+                    <a href="#pilihan" class="footer-navy-link">Pilihan pustakawan</a>
                 </li>
                 <li>
                     <a href="index.php#baru" class="footer-navy-link">Buku baru per rak</a>
@@ -222,7 +247,6 @@ html.dark .site-footer-navy {
     </div>
 </footer>
 
-<!-- SCRIPT PENGENDALI TOGGLE THEME LENGKAP -->
 <script>
 function updateThemeIcons(isDark) {
     const sunIcon = document.getElementById('sunIcon');
