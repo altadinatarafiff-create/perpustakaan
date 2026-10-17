@@ -60,4 +60,53 @@ function kirimNotifAdmin($conn, $judul, $pesan, $tipe = 'info'): bool {
     }
     return false;
 }
+
+/**
+ * Kelola Poin Siswa + Catat Log + Kirim Notifikasi Otomatis
+ *
+ * @param mysqli $conn Koneksi database
+ * @param int $userId ID Siswa penerima poin
+ * @param int $perubahan Jumlah poin (+2, -3, +10, dsb)
+ * @param string $keterangan Alasan perubahan poin
+ * @param bool $kirimNotif Kirim notifikasi otomatis atau tidak
+ * @return bool Berhasil atau gagal
+ */
+function kelolaPoinSiswa($conn, int $userId, int $perubahan, string $keterangan, bool $kirimNotif = true): bool {
+    if (!($conn instanceof mysqli) || $userId <= 0 || $perubahan === 0) {
+        return false;
+    }
+
+    // 1. Update kolom poin di tabel user
+    $stmtUser = $conn->prepare("UPDATE user SET poin = GREATEST(0, COALESCE(poin, 3) + ?) WHERE UserID = ?");
+    if (!$stmtUser) return false;
+    $stmtUser->bind_param("ii", $perubahan, $userId);
+    $resUser = $stmtUser->execute();
+    $stmtUser->close();
+
+    if (!$resUser) return false;
+
+    // 2. Catat ke tabel log_poin
+    $stmtLog = $conn->prepare("INSERT INTO log_poin (UserID, perubahan, keterangan) VALUES (?, ?, ?)");
+    if ($stmtLog) {
+        $stmtLog->bind_param("iis", $userId, $perubahan, $keterangan);
+        $stmtLog->execute();
+        $stmtLog->close();
+    }
+
+    // 3. Buat notifikasi otomatis ke siswa
+    if ($kirimNotif) {
+        if ($perubahan > 0) {
+            $judul = "Perolehan Poin Literasi";
+            $pesan = "Selamat! Kamu mendapatkan +" . $perubahan . " poin. Alasan: " . $keterangan . ".";
+            $tipe = "sukses";
+        } else {
+            $judul = "Pengurangan Poin Literasi";
+            $pesan = "Poinmu berkurang " . abs($perubahan) . " poin. Keterangan: " . $keterangan . ".";
+            $tipe = "peringatan";
+        }
+        kirimNotifSiswa($conn, $userId, $judul, $pesan, $tipe);
+    }
+
+    return true;
+}
 ?>
