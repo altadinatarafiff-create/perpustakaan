@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Persetujuan peminjaman buku oleh admin.
+    // Persetujuan peminjaman buku oleh admin
     if ($action === 'peminjaman') {
         $peminjamanID = (int)($_POST['peminjaman_id'] ?? 0);
         $aksiPinjam = $_POST['aksi_pinjam'] ?? '';
@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt->close();
 
                     // Kirim notifikasi peminjaman disetujui
-                    kirimNotifikasi($conn, $userIDPeminjam, 'Peminjaman Buku Disetujui', 'Pengajuan peminjaman buku kamu telah disetujui admin. Batas pengembalian adalah 7 hari.', 'success');
+                    kirimNotifSiswa($conn, $userIDPeminjam, 'Peminjaman Buku Disetujui', 'Pengajuan peminjaman buku kamu telah disetujui admin. Batas pengembalian adalah 7 hari.', 'sukses');
 
                 } elseif ($aksiPinjam === 'tolak' && $statusLama === 'pending') {
                     $stmt = $conn->prepare("UPDATE peminjaman SET status_peminjaman = 'ditolak' WHERE PeminjamanID = ?");
@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt->close();
 
                     // Kirim notifikasi peminjaman ditolak
-                    kirimNotifikasi($conn, $userIDPeminjam, 'Peminjaman Buku Ditolak', 'Mohon maaf, pengajuan peminjaman buku kamu belum dapat disetujui oleh admin.', 'danger');
+                    kirimNotifSiswa($conn, $userIDPeminjam, 'Peminjaman Buku Ditolak', 'Mohon maaf, pengajuan peminjaman buku kamu belum dapat disetujui oleh admin.', 'bahaya');
 
                 } elseif ($aksiPinjam === 'kembali' && $statusLama === 'dipinjam') {
                     $tglJatuhTempo = $pinjam['tgl_jatuh_tempo'] ?? date('Y-m-d');
@@ -83,13 +83,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     $conn->query("UPDATE buku SET stok = stok + 1 WHERE BukuID = " . $bukuID);
 
-                    // Sistem Poin & Notifikasi Pengembalian
+                    // Sistem Otomatis Poin & Log: Tepat Waktu (+2) / Telat (-3)
                     if ($tglHariIni <= $tglJatuhTempo) {
-                        $conn->query("UPDATE user SET poin = poin + 2 WHERE UserID = $userIDPeminjam");
-                        kirimNotifikasi($conn, $userIDPeminjam, 'Poin Literasi Bertambah (+2)', 'Terima kasih telah mengembalikan buku tepat waktu. Poin literasi kamu bertambah 2 poin.', 'success');
+                        kelolaPoinSiswa($conn, $userIDPeminjam, 2, "Pengembalian buku tepat waktu");
                     } else {
-                        $conn->query("UPDATE user SET poin = GREATEST(0, poin - 3) WHERE UserID = $userIDPeminjam");
-                        kirimNotifikasi($conn, $userIDPeminjam, 'Poin Literasi Berkurang (-3)', 'Kamu terlambat mengembalikan buku dari batas waktu yang ditentukan. Poin literasi kamu dikurangi 3 poin.', 'danger');
+                        kelolaPoinSiswa($conn, $userIDPeminjam, -3, "Terlambat mengembalikan buku");
                     }
                 } else {
                     throw new Exception('Aksi tidak valid untuk status ini.');
@@ -374,17 +372,6 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
 </head>
 <body>
 
-    <div style="position:fixed; top:20px; right:20px; z-index:99;">
-        <button id="themeToggle" onclick="toggleTheme()" class="p-3 bg-white dark:bg-slate-800 text-blue-600 dark:text-yellow-400 border border-blue-200 dark:border-slate-700 rounded-full shadow-lg hover:scale-105 transition-all flex items-center justify-center focus:outline-none" aria-label="Toggle Mode" style="width:45px; height:45px; cursor:pointer; border-radius:50%; border:1px solid var(--line); background:var(--card-bg);">
-            <svg id="sunIcon" class="hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
-            <svg id="moonIcon" class="block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-            </svg>
-        </button>
-    </div>
-
     <?php 
     $adminNama = $username;
     $activePage = 'transaksi';
@@ -639,16 +626,5 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
         </div>
     </footer>
 
-    <script>
-        function toggleTheme() {
-            if (document.documentElement.classList.contains('dark')) {
-                document.documentElement.classList.remove('dark');
-                localStorage.theme = 'light';
-            } else {
-                document.documentElement.classList.add('dark');
-                localStorage.theme = 'dark';
-            }
-        }
-    </script>
 </body>
 </html>
