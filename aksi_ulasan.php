@@ -1,114 +1,88 @@
 <?php
 session_start();
 require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/helper_notif.php';
 
-if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
+// Pastikan user telah login sebagai siswa
+$role = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
+if (!isset($_SESSION['login']) || $_SESSION['login'] !== true || $role !== 'siswa') {
     header("Location: login.php");
     exit;
 }
 
 $userID = (int)($_SESSION['UserID'] ?? 0);
-$role = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? 'siswa');
-$isAdmin = ($role === 'admin');
 
-function kembali($bukuID, $pesan = '', $tipe = 'ok') {
-    $url = 'detail-buku.php?id=' . (int)$bukuID;
-    if ($pesan !== '') {
-        $url .= '&pesan=' . urlencode($pesan) . '&tipe=' . urlencode($tipe);
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $bukuID = (int)($_POST['buku_id'] ?? 0);
+    $rating = (int)($_POST['rating'] ?? 5);
+    $ulasan = trim($_POST['ulasan'] ?? '');
+
+    // Batasi rating 1 sampai 5
+    if ($rating < 1) $rating = 1;
+    if ($rating > 5) $rating = 5;
+
+    if ($userID > 0 && $bukuID > 0 && !empty($ulasan)) {
+        $conn->begin_transaction();
+        try {
+            // 1. Simpan ulasan buku ke database
+            $stmt = $conn->prepare("INSERT INTO ulasanbuku (UserID, BukuID, Ulasan, Rating) VALUES (?, ?, ?, ?)");
+            if (!$stmt) {
+                throw new Exception("Gagal menyiapkan data ulasan.");
+            }
+            $stmt->bind_param("iisi", $userID, $bukuID, $ulasan, $rating);
+            $stmt->execute();
+            $stmt->close();
+
+            // 2. Berikan poin dasar menulis ulasan (+1 poin)
+            kelolaPoinSiswa($conn, $userID, 1, "Menulis ulasan buku");
+
+            // 3. Cek Tantangan Literasi: 30 Hari, 2 Buku Selesai, 1 Ulasan
+            // Hitung jumlah buku yang telah berhasil dikembalikan oleh siswa
+            $stmtCekBuku = $conn->prepare("SELECT COUNT(*) AS total_selesai FROM peminjaman WHERE UserID = ? AND status_peminjaman = 'kembali'");
+            $totalSelesai = 0;
+            if ($stmtCekBuku) {
+                $stmtCekBuku->bind_param("i", $userID);
+                $stmtCekBuku->execute();
+                $resCek = $stmtCekBuku->get_result();
+                if ($rowCek = $resCek->fetch_assoc()) {
+                    $totalSelesai = (int)$rowCek['total_selesai'];
+                }
+                $stmtCekBuku->close();
+            }
+
+            // Periksa apakah siswa sudah pernah mengklaim reward tantangan ini sebelumnya
+            $stmtKlaim = $conn->prepare("SELECT COUNT(*) AS sudah_klaim FROM log_poin WHERE UserID = ? AND keterangan LIKE '%Tantangan Membaca 30 Hari%'");
+            $sudahKlaim = 0;
+            if ($stmtKlaim) {
+                $stmtKlaim->bind_param("i", $userID);
+                $stmtKlaim->execute();
+                $resKlaim = $stmtKlaim->get_result();
+                if ($rowKlaim = $resKlaim->fetch_assoc()) {
+                    $sudahKlaim = (int)$rowKlaim['sudah_klaim'];
+                }
+                $stmtKlaim->close();
+            }
+
+            // Jika siswa telah menyelesaikan minimal 2 buku dan belum pernah dapat reward tantangan
+            if ($totalSelesai >= 2 && $sudahKlaim === 0) {
+                kelolaPoinSiswa($conn, $userID, 10, "Menyelesaikan Tantangan Membaca 30 Hari (2 buku & 1 ulasan)");
+            }
+
+            $conn->commit();
+            header("Location: detail-buku.php?id=" . $bukuID . "&status=ulasan_berhasil");
+            exit;
+        } catch (Throwable $e) {
+            $conn->rollback();
+            error_log("Gagal menambahkan ulasan: " . $e->getMessage());
+            header("Location: detail-buku.php?id=" . $bukuID . "&status=ulasan_gagal");
+            exit;
+        }
+    } else {
+        header("Location: katalog.php");
+        exit;
     }
-    header("Location: " . $url);
-    exit;
-}
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+} else {
     header("Location: katalog.php");
     exit;
 }
-
-$action = $_POST['action'] ?? '';
-
-if ($action === 'simpan') {
-    $bukuID = (int)($_POST['buku_id'] ?? 0);
-    $rating = (int)($_POST['rating'] ?? 0);
-    $komentar = trim($_POST['komentar'] ?? '');
-
-    if ($bukuID <= 0) kembali($bukuID, 'Buku tidak valid.', 'gagal');
-    if ($rating < 1 || $rating > 5) kembali($bukuID, 'Pilih rating bintang 1 sampai 5.', 'gagal');
-    if (mb_strlen($komentar) > 1000) kembali($bukuID, 'Komentar maksimal 1000 karakter.', 'gagal');
-
-    // pastikan buku ada
-    $cek = mysqli_prepare($conn, "SELECT BukuID FROM buku WHERE BukuID = ? LIMIT 1");
-    mysqli_stmt_bind_param($cek, "i", $bukuID);
-    mysqli_stmt_execute($cek);
-    mysqli_stmt_store_result($cek);
-    $ada = mysqli_stmt_num_rows($cek) > 0;
-    mysqli_stmt_close($cek);
-    if (!$ada) kembali($bukuID, 'Buku tidak ditemukan.', 'gagal');
-
-    // satu ulasan per user per buku
-    $stmt = mysqli_prepare(
-        $conn,
-        "INSERT INTO ulasan (BukuID, UserID, rating, komentar) VALUES (?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE rating = VALUES(rating), komentar = VALUES(komentar), updated_at = CURRENT_TIMESTAMP"
-    );
-    mysqli_stmt_bind_param($stmt, "iiis", $bukuID, $userID, $rating, $komentar);
-    if (mysqli_stmt_execute($stmt)) {
-        mysqli_stmt_close($stmt);
-        kembali($bukuID, 'Ulasan kamu tersimpan. Terima kasih sudah memberi penilaian.');
-    } else {
-        $err = mysqli_stmt_error($stmt);
-        mysqli_stmt_close($stmt);
-        kembali($bukuID, 'Gagal menyimpan ulasan. ' . $err, 'gagal');
-    }
-}
-
-if ($action === 'hapus') {
-    $bukuID = (int)($_POST['buku_id'] ?? 0);
-    $ulasanID = (int)($_POST['ulasan_id'] ?? 0);
-
-    if ($bukuID <= 0) kembali($bukuID, 'Buku tidak valid.', 'gagal');
-
-    if ($isAdmin && $ulasanID > 0) {
-        $stmt = mysqli_prepare($conn, "DELETE FROM ulasan WHERE UlasanID = ? AND BukuID = ?");
-        mysqli_stmt_bind_param($stmt, "ii", $ulasanID, $bukuID);
-    } else {
-        $stmt = mysqli_prepare($conn, "DELETE FROM ulasan WHERE BukuID = ? AND UserID = ?");
-        mysqli_stmt_bind_param($stmt, "ii", $bukuID, $userID);
-    }
-    mysqli_stmt_execute($stmt);
-    mysqli_stmt_close($stmt);
-    kembali($bukuID, 'Ulasan dihapus.');
-}
-
-if ($action === 'pin' || $action === 'unpin') {
-    if (!$isAdmin) {
-        $bukuID = (int)($_POST['buku_id'] ?? 0);
-        kembali($bukuID, 'Hanya admin yang bisa menyematkan ulasan.', 'gagal');
-    }
-    $bukuID = (int)($_POST['buku_id'] ?? 0);
-    $ulasanID = (int)($_POST['ulasan_id'] ?? 0);
-    if ($bukuID <= 0 || $ulasanID <= 0) kembali($bukuID, 'Data pin tidak valid.', 'gagal');
-
-    if ($action === 'pin') {
-        // hanya satu yang disematkan per buku
-        $stmt = mysqli_prepare($conn, "UPDATE ulasan SET is_pinned = 0 WHERE BukuID = ?");
-        mysqli_stmt_bind_param($stmt, "i", $bukuID);
-        mysqli_stmt_execute($stmt);
-        mysqli_stmt_close($stmt);
-
-        $stmt = mysqli_prepare($conn, "UPDATE ulasan SET is_pinned = 1 WHERE UlasanID = ? AND BukuID = ?");
-        mysqli_stmt_bind_param($stmt, "ii", $ulasanID, $bukuID);
-        mysqli_stmt_execute($stmt);
-        mysqli_stmt_close($stmt);
-        kembali($bukuID, 'Ulasan disematkan ke paling atas.');
-    } else {
-        $stmt = mysqli_prepare($conn, "UPDATE ulasan SET is_pinned = 0 WHERE UlasanID = ? AND BukuID = ?");
-        mysqli_stmt_bind_param($stmt, "ii", $ulasanID, $bukuID);
-        mysqli_stmt_execute($stmt);
-        mysqli_stmt_close($stmt);
-        kembali($bukuID, 'Sematan ulasan dilepas.');
-    }
-}
-
-header("Location: katalog.php");
-exit;
+?>
