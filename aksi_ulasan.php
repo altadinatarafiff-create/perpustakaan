@@ -36,7 +36,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // 2. Berikan poin dasar menulis ulasan (+1 poin)
             kelolaPoinSiswa($conn, $userID, 1, "Menulis ulasan buku");
 
-            // 3. Cek Tantangan Literasi: 30 Hari, 2 Buku Selesai, 1 Ulasan
+            // 3. Cek Tantangan Literasi: 30 Hari, 2 Buku Selesai, 1 Ulasan (Minimal 150 Kata)
+            $jumlahKata = str_word_count($ulasan);
+
             // Hitung jumlah buku yang telah berhasil dikembalikan oleh siswa
             $stmtCekBuku = $conn->prepare("SELECT COUNT(*) AS total_selesai FROM peminjaman WHERE UserID = ? AND status_peminjaman = 'kembali'");
             $totalSelesai = 0;
@@ -63,9 +65,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmtKlaim->close();
             }
 
-            // Jika siswa telah menyelesaikan minimal 2 buku dan belum pernah dapat reward tantangan
-            if ($totalSelesai >= 2 && $sudahKlaim === 0) {
-                kelolaPoinSiswa($conn, $userID, 10, "Menyelesaikan Tantangan Membaca 30 Hari (2 buku & 1 ulasan)");
+            // Syarat Tantangan: Minimal 2 buku selesai + Minimal 150 kata ulasan + Belum pernah klaim
+            if ($totalSelesai >= 2 && $jumlahKata >= 150 && $sudahKlaim === 0) {
+                kelolaPoinSiswa($conn, $userID, 10, "Menyelesaikan Tantangan Membaca 30 Hari (2 buku & ulasan 150+ kata)");
             }
 
             $conn->commit();
