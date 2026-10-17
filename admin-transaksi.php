@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $peminjamanID = (int)($_POST['peminjaman_id'] ?? 0);
         $aksiPinjam = $_POST['aksi_pinjam'] ?? '';
 
-        if ($peminjamanID > 0 && in_array($aksiPinjam, ['setuju', 'tolak', 'kembali'], true)) {
+        if ($peminjamanID > 0 && in_array($aksiPinjam, ['setuju', 'tolak', 'kembali', 'rusak_hilang'], true)) {
             $conn->begin_transaction();
             try {
                 $stmt = $conn->prepare("SELECT BukuID, UserID, tgl_jatuh_tempo, status_peminjaman FROM peminjaman WHERE PeminjamanID = ?");
@@ -60,7 +60,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt->execute();
                     $stmt->close();
 
-                    // Kirim notifikasi peminjaman disetujui
                     kirimNotifSiswa($conn, $userIDPeminjam, 'Peminjaman Buku Disetujui', 'Pengajuan peminjaman buku kamu telah disetujui admin. Batas pengembalian adalah 7 hari.', 'sukses');
 
                 } elseif ($aksiPinjam === 'tolak' && $statusLama === 'pending') {
@@ -69,7 +68,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt->execute();
                     $stmt->close();
 
-                    // Kirim notifikasi peminjaman ditolak
                     kirimNotifSiswa($conn, $userIDPeminjam, 'Peminjaman Buku Ditolak', 'Mohon maaf, pengajuan peminjaman buku kamu belum dapat disetujui oleh admin.', 'bahaya');
 
                 } elseif ($aksiPinjam === 'kembali' && $statusLama === 'dipinjam') {
@@ -89,6 +87,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     } else {
                         kelolaPoinSiswa($conn, $userIDPeminjam, -3, "Terlambat mengembalikan buku");
                     }
+
+                } elseif ($aksiPinjam === 'rusak_hilang' && $statusLama === 'dipinjam') {
+                    // Update status peminjaman menjadi rusak / hilang
+                    $stmt = $conn->prepare("UPDATE peminjaman SET status_peminjaman = 'hilang', tgl_kembali = CURDATE() WHERE PeminjamanID = ?");
+                    $stmt->bind_param("i", $peminjamanID);
+                    $stmt->execute();
+                    $stmt->close();
+
+                    // Penalti poin siswa (-5 poin) & notifikasi penggantian
+                    kelolaPoinSiswa($conn, $userIDPeminjam, -5, "Laporan buku hilang atau rusak (Silakan konfirmasi ke ruang perpustakaan untuk penggantian)");
+
                 } else {
                     throw new Exception('Aksi tidak valid untuk status ini.');
                 }
@@ -336,6 +345,18 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             color: #cbd5e1; 
         }
 
+        .badge-hilang {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .dark .badge-hilang {
+            background: rgba(153, 27, 27, 0.4);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
         .chart-container {
             display: flex;
             align-items: flex-end;
@@ -506,6 +527,7 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
                                 'dipinjam' => 'disetujui',
                                 'kembali' => 'kembali',
                                 'ditolak' => 'ditolak',
+                                'hilang' => 'hilang'
                             ];
                             ?>
                             <?php foreach ($peminjamanList as $trx): ?>
@@ -539,6 +561,13 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
                                             <input type="hidden" name="peminjaman_id" value="<?= (int)$trx['PeminjamanID']; ?>">
                                             <input type="hidden" name="aksi_pinjam" value="kembali">
                                             <button type="submit" style="padding: 6px 12px; background: #e2e8f0; color: #475569; border: none; border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer;">Kembalikan</button>
+                                        </form>
+                                        <!-- Tombol Laporan Buku Hilang / Rusak (-5 Poin) -->
+                                        <form action="" method="POST" style="display:inline;" onsubmit="return confirm('Konfirmasi bahwa buku ini dinyatakan rusak/hilang? Siswa akan dikenakan denda dan penalti -5 poin.');">
+                                            <input type="hidden" name="action" value="peminjaman">
+                                            <input type="hidden" name="peminjaman_id" value="<?= (int)$trx['PeminjamanID']; ?>">
+                                            <input type="hidden" name="aksi_pinjam" value="rusak_hilang">
+                                            <button type="submit" style="padding: 6px 12px; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer; margin-left: 4px;">Rusak/Hilang</button>
                                         </form>
                                     <?php else: ?>
                                         <span style="color: var(--muted);">-</span>
