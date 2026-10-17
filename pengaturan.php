@@ -198,7 +198,9 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
 
         /* Teks aksen kuning di Dark Mode */
         html.dark .text-kuning,
-        html.dark-mode .text-kuning {
+        html.dark-mode .text-kuning,
+        html.dark .footer-navy-heading,
+        html.dark-mode .footer-navy-heading {
             color: #FBBF24 !important;
         }
 
@@ -293,7 +295,7 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
 
     <main id="atas" class="settings-container">
 
-        <!-- HEADER PENGATURAN (Sesuai Foto ke-3) -->
+        <!-- HEADER PENGATURAN -->
         <div style="margin-bottom: 24px;">
             <h1 class="text-kuning" style="font-family: var(--font-display); font-size: 26px; font-weight: 800; margin: 0 0 6px;">
                 Pengaturan Akun
@@ -309,7 +311,7 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
             </div>
         <?php endif; ?>
 
-        <!-- KARTU RINGKASAN MINI USER (Sesuai Foto ke-3) -->
+        <!-- KARTU RINGKASAN MINI USER -->
         <div class="settings-card" style="display: flex; align-items: center; gap: 16px;">
             <?php if (!empty($fotoProfil) && file_exists(__DIR__ . '/' . $fotoProfil)): ?>
                 <img src="<?= htmlspecialchars($fotoProfil); ?>" alt="Avatar" class="avatar-circle-sm">
@@ -326,7 +328,7 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
             </div>
         </div>
 
-        <!-- SEKSI 1: INFORMASI AKUN (Sesuai Foto ke-3 & 4) -->
+        <!-- SEKSI 1: INFORMASI AKUN -->
         <div class="settings-card">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 18px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -368,7 +370,7 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
             </form>
         </div>
 
-        <!-- SEKSI 2: UBAH PASSWORD (Sesuai Foto ke-4) -->
+        <!-- SEKSI 2: UBAH PASSWORD -->
         <div class="settings-card">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -390,7 +392,7 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
             </form>
         </div>
 
-        <!-- SEKSI 3: FOTO PROFIL (Sesuai Foto ke-5) -->
+        <!-- SEKSI 3: FOTO PROFIL -->
         <div class="settings-card">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -413,7 +415,7 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
             </form>
         </div>
 
-        <!-- SEKSI 4: KELUAR (Sesuai Foto ke-5) -->
+        <!-- SEKSI 4: KELUAR -->
         <div class="settings-card">
             <h2 class="text-kuning" style="font-family: var(--font-display); font-size: 16px; font-weight: 800; margin: 0 0 6px;">Keluar</h2>
             <p style="color: var(--muted); font-size: 12px; margin: 0 0 16px;">Keluar dari sesi akun Perpustakaan Skaju di perangkat ini.</p>
@@ -429,8 +431,75 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
 
     </main>
 
-    <!-- FOOTER -->
+    <!-- FOOTER NAVY LENGKAP 3 KOLOM SESUAI FOTO -->
     <footer class="site-footer site-footer-navy">
+        <div class="container footer-navy-grid">
+            <!-- Kolom 1: Profil Sekolah & Operasional -->
+            <div>
+                <a href="#atas" class="footer-navy-brand">
+                    <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
+                    <span>
+                        <span class="footer-navy-name">Perpustakaan Skaju</span>
+                        <span class="footer-navy-sub">SMK NEGERI 7 BATAM</span>
+                    </span>
+                </a>
+                <p class="footer-navy-desc">
+                    Perpustakaan digital sekolah untuk menemukan koleksi buku, informasi, dan kegiatan literasi.
+                </p>
+                <ul class="footer-navy-list">
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
+                    </li>
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Kolom 2: Layanan -->
+            <nav aria-label="Layanan perpustakaan">
+                <h2 class="footer-navy-heading">LAYANAN</h2>
+                <ul class="footer-navy-list">
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span>Maksimal 3 buku selama 7 hari</span>
+                    </li>
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span>Verifikasi dengan kartu pelajar</span>
+                    </li>
+                    <li>
+                        <a href="kunjungan-siswa.php" class="footer-navy-link">Jadwal kunjungan kelas</a>
+                    </li>
+                    <li>
+                        <a href="pilihan.php" class="footer-navy-link">Pilihan pustakawan</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Kolom 3: Tautan -->
+            <nav aria-label="Tautan cepat">
+                <h2 class="footer-navy-heading">TAUTAN</h2>
+                <ul class="footer-navy-list">
+                    <li>
+                        <a href="katalog.php#baru" class="footer-navy-link">Buku baru per rak</a>
+                    </li>
+                    <li>
+                        <a href="katalog.php" class="footer-navy-link">Katalog buku</a>
+                    </li>
+                    <li>
+                        <a href="daftar.php" class="footer-navy-link">Daftar akun</a>
+                    </li>
+                    <li>
+                        <a href="login.php" class="footer-navy-link">Login siswa dan admin</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Baris Bawah Copyright -->
         <div class="container footer-navy-bottom">
             <div>
                 <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
@@ -461,6 +530,11 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
                 updateThemeIcons(true);
             }
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const isDark = document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('dark-mode');
+            updateThemeIcons(isDark);
+        });
     </script>
 </body>
 </html>
