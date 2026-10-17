@@ -1,0 +1,489 @@
+<?php
+session_start();
+require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/helper_notif.php';
+
+// Cek apakah siswa sudah login
+$role = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
+if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
+    header("Location: login.php");
+    exit;
+}
+
+$userID = (int)($_SESSION['UserID'] ?? 0);
+$username = $_SESSION['username'] ?? 'Siswa';
+$siswaNama = $username;
+
+if (!function_exists('skaju_leaderboard_aman')) {
+    function skaju_leaderboard_aman($data) {
+        return htmlspecialchars((string)($data ?? ''), ENT_QUOTES, 'UTF-8');
+    }
+}
+
+// 1. Ambil data peringkat semua siswa (Role siswa)
+$sqlLeaderboard = "
+    SELECT 
+        u.UserID,
+        u.nama,
+        u.kelas,
+        COALESCE(u.poin, 3) AS total_poin,
+        COUNT(CASE WHEN p.status_peminjaman = 'kembali' THEN 1 END) AS total_baca
+    FROM user u
+    LEFT JOIN peminjaman p ON u.UserID = p.UserID
+    WHERE LOWER(COALESCE(u.role, 'siswa')) = 'siswa'
+    GROUP BY u.UserID, u.nama, u.kelas, u.poin
+    ORDER BY total_poin DESC, total_baca DESC, u.nama ASC
+";
+
+$resLeaderboard = mysqli_query($conn, $sqlLeaderboard);
+$semuaSiswa = [];
+if ($resLeaderboard) {
+    while ($row = mysqli_fetch_assoc($resLeaderboard)) {
+        $semuaSiswa[] = $row;
+    }
+}
+
+// 2. Tentukan posisi rank siswa yang sedang login
+$posisiSaya = '-';
+$poinSaya = 3;
+$bacaSaya = 0;
+
+foreach ($semuaSiswa as $index => $s) {
+    if ((int)$s['UserID'] === $userID) {
+        $posisiSaya = $index + 1;
+        $poinSaya = (int)$s['total_poin'];
+        $bacaSaya = (int)$s['total_baca'];
+        break;
+    }
+}
+
+// Top 3 untuk tampilan podium
+$top1 = $semuaSiswa[0] ?? null;
+$top2 = $semuaSiswa[1] ?? null;
+$top3 = $semuaSiswa[2] ?? null;
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard Literasi | Perpustakaan Skaju</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style-skaju-murni.css?v=20261002-status">
+
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark-mode');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark-mode');
+            }
+        })();
+    </script>
+
+    <style>
+        :root {
+            --bg-body: #FFFDF7;
+            --card-bg: #FFFFFF;
+            --ink: #17233C;
+            --muted: #64748B;
+            --line: #E2E8F0;
+            --primary: #2563EB;
+            --gold: #D97706;
+        }
+
+        html.dark, html.dark-mode {
+            --bg-body: #0B132B;
+            --card-bg: #14233C;
+            --ink: #F1F5F9;
+            --muted: #94A3B8;
+            --line: #1E3A5F;
+            --primary: #38BDF8;
+            --gold: #FBBF24;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-body) !important;
+            color: var(--ink) !important;
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .leaderboard-hero {
+            text-align: center;
+            padding: 34px 16px 20px;
+        }
+
+        .leaderboard-hero h1 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 30px;
+            font-weight: 800;
+            margin: 0 0 8px;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        html.dark .leaderboard-hero h1,
+        html.dark-mode .leaderboard-hero h1 {
+            color: var(--gold) !important;
+        }
+
+        /* BANNER RINGKASAN PERINGKAT SAYA */
+        .my-rank-banner {
+            background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+            border-radius: 16px;
+            padding: 18px 24px;
+            color: #FFFFFF;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px auto 36px;
+            max-width: 860px;
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.35);
+        }
+
+        /* PODIUM 3 BESAR TANPA EMOJI */
+        .podium-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 16px;
+            margin: 0 auto 40px;
+            max-width: 860px;
+            padding: 0 12px;
+        }
+
+        .podium-box {
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 18px 18px 14px 14px;
+            padding: 24px 14px 20px;
+            text-align: center;
+            flex: 1;
+            box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.08);
+            position: relative;
+        }
+
+        .podium-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            margin: -48px auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 15px;
+            border: 3px solid var(--card-bg);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .podium-1 {
+            order: 2;
+            padding-bottom: 34px;
+            border-top: 4px solid #F59E0B;
+        }
+
+        .podium-1 .podium-badge {
+            background: #F59E0B;
+            color: #FFFFFF;
+            width: 58px;
+            height: 58px;
+            font-size: 18px;
+            margin-top: -55px;
+        }
+
+        .podium-2 {
+            order: 1;
+            border-top: 4px solid #94A3B8;
+        }
+
+        .podium-2 .podium-badge {
+            background: #94A3B8;
+            color: #FFFFFF;
+        }
+
+        .podium-3 {
+            order: 3;
+            border-top: 4px solid #D97706;
+        }
+
+        .podium-3 .podium-badge {
+            background: #D97706;
+            color: #FFFFFF;
+        }
+
+        /* TABEL PERINGKAT SEMUA SISWA */
+        .rank-card {
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 24px;
+            margin: 0 auto 50px;
+            max-width: 860px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+        }
+
+        table.rank-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        table.rank-table th {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+            border-bottom: 1px solid var(--line);
+        }
+
+        html.dark table.rank-table th,
+        html.dark-mode table.rank-table th {
+            color: var(--gold) !important;
+        }
+
+        table.rank-table td {
+            padding: 15px 16px;
+            border-bottom: 1px solid var(--line);
+            color: var(--ink);
+        }
+
+        table.rank-table tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .rank-pill {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 12px;
+            display: inline-block;
+            background: rgba(15, 23, 42, 0.05);
+            color: var(--ink);
+        }
+
+        html.dark .rank-pill,
+        html.dark-mode .rank-pill {
+            background: #1E3A5F;
+            color: #E2E8F0;
+        }
+
+        @media (max-width: 650px) {
+            .podium-wrap {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .podium-1, .podium-2, .podium-3 {
+                order: initial;
+            }
+            .podium-badge {
+                margin: 0 auto 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <?php 
+    $activePage = 'leaderboard';
+    require __DIR__ . '/Navbar-siswa.php'; 
+    ?>
+
+    <main class="container" style="flex:1; padding-top:10px; padding-bottom:50px;">
+
+        <div class="leaderboard-hero">
+            <h1>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                    <path d="M4 22h16"></path>
+                    <path d="M10 14.66V17c0 .55-.45 1-1 1H7"></path>
+                    <path d="M14 14.66V17c0 .55.45 1 1 1h2"></path>
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                </svg>
+                <span>Leaderboard Literasi</span>
+            </h1>
+            <p style="color:var(--muted); font-size:13px; max-width:560px; margin:0 auto; line-height:1.6;">
+                Daftar perolehan poin membaca dan kedisiplinan pengembalian buku siswa SMK Negeri 7 Batam.
+            </p>
+        </div>
+
+        <!-- KARTU STATUS SISWA LOGIN -->
+        <div class="my-rank-banner">
+            <div>
+                <strong style="display:block; font-size:15px; margin-bottom:2px;">Status Peringkat Kamu</strong>
+                <small style="opacity:0.9; font-size:12px;">Total <?= $bacaSaya; ?> buku telah diselesaikan</small>
+            </div>
+            <div style="text-align:right;">
+                <span style="display:inline-block; background:rgba(255,255,255,0.22); padding:5px 14px; border-radius:99px; font-weight:800; font-size:13px;">
+                    Rank #<?= $posisiSaya; ?>
+                </span>
+                <div style="font-weight:700; font-size:13px; margin-top:4px;">
+                    <?= $poinSaya; ?> Poin
+                </div>
+            </div>
+        </div>
+
+        <!-- PODIUM 3 BESAR (DENGAN LABEL 1ST, 2ND, 3RD) -->
+        <?php if (!empty($semuaSiswa)): ?>
+        <div class="podium-wrap">
+            
+            <!-- JUARA 2 -->
+            <?php if ($top2): ?>
+            <div class="podium-box podium-2">
+                <div class="podium-badge">2nd</div>
+                <strong style="display:block; font-size:14px; margin-bottom:2px;"><?= skaju_leaderboard_aman($top2['nama']); ?></strong>
+                <span style="font-size:11px; color:var(--muted);"><?= skaju_leaderboard_aman($top2['kelas']); ?></span>
+                <div style="margin-top:12px; font-weight:800; color:#94A3B8; font-size:18px;">
+                    <?= (int)$top2['total_poin']; ?> <span style="font-size:12px; font-weight:600;">pts</span>
+                </div>
+                <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+                    <?= (int)$top2['total_baca']; ?> buku selesai
+                </div>
+            </div>
+            <?php endif; ?>
+
+            <!-- JUARA 1 -->
+            <?php if ($top1): ?>
+            <div class="podium-box podium-1">
+                <div class="podium-badge">1st</div>
+                <strong style="display:block; font-size:15px; margin-bottom:2px; color:var(--gold);"><?= skaju_leaderboard_aman($top1['nama']); ?></strong>
+                <span style="font-size:11px; color:var(--muted);"><?= skaju_leaderboard_aman($top1['kelas']); ?></span>
+                <div style="margin-top:12px; font-weight:800; color:#F59E0B; font-size:22px;">
+                    <?= (int)$top1['total_poin']; ?> <span style="font-size:13px; font-weight:600;">pts</span>
+                </div>
+                <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+                    <?= (int)$top1['total_baca']; ?> buku selesai
+                </div>
+            </div>
+            <?php endif; ?>
+
+            <!-- JUARA 3 -->
+            <?php if ($top3): ?>
+            <div class="podium-box podium-3">
+                <div class="podium-badge">3rd</div>
+                <strong style="display:block; font-size:14px; margin-bottom:2px;"><?= skaju_leaderboard_aman($top3['nama']); ?></strong>
+                <span style="font-size:11px; color:var(--muted);"><?= skaju_leaderboard_aman($top3['kelas']); ?></span>
+                <div style="margin-top:12px; font-weight:800; color:#D97706; font-size:18px;">
+                    <?= (int)$top3['total_poin']; ?> <span style="font-size:12px; font-weight:600;">pts</span>
+                </div>
+                <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+                    <?= (int)$top3['total_baca']; ?> buku selesai
+                </div>
+            </div>
+            <?php endif; ?>
+
+        </div>
+        <?php endif; ?>
+
+        <!-- TABEL PERINGKAT SEMUA SISWA -->
+        <div class="rank-card">
+            <h3 style="margin:0 0 16px; font-size:16px; font-weight:800;">Klasemen Seluruh Siswa</h3>
+            <div style="overflow-x:auto;">
+                <table class="rank-table">
+                    <thead>
+                        <tr>
+                            <th style="width:75px;">Rank</th>
+                            <th>Nama Siswa</th>
+                            <th>Kelas</th>
+                            <th style="text-align:center;">Buku Selesai</th>
+                            <th style="text-align:right;">Total Poin</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($semuaSiswa)): ?>
+                            <tr>
+                                <td colspan="5" style="text-align:center; padding:30px; color:var(--muted);">
+                                    Belum ada data aktivitas siswa.
+                                </td>
+                            </tr>
+                        <?php else: ?>
+                            <?php foreach ($semuaSiswa as $idx => $s): ?>
+                                <?php $isMe = ((int)$s['UserID'] === $userID); ?>
+                                <tr style="<?= $isMe ? 'background:rgba(37,99,235,0.08); font-weight:700;' : ''; ?>">
+                                    <td>
+                                        <span class="rank-pill">#<?= $idx + 1; ?></span>
+                                    </td>
+                                    <td>
+                                        <?= skaju_leaderboard_aman($s['nama']); ?>
+                                        <?= $isMe ? '<span style="color:#2563EB; font-size:11px; margin-left:6px;">(Kamu)</span>' : ''; ?>
+                                    </td>
+                                    <td style="color:var(--muted);">
+                                        <?= skaju_leaderboard_aman($s['kelas'] ?? '-'); ?>
+                                    </td>
+                                    <td style="text-align:center; color:var(--muted);">
+                                        <?= (int)$s['total_baca']; ?>
+                                    </td>
+                                    <td style="text-align:right; font-weight:800; color:var(--gold);">
+                                        <?= (int)$s['total_poin']; ?> pts
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER NAVY -->
+    <footer class="site-footer site-footer-navy" style="padding-top:40px;">
+        <div class="container footer-navy-bottom" style="margin-top:20px; padding:20px 0;">
+            <div>
+                <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+                <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
+            </div>
+            <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
+        </div>
+    </footer>
+
+    <!-- SCRIPT MODE GELAP -->
+    <script>
+        function updateThemeIcons(isDark) {
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+            if (!sunIcon || !moonIcon) return;
+            sunIcon.style.display = isDark ? 'block' : 'none';
+            moonIcon.style.display = isDark ? 'none' : 'block';
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.contains('dark') || html.classList.contains('dark-mode');
+            if (isDark) {
+                html.classList.remove('dark', 'dark-mode');
+                localStorage.setItem('theme', 'light');
+                updateThemeIcons(false);
+            } else {
+                html.classList.add('dark', 'dark-mode');
+                localStorage.setItem('theme', 'dark');
+                updateThemeIcons(true);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const isDark = document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('dark-mode');
+            updateThemeIcons(isDark);
+        });
+    </script>
+</body>
+</html>
