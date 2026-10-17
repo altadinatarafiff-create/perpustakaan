@@ -19,19 +19,13 @@ $navUsername = $_SESSION['nama'] ?? $_SESSION['username'] ?? 'User';
 $navHuruf = strtoupper(substr((string)$navUsername, 0, 1));
 $navProfile = ($navRole === 'admin') ? 'dashboard_admin.php' : 'dashboard_siswa.php';
 
-// Ambil data Poin dan Peringkat Siswa Otomatis dari Database
+// Ambil data Poin dan Peringkat Siswa sinkron dengan Leaderboard
 $poinUser = 3;
 $rankUser = '-';
 if ($sessUserId > 0 && $navRole === 'siswa') {
-    $qUserPoin = mysqli_query($conn, "SELECT COALESCE(poin, 3) AS poin FROM user WHERE UserID = $sessUserId");
-    if ($qUserPoin && $rUserPoin = mysqli_fetch_assoc($qUserPoin)) {
-        $poinUser = (int)$rUserPoin['poin'];
-    }
-
-    $qHitungRank = mysqli_query($conn, "SELECT COUNT(*) AS di_atas FROM user WHERE poin > $poinUser AND LOWER(COALESCE(role, 'siswa')) = 'siswa'");
-    if ($qHitungRank && $rRank = mysqli_fetch_assoc($qHitungRank)) {
-        $rankUser = (int)$rRank['di_atas'] + 1;
-    }
+    $dataRank = ambilPeringkatDanPoinSiswa($conn, $sessUserId);
+    $poinUser = $dataRank['poin'];
+    $rankUser = $dataRank['rank'];
 }
 
 $pecahNama = explode(' ', trim($navUsername));
@@ -47,6 +41,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
 $currentPage = $halamanAktifKatalog ?? basename($_SERVER['PHP_SELF'], ".php");
 ?>
 
+<!-- TOPBAR BIRU NAVY DIKUNCI -->
 <div class="topbar" style="background: #0052b4 !important; color: #ffffff !important; border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;">
     <div class="container topbar-inner">
         <p style="color: #ffffff !important; margin: 0;">
@@ -76,7 +71,7 @@ $currentPage = $halamanAktifKatalog ?? basename($_SERVER['PHP_SELF'], ".php");
             </span>
         </a>
 
-        <!-- MENU KATALOG DINAMIS (LEADERBOARD BERADA DI DROPDOWN) -->
+        <!-- MENU KATALOG DINAMIS -->
         <nav class="main-nav" aria-label="Navigasi utama">
             <a href="index.php" <?= ($currentPage === 'index') ? 'class="active" aria-current="page"' : ''; ?>>Beranda</a>
             <a href="katalog.php" <?= ($currentPage === 'katalog') ? 'class="active" aria-current="page"' : ''; ?>>Katalog Buku</a>
