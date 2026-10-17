@@ -203,7 +203,9 @@ if ($stmtLog) {
     html.dark .stat-card-label,
     html.dark-mode .stat-card-label,
     html.dark table.data th,
-    html.dark-mode table.data th {
+    html.dark-mode table.data th,
+    html.dark .footer-navy-heading,
+    html.dark-mode .footer-navy-heading {
         color: #FBBF24 !important;
     }
 
@@ -283,7 +285,6 @@ if ($stmtLog) {
         color: #E2E8F0 !important;
     }
 
-    /* PENGATURAN AREA KOSONG PADA TABEL SUPAYA TIDAK PUTIH */
     .empty-box-siswa {
         background: transparent !important;
         color: var(--muted) !important;
@@ -370,7 +371,6 @@ if ($stmtLog) {
 
         <div style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px;">
             <div>
-                <!-- JUDUL: BERWARNA KUNING SAAT DARK MODE -->
                 <h1 class="dash-title" style="font-family:var(--font-display); font-size:26px; font-weight:800; letter-spacing:-0.5px; margin:0 0 6px;">
                     Dashboard Siswa
                 </h1>
@@ -400,7 +400,7 @@ if ($stmtLog) {
             </p>
         </section>
 
-        <!-- KARTU STATISTIK: LABEL KUNING SAAT DARK MODE, ANGKA WARNA BIRU -->
+        <!-- KARTU STATISTIK -->
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:18px; margin-bottom:28px;">
 
             <!-- 1. Buku Dipinjam -->
@@ -549,9 +549,76 @@ if ($stmtLog) {
 
     </main>
 
-    <!-- Footer -->
-    <footer class="site-footer site-footer-navy" style="padding-top:40px; margin-top:auto;">
-        <div class="container footer-navy-bottom" style="margin-top:20px; padding:20px 0;">
+    <!-- FOOTER NAVY LENGKAP PERSIS SESUAI FOTO KE-2 -->
+    <footer class="site-footer site-footer-navy">
+        <div class="container footer-navy-grid">
+            <!-- Kolom 1: Profil Sekolah & Info Operasional -->
+            <div>
+                <a href="#atas" class="footer-navy-brand">
+                    <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
+                    <span>
+                        <span class="footer-navy-name">Perpustakaan Skaju</span>
+                        <span class="footer-navy-sub">SMK NEGERI 7 BATAM</span>
+                    </span>
+                </a>
+                <p class="footer-navy-desc">
+                    Perpustakaan digital sekolah untuk menemukan koleksi buku, informasi, dan kegiatan literasi.
+                </p>
+                <ul class="footer-navy-list">
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
+                    </li>
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Kolom 2: Layanan -->
+            <nav aria-label="Layanan perpustakaan">
+                <h2 class="footer-navy-heading">LAYANAN</h2>
+                <ul class="footer-navy-list">
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span>Maksimal 3 buku selama 7 hari</span>
+                    </li>
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span>Verifikasi dengan kartu pelajar</span>
+                    </li>
+                    <li>
+                        <a href="kunjungan-siswa.php" class="footer-navy-link">Jadwal kunjungan kelas</a>
+                    </li>
+                    <li>
+                        <a href="pilihan.php" class="footer-navy-link">Pilihan pustakawan</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Kolom 3: Tautan -->
+            <nav aria-label="Tautan cepat">
+                <h2 class="footer-navy-heading">TAUTAN</h2>
+                <ul class="footer-navy-list">
+                    <li>
+                        <a href="katalog.php#baru" class="footer-navy-link">Buku baru per rak</a>
+                    </li>
+                    <li>
+                        <a href="katalog.php" class="footer-navy-link">Katalog buku</a>
+                    </li>
+                    <li>
+                        <a href="daftar.php" class="footer-navy-link">Daftar akun</a>
+                    </li>
+                    <li>
+                        <a href="login.php" class="footer-navy-link">Login siswa dan admin</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Bagian Bottom Copyright & Tombol Kembali ke Atas -->
+        <div class="container footer-navy-bottom">
             <div>
                 <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
                 <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
@@ -560,7 +627,7 @@ if ($stmtLog) {
         </div>
     </footer>
 
-    <!-- SCRIPT TEMA: MEMPERBAIKI KLIK TOMBOL DARK/LIGHT MODE -->
+    <!-- SCRIPT TEMA -->
     <script>
         function updateThemeIcons(isDark) {
             const sunIcon = document.getElementById('sunIcon');
