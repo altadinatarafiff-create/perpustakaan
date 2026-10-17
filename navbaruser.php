@@ -19,21 +19,13 @@ $navUsername = $username ?? $_SESSION['username'] ?? ($navRole === 'admin' ? 'Ad
 $navHuruf = $hurufProfil ?? strtoupper(substr((string)$navUsername, 0, 1));
 $navProfile = $linkProfile ?? (($navRole === 'admin') ? 'dashboard_admin.php' : 'dashboard_siswa.php');
 
-// Ambil data Poin dan Peringkat Siswa Otomatis dari Database
+// Ambil data Poin dan Peringkat Siswa sinkron dengan Leaderboard
 $poinUser = 3;
 $rankUser = '-';
 if ($sessUserId > 0 && $navRole === 'siswa') {
-    // 1. Ambil poin akun saat ini
-    $qUserPoin = mysqli_query($conn, "SELECT COALESCE(poin, 3) AS poin FROM user WHERE UserID = $sessUserId");
-    if ($qUserPoin && $rUserPoin = mysqli_fetch_assoc($qUserPoin)) {
-        $poinUser = (int)$rUserPoin['poin'];
-    }
-
-    // 2. Hitung posisi peringkat secara otomatis (jumlah user dengan poin lebih tinggi + 1)
-    $qHitungRank = mysqli_query($conn, "SELECT COUNT(*) AS di_atas FROM user WHERE poin > $poinUser AND LOWER(COALESCE(role, 'siswa')) = 'siswa'");
-    if ($qHitungRank && $rRank = mysqli_fetch_assoc($qHitungRank)) {
-        $rankUser = (int)$rRank['di_atas'] + 1;
-    }
+    $dataRank = ambilPeringkatDanPoinSiswa($conn, $sessUserId);
+    $poinUser = $dataRank['poin'];
+    $rankUser = $dataRank['rank'];
 }
 
 // Nama panggilan untuk tombol profil
@@ -80,7 +72,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
             </span>
         </a>
 
-        <!-- MENU NAVIGASI UTAMA (LEADERBOARD SUDAH DILEPAS BIAR TIDAK NUMPUK) -->
+        <!-- MENU NAVIGASI UTAMA -->
         <nav class="main-nav" aria-label="Navigasi utama">
             <a href="#katalog">Katalog</a>
             <a href="#pilihan">Pilihan Pustakawan</a>
@@ -188,7 +180,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
                             <span>Dashboard</span>
                         </a>
 
-                        <!-- MENU LEADERBOARD TETAP BERSIH DI DROPDOWN -->
+                        <!-- MENU LEADERBOARD -->
                         <a href="leaderboard.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
@@ -209,7 +201,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
                         <a href="pengaturan.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <circle cx="12" cy="12" r="3"></circle>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"></path>
                             </svg>
                             <span>Pengaturan</span>
                         </a>
