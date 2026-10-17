@@ -63,13 +63,6 @@ function kirimNotifAdmin($conn, $judul, $pesan, $tipe = 'info'): bool {
 
 /**
  * Kelola Poin Siswa + Catat Log + Kirim Notifikasi Otomatis
- *
- * @param mysqli $conn Koneksi database
- * @param int $userId ID Siswa penerima poin
- * @param int $perubahan Jumlah poin (+2, -3, +10, dsb)
- * @param string $keterangan Alasan perubahan poin
- * @param bool $kirimNotif Kirim notifikasi otomatis atau tidak
- * @return bool Berhasil atau gagal
  */
 function kelolaPoinSiswa($conn, int $userId, int $perubahan, string $keterangan, bool $kirimNotif = true): bool {
     if (!($conn instanceof mysqli) || $userId <= 0 || $perubahan === 0) {
@@ -108,5 +101,42 @@ function kelolaPoinSiswa($conn, int $userId, int $perubahan, string $keterangan,
     }
 
     return true;
+}
+
+/**
+ * Ambil Poin dan Peringkat Siswa yang Akurat (Sama dengan Leaderboard)
+ */
+function ambilPeringkatDanPoinSiswa($conn, int $userId): array {
+    if (!($conn instanceof mysqli) || $userId <= 0) {
+        return ['poin' => 3, 'rank' => '-'];
+    }
+
+    $sql = "
+        SELECT 
+            u.UserID,
+            COALESCE(u.poin, 3) AS total_poin,
+            COUNT(CASE WHEN p.status_peminjaman = 'kembali' THEN 1 END) AS total_baca
+        FROM user u
+        LEFT JOIN peminjaman p ON u.UserID = p.UserID
+        WHERE LOWER(COALESCE(u.role, 'siswa')) = 'siswa'
+        GROUP BY u.UserID, u.poin, u.nama
+        ORDER BY total_poin DESC, total_baca DESC, u.nama ASC
+    ";
+
+    $res = $conn->query($sql);
+    $rank = 1;
+    $poin = 3;
+
+    if ($res) {
+        while ($row = $res->fetch_assoc()) {
+            if ((int)$row['UserID'] === $userId) {
+                $poin = (int)$row['total_poin'];
+                return ['poin' => $poin, 'rank' => $rank];
+            }
+            $rank++;
+        }
+    }
+
+    return ['poin' => $poin, 'rank' => '-'];
 }
 ?>
