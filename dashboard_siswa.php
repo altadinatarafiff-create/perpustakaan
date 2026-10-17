@@ -158,7 +158,9 @@ if ($stmtLog) {
         --font-display: 'Plus Jakarta Sans', sans-serif;
     }
 
-    html.dark, html.dark-mode {
+    /* PALET MODE GELAP */
+    html.dark,
+    html.dark-mode {
         --bg-body: #0B132B;
         --card-bg: #14233C;
         --ink: #F1F5F9;
@@ -193,6 +195,28 @@ if ($stmtLog) {
         box-shadow: 0 12px 28px -8px rgba(23, 35, 60, 0.12) !important;
     }
 
+    /* WARNA LABEL & JUDUL PADA SAAT DARK MODE (KUNING) */
+    html.dark .dash-title,
+    html.dark-mode .dash-title,
+    html.dark .section-heading,
+    html.dark-mode .section-heading,
+    html.dark .stat-card-label,
+    html.dark-mode .stat-card-label,
+    html.dark table.data th,
+    html.dark-mode table.data th {
+        color: #FBBF24 !important;
+    }
+
+    /* WARNA ANGKA DI DALAM KOTAK (BIRU) */
+    .stat-number {
+        color: #2563EB;
+    }
+
+    html.dark .stat-number,
+    html.dark-mode .stat-number {
+        color: #38BDF8 !important;
+    }
+
     .student-welcome {
         background: linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #2563eb 100%) !important;
         border-radius: 20px;
@@ -205,49 +229,19 @@ if ($stmtLog) {
         border: 1px solid rgba(255, 255, 255, 0.15);
     }
 
-    .student-shortcuts {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 16px;
-        margin-bottom: 28px;
-    }
-
-    .shortcut-link {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 18px 20px;
-        border-radius: 16px;
-        text-decoration: none;
-    }
-
-    .shortcut-icon {
-        width: 44px;
-        height: 44px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #EFF6FF;
-        color: #2563EB;
-        border-radius: 12px;
-    }
-
-    html.dark .shortcut-icon, html.dark-mode .shortcut-icon {
-        background: #0B132B !important;
-        color: #38BDF8 !important;
-    }
-
+    /* TABEL SAAT DARK MODE - MENGHILANGKAN BLOK PUTIH */
     .table-wrap {
         overflow-x: auto;
         border: 1px solid var(--line);
         border-radius: 14px;
+        background: transparent;
     }
 
     table.data {
         width: 100%;
         border-collapse: collapse;
         font-size: 13px;
+        background: transparent !important;
     }
 
     table.data th {
@@ -266,18 +260,39 @@ if ($stmtLog) {
         padding: 14px 18px;
         border-bottom: 1px solid var(--line);
         color: var(--ink);
+        background: transparent !important;
     }
 
-    html.dark table.data th, html.dark-mode table.data th {
+    html.dark .table-wrap,
+    html.dark-mode .table-wrap {
+        background: #101B30 !important;
+        border-color: #1E3A5F !important;
+    }
+
+    html.dark table.data th,
+    html.dark-mode table.data th {
         background: #0B132B !important;
         border-bottom-color: #1E3A5F !important;
         color: #FBBF24 !important;
     }
 
-    html.dark table.data td, html.dark-mode table.data td {
-        background: transparent !important;
-        border-bottom-color: rgba(30, 58, 95, 0.5) !important;
+    html.dark table.data td,
+    html.dark-mode table.data td {
+        background: #14233C !important;
+        border-bottom-color: rgba(30, 58, 95, 0.6) !important;
         color: #E2E8F0 !important;
+    }
+
+    /* PENGATURAN AREA KOSONG PADA TABEL SUPAYA TIDAK PUTIH */
+    .empty-box-siswa {
+        background: transparent !important;
+        color: var(--muted) !important;
+    }
+
+    html.dark .empty-box-siswa,
+    html.dark-mode .empty-box-siswa {
+        background: #101B30 !important;
+        color: #94A3B8 !important;
     }
 
     .status {
@@ -301,6 +316,18 @@ if ($stmtLog) {
         color: #15803D;
     }
 
+    html.dark .status.dipinjam,
+    html.dark-mode .status.dipinjam {
+        background: rgba(56, 189, 248, 0.18);
+        color: #7DD3FC;
+    }
+
+    html.dark .status.kembali,
+    html.dark-mode .status.kembali {
+        background: rgba(34, 197, 94, 0.18);
+        color: #86EFAC;
+    }
+
     .poin-badge-plus {
         background: rgba(22, 163, 74, 0.12);
         color: #15803D;
@@ -315,6 +342,18 @@ if ($stmtLog) {
         font-weight: 800;
         padding: 3px 8px;
         border-radius: 6px;
+    }
+
+    html.dark .poin-badge-plus,
+    html.dark-mode .poin-badge-plus {
+        background: rgba(34, 197, 94, 0.2);
+        color: #86EFAC;
+    }
+
+    html.dark .poin-badge-minus,
+    html.dark-mode .poin-badge-minus {
+        background: rgba(239, 68, 68, 0.2);
+        color: #FCA5A5;
     }
     </style>
 </head>
@@ -331,7 +370,8 @@ if ($stmtLog) {
 
         <div style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px;">
             <div>
-                <h1 style="font-family:var(--font-display); font-size:26px; font-weight:800; letter-spacing:-0.5px; margin:0 0 6px;">
+                <!-- JUDUL: BERWARNA KUNING SAAT DARK MODE -->
+                <h1 class="dash-title" style="font-family:var(--font-display); font-size:26px; font-weight:800; letter-spacing:-0.5px; margin:0 0 6px;">
                     Dashboard Siswa
                 </h1>
                 <p style="color:var(--muted); font-size:13px; margin:0;">
@@ -360,30 +400,48 @@ if ($stmtLog) {
             </p>
         </section>
 
-        <!-- Kartu Statistik -->
+        <!-- KARTU STATISTIK: LABEL KUNING SAAT DARK MODE, ANGKA WARNA BIRU -->
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:18px; margin-bottom:28px;">
 
+            <!-- 1. Buku Dipinjam -->
             <div class="stat-card" style="border-radius:18px; padding:22px; border-top:3px solid #2563EB;">
-                <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase;">Buku Dipinjam</div>
-                <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px;"><?= $bukuDipinjam; ?></div>
+                <div class="stat-card-label" style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">
+                    Buku Dipinjam
+                </div>
+                <div class="stat-number" style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px;">
+                    <?= $bukuDipinjam; ?>
+                </div>
                 <div style="font-size:12px; color:var(--muted); margin-top:4px;">Peminjaman aktif</div>
             </div>
 
+            <!-- 2. Riwayat Peminjaman -->
             <div class="stat-card" style="border-radius:18px; padding:22px; border-top:3px solid #EA580C;">
-                <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase;">Riwayat Peminjaman</div>
-                <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px;"><?= $totalRiwayat; ?></div>
+                <div class="stat-card-label" style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">
+                    Riwayat Peminjaman
+                </div>
+                <div class="stat-number" style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px;">
+                    <?= $totalRiwayat; ?>
+                </div>
                 <div style="font-size:12px; color:var(--muted); margin-top:4px;">Total peminjaman selesai</div>
             </div>
 
+            <!-- 3. Kunjungan Menunggu -->
             <div class="stat-card" style="border-radius:18px; padding:22px; border-top:3px solid #0284C7;">
-                <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase;">Kunjungan Menunggu</div>
-                <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px;"><?= $kunjunganMenunggu; ?></div>
+                <div class="stat-card-label" style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">
+                    Kunjungan Menunggu
+                </div>
+                <div class="stat-number" style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px;">
+                    <?= $kunjunganMenunggu; ?>
+                </div>
                 <div style="font-size:12px; color:var(--muted); margin-top:4px;">Menunggu konfirmasi admin</div>
             </div>
 
+            <!-- 4. Poin Literasi -->
             <div class="stat-card" style="border-radius:18px; padding:22px; border-top:3px solid #F59E0B;">
-                <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase;">Poin Literasi</div>
-                <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px; color:#F59E0B;">
+                <div class="stat-card-label" style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">
+                    Poin Literasi
+                </div>
+                <div class="stat-number" style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:8px;">
                     <?= $poinSiswa; ?> <span style="font-size:14px; font-weight:600; color:var(--muted);">pts</span>
                 </div>
                 <div style="font-size:12px; color:var(--muted); margin-top:4px;">
@@ -396,7 +454,7 @@ if ($stmtLog) {
         <!-- Tabel Riwayat Log Poin Terakhir -->
         <div class="card-table" style="border-radius:18px; padding:22px; margin-bottom:28px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-                <h3 style="font-family:var(--font-display); font-size:16px; font-weight:800; margin:0;">
+                <h3 class="section-heading" style="font-family:var(--font-display); font-size:16px; font-weight:800; margin:0;">
                     Riwayat Perolehan Poin Terakhir
                 </h3>
                 <a href="leaderboard.php" style="font-size:12px; font-weight:700; color:var(--primary); text-decoration:none;">
@@ -416,7 +474,7 @@ if ($stmtLog) {
                     <tbody>
                         <?php if (empty($logPoinTerakhir)): ?>
                             <tr>
-                                <td colspan="3" style="text-align:center; padding:28px 16px; color:var(--muted);">
+                                <td colspan="3" class="empty-box-siswa" style="text-align:center; padding:28px 16px; font-size:13px;">
                                     Belum ada catatan perubahan poin. Poin awalmu adalah 3 poin.
                                 </td>
                             </tr>
@@ -445,7 +503,7 @@ if ($stmtLog) {
         <!-- Tabel Peminjaman Terakhir -->
         <div class="card-table" style="border-radius:18px; padding:22px; margin-bottom:28px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-                <h3 style="font-family:var(--font-display); font-size:16px; font-weight:800; margin:0;">
+                <h3 class="section-heading" style="font-family:var(--font-display); font-size:16px; font-weight:800; margin:0;">
                     Peminjaman Terakhir
                 </h3>
                 <a href="riwayat-peminjaman.php" style="font-size:12px; font-weight:700; color:var(--primary); text-decoration:none;">
@@ -466,7 +524,7 @@ if ($stmtLog) {
                     <tbody>
                         <?php if (empty($transaksiTerakhir)): ?>
                             <tr>
-                                <td colspan="4" style="text-align:center; padding:28px 16px; color:var(--muted);">
+                                <td colspan="4" class="empty-box-siswa" style="text-align:center; padding:28px 16px; font-size:13px;">
                                     Belum ada transaksi peminjaman buku.
                                 </td>
                             </tr>
@@ -502,5 +560,33 @@ if ($stmtLog) {
         </div>
     </footer>
 
+    <!-- SCRIPT TEMA: MEMPERBAIKI KLIK TOMBOL DARK/LIGHT MODE -->
+    <script>
+        function updateThemeIcons(isDark) {
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+            if (sunIcon) sunIcon.style.display = isDark ? 'block' : 'none';
+            if (moonIcon) moonIcon.style.display = isDark ? 'none' : 'block';
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.contains('dark') || html.classList.contains('dark-mode');
+            if (isDark) {
+                html.classList.remove('dark', 'dark-mode');
+                localStorage.setItem('theme', 'light');
+                updateThemeIcons(false);
+            } else {
+                html.classList.add('dark', 'dark-mode');
+                localStorage.setItem('theme', 'dark');
+                updateThemeIcons(true);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const isDark = document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('dark-mode');
+            updateThemeIcons(isDark);
+        });
+    </script>
 </body>
 </html>
