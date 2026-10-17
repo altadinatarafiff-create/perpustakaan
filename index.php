@@ -28,6 +28,57 @@ function aman($data)
     );
 }
 
+// -------------------------------------------------------------
+// PELACAKAN PROGRES TANTANGAN MEMBACA SECARA LIVE
+// -------------------------------------------------------------
+$totalBukuSelesai = 0;
+$totalUlasanValid = 0;
+$sudahKlaimTantangan = false;
+
+if ($userID > 0 && $role === 'siswa') {
+    // 1. Hitung buku selesai dibaca
+    $stmtBuku = mysqli_prepare($conn, "SELECT COUNT(*) AS total FROM peminjaman WHERE UserID = ? AND status_peminjaman = 'kembali'");
+    if ($stmtBuku) {
+        mysqli_stmt_bind_param($stmtBuku, "i", $userID);
+        mysqli_stmt_execute($stmtBuku);
+        $resB = mysqli_stmt_get_result($stmtBuku);
+        if ($rowB = mysqli_fetch_assoc($resB)) {
+            $totalBukuSelesai = (int)$rowB['total'];
+        }
+        mysqli_stmt_close($stmtBuku);
+    }
+
+    // 2. Hitung ulasan minimal 150 kata
+    $stmtUlas = mysqli_prepare($conn, "SELECT Ulasan FROM ulasanbuku WHERE UserID = ?");
+    if ($stmtUlas) {
+        mysqli_stmt_bind_param($stmtUlas, "i", $userID);
+        mysqli_stmt_execute($stmtUlas);
+        $resU = mysqli_stmt_get_result($stmtUlas);
+        while ($rowU = mysqli_fetch_assoc($resU)) {
+            if (str_word_count($rowU['Ulasan']) >= 150) {
+                $totalUlasanValid++;
+            }
+        }
+        mysqli_stmt_close($stmtUlas);
+    }
+
+    // 3. Cek apakah sudah dapat bonus +10 poin di log_poin
+    $stmtCekLog = mysqli_prepare($conn, "SELECT COUNT(*) as total FROM log_poin WHERE UserID = ? AND keterangan LIKE '%Tantangan Membaca 30 Hari%'");
+    if ($stmtCekLog) {
+        mysqli_stmt_bind_param($stmtCekLog, "i", $userID);
+        mysqli_stmt_execute($stmtCekLog);
+        $resL = mysqli_stmt_get_result($stmtCekLog);
+        if ($rowL = mysqli_fetch_assoc($resL)) {
+            $sudahKlaimTantangan = ((int)$rowL['total'] > 0);
+        }
+        mysqli_stmt_close($stmtCekLog);
+    }
+}
+
+// Hitung persentase progres tantangan (maksimal 2 buku + 1 ulasan = 3 langkah)
+$langkahSelesai = min(2, $totalBukuSelesai) + ($totalUlasanValid > 0 ? 1 : 0);
+$persenTantangan = (int)round(($langkahSelesai / 3) * 100);
+
 $queryBuku = mysqli_query($conn, "SELECT b.*,
     (SELECT AVG(u.rating) FROM ulasan u WHERE u.BukuID = b.BukuID) AS rata_rating,
     (SELECT COUNT(*) FROM ulasan u WHERE u.BukuID = b.BukuID) AS total_ulasan
@@ -95,15 +146,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kirim_kunjungan'])) {
         $statusKunjungan = 'Menunggu';
         $stmt = mysqli_prepare($conn, "INSERT INTO kunjungan (UserID, nama, kelas, tgl_rencana, keperluan, status, catatan) VALUES (?, ?, ?, ?, ?, ?, ?)");
         if ($stmt) {
-            mysqli_stmt_bind_param($stmt, "issssss", $userID, $nama,$kelas, $tanggal,$keperluan, $statusKunjungan,$catatan);
-            if (mysqli_stmt_execute($stmt)) {$pesanKunjungan = 'Pendaftaran kunjungan berhasil dikirim. Silakan menunggu persetujuan admin.';
+            mysqli_stmt_bind_param($stmt, "issssss", $userID, $nama, $kelas, $tanggal, $keperluan, $statusKunjungan, $catatan);
+            if (mysqli_stmt_execute($stmt)) {
+                $pesanKunjungan = 'Pendaftaran kunjungan berhasil dikirim. Silakan menunggu persetujuan admin.';
                 $jenisPesan = 'ok';
             } else {
-                $pesanKunjungan = 'Pendaftaran gagal disimpan.';$jenisPesan = 'error';
+                $pesanKunjungan = 'Pendaftaran gagal disimpan.';
+                $jenisPesan = 'error';
             }
             mysqli_stmt_close($stmt);
         } else {
-            $pesanKunjungan = 'Gagal menyiapkan proses kunjungan.';$jenisPesan = 'error';
+            $pesanKunjungan = 'Gagal menyiapkan proses kunjungan.';
+            $jenisPesan = 'error';
         }
     }
 }
@@ -114,10 +168,11 @@ if ($userID > 0) {
     if ($stmtStatus) {
         mysqli_stmt_bind_param($stmtStatus, "i", $userID);
         if (mysqli_stmt_execute($stmtStatus)) {
-            mysqli_stmt_bind_result($stmtStatus, $statusBukuID,$statusPeminjaman);
+            mysqli_stmt_bind_result($stmtStatus, $statusBukuID, $statusPeminjaman);
             while (mysqli_stmt_fetch($stmtStatus)) {
                 $statusBukuID = (int)$statusBukuID;
-                if (!array_key_exists($statusBukuID, $loanStatusByBook)) {$loanStatusByBook[$statusBukuID] =$statusPeminjaman;
+                if (!array_key_exists($statusBukuID, $loanStatusByBook)) {
+                    $loanStatusByBook[$statusBukuID] = $statusPeminjaman;
                 }
             }
         }
@@ -247,7 +302,6 @@ html.dark-mode textarea {
     border-color: #334155 !important;
 }
 
-/* IKON KALENDER PUTIH DI MODE GELAP */
 html.dark-mode input[type="date"]::-webkit-calendar-picker-indicator {
     filter: invert(1) brightness(1.2);
     cursor: pointer;
@@ -339,7 +393,6 @@ html.dark-mode #pilihan .pick-card .pick-title {
     color: #F8FAFC !important;
 }
 
-/* REVISI: TULISAN "Lihat detail dan rating" WARNA BIRU */
 #pilihan .pick-link {
     color: #2563eb !important;
     font-weight: 600;
@@ -439,7 +492,6 @@ html.dark-mode .slot-title {
     color: #FBBF24 !important;
 }
 
-/* REVISI: TULISAN JADWAL SLOT MINGGU INI WARNA BIRU */
 .slot-desc {
     color: #2563eb !important;
 }
@@ -450,6 +502,25 @@ html.dark-mode .slot-desc {
 
 html.dark-mode .badge.ok {
     color: #FBBF24 !important;
+}
+
+/* STYLING TAMBAHAN PROGRES TANTANGAN */
+.challenge-progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 12px 0 6px;
+}
+html.dark-mode .challenge-progress-bar {
+    background: #334155;
+}
+.challenge-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #2563eb);
+    border-radius: 99px;
+    transition: width 0.4s ease;
 }
 </style>
 </head>
@@ -464,6 +535,7 @@ html.dark-mode .badge.ok {
     <div class="container">
         <div class="hero-card">
             <div id="slides" class="slides">
+                <!-- SLIDE 0: BUKU BARU -->
                 <div class="slide" data-slide="0">
                     <div class="slide-text">
                         <p class="eyebrow" style="color: #2563eb;">Koleksi semester ini</p>
@@ -487,24 +559,76 @@ html.dark-mode .badge.ok {
                     </div>
                 </div>
 
+                <!-- SLIDE 1: TANTANGAN MEMBACA (LIVE PROGRESS TERHUBUNG DATABASE) -->
                 <div class="slide" data-slide="1" hidden>
                     <div class="slide-text">
-                        <p class="eyebrow" style="color: #2563eb;">Tantangan membaca</p>
-                        <h2 class="hero-title">30 hari, 2 buku, 1 ulasan.</h2>
-                        <p class="hero-desc">Ikuti kegiatan membaca untuk menambah wawasan dan membangun kebiasaan literasi.</p>
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                            <p class="eyebrow" style="color: #2563eb; margin: 0;">Tantangan membaca</p>
+                            <?php if ($sudahKlaimTantangan): ?>
+                                <span style="background: rgba(34, 197, 94, 0.15); color: #16a34a; border: 1px solid rgba(34, 197, 94, 0.3); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px;">
+                                    Tantangan Selesai (+10 Pts)
+                                </span>
+                            <?php elseif ($role === 'siswa'): ?>
+                                <span style="background: rgba(37, 99, 235, 0.1); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.25); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px;">
+                                    Progres: <?= $langkahSelesai; ?>/3 Langkah
+                                </span>
+                            <?php endif; ?>
+                        </div>
+
+                        <h2 class="hero-title" style="margin-top: 8px;">30 hari, 2 buku, 1 ulasan.</h2>
+                        
+                        <?php if ($role === 'siswa'): ?>
+                            <p class="hero-desc" style="margin-bottom: 8px;">
+                                <?php if ($sudahKlaimTantangan): ?>
+                                    Selamat! Kamu telah menyelesaikan misi ini dan mendapatkan bonus <strong>+10 poin literasi</strong>.
+                                <?php else: ?>
+                                    Selesaikan 2 peminjaman buku dan tulis 1 ulasan (min. 150 kata) untuk meraih bonus <strong>+10 poin literasi</strong>!
+                                <?php endif; ?>
+                            </p>
+
+                            <!-- PROGRESS BAR SISWA -->
+                            <div class="challenge-progress-bar">
+                                <div class="challenge-progress-fill" style="width: <?= $persenTantangan; ?>%;"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--muted, #64748b); margin-bottom: 16px;">
+                                <span>Tercapai <?= $persenTantangan; ?>%</span>
+                                <span><?= $totalBukuSelesai >= 2 ? '2/2 Buku' : $totalBukuSelesai . '/2 Buku'; ?> · <?=$totalUlasanValid > 0 ? '1 Ulasan' : '0 Ulasan'; ?></span>
+                            </div>
+                        <?php else: ?>
+                            <p class="hero-desc">Ikuti kegiatan membaca untuk menambah wawasan dan membangun kebiasaan literasi.</p>
+                        <?php endif; ?>
+
                         <div class="hero-cta">
                             <a href="#pilihan" class="btn btn-primary on-dark">Lihat pilihan bulan ini</a>
+                            <a href="katalog.php" class="btn btn-outline">Pinjam buku</a>
                         </div>
                     </div>
+                    
                     <div class="slide-visual-light">
                         <ul class="challenge-list">
-                            <li><span>Minggu 1 sampai 2, baca fiksi</span><span class="val">1 buku</span></li>
-                            <li><span>Minggu 3 sampai 4, baca nonfiksi</span><span class="val">1 buku</span></li>
-                            <li class="accent"><span>Tulis ulasan 150 kata</span><span class="val">Pajang</span></li>
+                            <li>
+                                <span>Buku Pertama Selesai</span>
+                                <span class="val" style="<?= $totalBukuSelesai >= 1 ? 'color: #16a34a; font-weight: 800;' : ''; ?>">
+                                    <?= $totalBukuSelesai >= 1 ? 'Selesai' : '0/1 Buku'; ?>
+                                </span>
+                            </li>
+                            <li>
+                                <span>Buku Kedua Selesai</span>
+                                <span class="val" style="<?= $totalBukuSelesai >= 2 ? 'color: #16a34a; font-weight: 800;' : ''; ?>">
+                                    <?= $totalBukuSelesai >= 2 ? 'Selesai' : max(0,$totalBukuSelesai) . '/2 Buku'; ?>
+                                </span>
+                            </li>
+                            <li class="accent">
+                                <span>Tulis ulasan 150 kata</span>
+                                <span class="val" style="<?= $totalUlasanValid > 0 ? 'color: #16a34a; font-weight: 800;' : ''; ?>">
+                                    <?= $totalUlasanValid > 0 ? 'Selesai' : 'Kirim'; ?>
+                                </span>
+                            </li>
                         </ul>
                     </div>
                 </div>
 
+                <!-- SLIDE 2: KUNJUNGAN KELAS -->
                 <div class="slide" data-slide="2" hidden>
                     <div class="slide-text">
                         <p class="eyebrow" style="color: #2563eb;">Kunjungan kelas</p>
