@@ -63,7 +63,7 @@ $top2 = $semuaSiswa[1] ?? null;
 $top3 = $semuaSiswa[2] ?? null;
 ?>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -97,6 +97,8 @@ $top3 = $semuaSiswa[2] ?? null;
             --line: #E2E8F0;
             --primary: #2563EB;
             --gold: #D97706;
+            --font-body: 'Inter', sans-serif;
+            --font-display: 'Plus Jakarta Sans', sans-serif;
         }
 
         html.dark, html.dark-mode {
@@ -113,7 +115,7 @@ $top3 = $semuaSiswa[2] ?? null;
             margin: 0;
             background: var(--bg-body) !important;
             color: var(--ink) !important;
-            font-family: 'Inter', sans-serif;
+            font-family: var(--font-body);
             transition: background-color 0.3s ease, color 0.3s ease;
             min-height: 100vh;
             display: flex;
@@ -126,7 +128,7 @@ $top3 = $semuaSiswa[2] ?? null;
         }
 
         .leaderboard-hero h1 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: var(--font-display);
             font-size: 30px;
             font-weight: 800;
             margin: 0 0 8px;
@@ -138,7 +140,9 @@ $top3 = $semuaSiswa[2] ?? null;
         }
 
         html.dark .leaderboard-hero h1,
-        html.dark-mode .leaderboard-hero h1 {
+        html.dark-mode .leaderboard-hero h1,
+        html.dark .footer-navy-heading,
+        html.dark-mode .footer-navy-heading {
             color: var(--gold) !important;
         }
 
@@ -156,7 +160,7 @@ $top3 = $semuaSiswa[2] ?? null;
             box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.35);
         }
 
-        /* PODIUM 3 BESAR TANPA EMOJI */
+        /* PODIUM 3 BESAR */
         .podium-wrap {
             display: flex;
             justify-content: center;
@@ -307,7 +311,7 @@ $top3 = $semuaSiswa[2] ?? null;
     require __DIR__ . '/Navbar-siswa.php'; 
     ?>
 
-    <main class="container" style="flex:1; padding-top:10px; padding-bottom:50px;">
+    <main class="container" id="atas" style="flex:1; padding-top:10px; padding-bottom:50px;">
 
         <div class="leaderboard-hero">
             <h1>
@@ -342,7 +346,7 @@ $top3 = $semuaSiswa[2] ?? null;
             </div>
         </div>
 
-        <!-- PODIUM 3 BESAR (DENGAN LABEL 1ST, 2ND, 3RD) -->
+        <!-- PODIUM 3 BESAR -->
         <?php if (!empty($semuaSiswa)): ?>
         <div class="podium-wrap">
             
@@ -445,9 +449,76 @@ $top3 = $semuaSiswa[2] ?? null;
 
     </main>
 
-    <!-- FOOTER NAVY -->
-    <footer class="site-footer site-footer-navy" style="padding-top:40px;">
-        <div class="container footer-navy-bottom" style="margin-top:20px; padding:20px 0;">
+    <!-- FOOTER NAVY LENGKAP 3 KOLOM SESUAI FOTO -->
+    <footer class="site-footer site-footer-navy">
+        <div class="container footer-navy-grid">
+            <!-- Kolom 1: Profil Sekolah & Jam Buka -->
+            <div>
+                <a href="#atas" class="footer-navy-brand">
+                    <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
+                    <span>
+                        <span class="footer-navy-name">Perpustakaan Skaju</span>
+                        <span class="footer-navy-sub">SMK NEGERI 7 BATAM</span>
+                    </span>
+                </a>
+                <p class="footer-navy-desc">
+                    Perpustakaan digital sekolah untuk menemukan koleksi buku, informasi, dan kegiatan literasi.
+                </p>
+                <ul class="footer-navy-list">
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
+                    </li>
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Kolom 2: Layanan -->
+            <nav aria-label="Layanan perpustakaan">
+                <h2 class="footer-navy-heading">LAYANAN</h2>
+                <ul class="footer-navy-list">
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span>Maksimal 3 buku selama 7 hari</span>
+                    </li>
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span>Verifikasi dengan kartu pelajar</span>
+                    </li>
+                    <li>
+                        <a href="kunjungan-siswa.php" class="footer-navy-link">Jadwal kunjungan kelas</a>
+                    </li>
+                    <li>
+                        <a href="pilihan.php" class="footer-navy-link">Pilihan pustakawan</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Kolom 3: Tautan -->
+            <nav aria-label="Tautan cepat">
+                <h2 class="footer-navy-heading">TAUTAN</h2>
+                <ul class="footer-navy-list">
+                    <li>
+                        <a href="katalog.php#baru" class="footer-navy-link">Buku baru per rak</a>
+                    </li>
+                    <li>
+                        <a href="katalog.php" class="footer-navy-link">Katalog buku</a>
+                    </li>
+                    <li>
+                        <a href="daftar.php" class="footer-navy-link">Daftar akun</a>
+                    </li>
+                    <li>
+                        <a href="login.php" class="footer-navy-link">Login siswa dan admin</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Bagian Bottom Copyright & Tombol Kembali ke Atas -->
+        <div class="container footer-navy-bottom">
             <div>
                 <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
                 <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
