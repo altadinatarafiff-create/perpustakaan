@@ -20,7 +20,7 @@ $navUsername = $_SESSION['nama'] ?? $_SESSION['username'] ?? 'User';
 $navHuruf = strtoupper(substr((string)$navUsername, 0, 1));
 $navProfile = ($navRole === 'admin') ? 'dashboard_admin.php' : 'dashboard_siswa.php';
 
-// Nama panggilan untuk tombol (jika panjang, ambil kata pertama + ...)
+// Nama panggilan untuk tombol profil
 $pecahNama = explode(' ', trim($navUsername));
 $namaPanggilan = $pecahNama[0];
 if (count($pecahNama) > 1) {
@@ -32,9 +32,12 @@ if (count($pecahNama) > 1) {
 // Hitung notifikasi belum dibaca
 $jmlNotifUser = hitungNotifBelumDibaca($conn, $sessUserId, $navRole);
 $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-siswa.php';
+
+// Deteksi halaman aktif secara dinamis
+$currentPage = $halamanAktifKatalog ?? basename($_SERVER['PHP_SELF'], ".php");
 ?>
 
-<!-- TOPBAR DIKUNCI WARNA BIRU NAVY SESUAI FOTO -->
+<!-- TOPBAR BIRU NAVY DIKUNCI -->
 <div class="topbar" style="background: #0052b4 !important; color: #ffffff !important; border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;">
     <div class="container topbar-inner">
         <p style="color: #ffffff !important; margin: 0;">
@@ -64,11 +67,11 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
             </span>
         </a>
 
-        <!-- MENU KATALOG -->
+        <!-- MENU KATALOG DINAMIS -->
         <nav class="main-nav" aria-label="Navigasi utama">
-            <a href="index.php">Beranda</a>
-            <a href="katalog.php" class="active">Katalog Buku</a>
-            <a href="pilihan.php">Pilihan Pustakawan</a>
+            <a href="index.php" <?= ($currentPage === 'index') ? 'class="active" aria-current="page"' : ''; ?>>Beranda</a>
+            <a href="katalog.php" <?= ($currentPage === 'katalog') ? 'class="active" aria-current="page"' : ''; ?>>Katalog Buku</a>
+            <a href="pilihan.php" <?= ($currentPage === 'pilihan') ? 'class="active" aria-current="page"' : ''; ?>>Pilihan Pustakawan</a>
         </nav>
 
         <div class="header-actions" style="display: flex; align-items: center; gap: 10px;">
@@ -153,6 +156,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
                             <span>Katalog</span>
                         </a>
 
+                        <!-- MENU PENGATURAN -->
                         <a href="pengaturan.php" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <circle cx="12" cy="12" r="3"></circle>
@@ -163,6 +167,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
 
                         <hr style="border: 0; border-top: 1px solid #dbe5f0; margin: 6px 0;">
 
+                        <!-- KELUAR MERAH BESERTA ICON -->
                         <a href="logout.php" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; color: #dc2626 !important; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                             <span style="color: #dc2626 !important; font-weight: 600;">Keluar</span>
@@ -219,9 +224,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
 </header>
 
 <style>
-/* =========================================================
-   SAAT DARK MODE AKTIF: KUNCI WARNA IDENTIK
-========================================================= */
+/* SAAT DARK MODE AKTIF: MENGIKUTI NAVBAR-SISWA.PHP */
 html.dark .site-header,
 html.dark-mode .site-header {
     background: rgba(15, 23, 42, 0.96) !important;
@@ -250,7 +253,9 @@ html.dark-mode .main-nav a:hover {
 }
 
 html.dark .main-nav a.active,
-html.dark-mode .main-nav a.active {
+html.dark .main-nav a[aria-current="page"],
+html.dark-mode .main-nav a.active,
+html.dark-mode .main-nav a[aria-current="page"] {
     color: #38BDF8 !important;
     background: rgba(56, 189, 248, 0.15) !important;
     font-weight: 700 !important;
