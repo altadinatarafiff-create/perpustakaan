@@ -24,8 +24,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($userID > 0 && $bukuID > 0 && !empty($ulasan)) {
         $conn->begin_transaction();
         try {
-            // 1. Simpan ulasan buku ke database
-            $stmt = $conn->prepare("INSERT INTO ulasanbuku (UserID, BukuID, Ulasan, Rating) VALUES (?, ?, ?, ?)");
+            // 1. Simpan ulasan ke tabel ulasan (bukan ulasanbuku)
+            $stmt = $conn->prepare("INSERT INTO ulasan (UserID, BukuID, ulasan, rating) VALUES (?, ?, ?, ?)");
+            if (!$stmt) {
+                // Alternatif jika nama kolom rating/ulasan berbeda huruf besar/kecil
+                $stmt = $conn->prepare("INSERT INTO ulasan (UserID, BukuID, Ulasan, Rating) VALUES (?, ?, ?, ?)");
+            }
             if (!$stmt) {
                 throw new Exception("Gagal menyiapkan data ulasan.");
             }
@@ -39,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // 3. Cek Tantangan Literasi: 30 Hari, 2 Buku Selesai, 1 Ulasan (Minimal 150 Kata)
             $jumlahKata = str_word_count($ulasan);
 
-            // Hitung jumlah buku yang telah berhasil dikembalikan oleh siswa
+            // Hitung buku yang telah berhasil dikembalikan
             $stmtCekBuku = $conn->prepare("SELECT COUNT(*) AS total_selesai FROM peminjaman WHERE UserID = ? AND status_peminjaman = 'kembali'");
             $totalSelesai = 0;
             if ($stmtCekBuku) {
@@ -52,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmtCekBuku->close();
             }
 
-            // Periksa apakah siswa sudah pernah mengklaim reward tantangan ini sebelumnya
+            // Cek apakah sudah pernah dapat reward tantangan sebelumnya
             $stmtKlaim = $conn->prepare("SELECT COUNT(*) AS sudah_klaim FROM log_poin WHERE UserID = ? AND keterangan LIKE '%Tantangan Membaca 30 Hari%'");
             $sudahKlaim = 0;
             if ($stmtKlaim) {
@@ -65,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmtKlaim->close();
             }
 
-            // Syarat Tantangan: Minimal 2 buku selesai + Minimal 150 kata ulasan + Belum pernah klaim
+            // Syarat: Minimal 2 buku selesai + Minimal 150 kata ulasan + Belum pernah klaim
             if ($totalSelesai >= 2 && $jumlahKata >= 150 && $sudahKlaim === 0) {
                 kelolaPoinSiswa($conn, $userID, 10, "Menyelesaikan Tantangan Membaca 30 Hari (2 buku & ulasan 150+ kata)");
             }
