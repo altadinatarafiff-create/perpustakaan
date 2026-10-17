@@ -20,20 +20,10 @@ $activePage = $activePage ?? 'dashboard';
 // Ambil ID siswa dari sesi
 $sessUserId = (int)($_SESSION['UserID'] ?? 0);
 
-// Ambil data Poin dan Peringkat Siswa Otomatis dari Database
-$poinSiswa = 3;
-$rankSiswa = '-';
-if ($sessUserId > 0) {
-    $qUserPoin = mysqli_query($conn, "SELECT COALESCE(poin, 3) AS poin FROM user WHERE UserID = $sessUserId");
-    if ($qUserPoin && $rUserPoin = mysqli_fetch_assoc($qUserPoin)) {
-        $poinSiswa = (int)$rUserPoin['poin'];
-    }
-
-    $qHitungRank = mysqli_query($conn, "SELECT COUNT(*) AS di_atas FROM user WHERE poin > $poinSiswa AND LOWER(COALESCE(role, 'siswa')) = 'siswa'");
-    if ($qHitungRank && $rRank = mysqli_fetch_assoc($qHitungRank)) {
-        $rankSiswa = (int)$rRank['di_atas'] + 1;
-    }
-}
+// Ambil data Poin dan Peringkat Siswa yang sinkron dengan Leaderboard
+$dataRank = ambilPeringkatDanPoinSiswa($conn, $sessUserId);
+$poinSiswa = $dataRank['poin'];
+$rankSiswa = $dataRank['rank'];
 
 // Format nama panggilan untuk tombol profil
 $pecahNamaSiswa = explode(' ', trim($siswaNama));
@@ -81,7 +71,7 @@ function skaju_siswa_aktif($nama, $aktif)
             </span>
         </a>
 
-        <!-- MENU UTAMA SISWA (LEADERBOARD DIALIHKAN KE DROPDOWN) -->
+        <!-- MENU UTAMA SISWA -->
         <nav class="main-nav" aria-label="Navigasi siswa">
             <a href="index.php"<?= skaju_siswa_aktif('beranda', $activePage); ?>>Beranda</a>
             <a href="dashboard_siswa.php"<?= skaju_siswa_aktif('dashboard', $activePage); ?>>Dashboard</a>
