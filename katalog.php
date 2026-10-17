@@ -61,7 +61,8 @@ if ($query) {
             'stok' => (int)$row['stok'],
             'popular' => (int)$row['jumlah_dipinjam'],
             'rating' => $row['rata_rating'] !== null ? round((float)$row['rata_rating'], 1) : 0,
-            'totalUlasan' => (int)($row['total_ulasan'] ?? 0), 'img' => !empty($row['cover_path'])
+            'totalUlasan' => (int)($row['total_ulasan'] ?? 0),
+            'img' => !empty($row['cover_path'])
                 ? $row['cover_path']
                 : 'perpus-images/no-cover.jpg'
         ];
@@ -160,6 +161,7 @@ if ($userID > 0) {
 /* SEARCH */
 .catalog-search {
     display: flex;
+    align-items: center;
     gap: 10px;
     width: 100%;
     margin-bottom: 14px;
@@ -184,23 +186,30 @@ if ($userID > 0) {
     box-shadow: 0 0 0 3px rgba(36, 84, 220, 0.08);
 }
 
-.catalog-search button {
+/* REVISI: TOMBOL PENCARIAN DENGAN ICON KACA PEMBESAR + TEKS BUKU */
+.catalog-search-btn {
     height: 52px;
-    width: 135px;
-    padding: 0 24px;
-    border: 0;
+    padding: 0 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1.5px solid #2563eb;
     border-radius: 12px;
-    background: linear-gradient(90deg, #2454dc, #149fe0);
-    color: #fff;
+    background: transparent;
+    color: #2563eb;
     font-family: inherit;
     font-size: 15px;
     font-weight: 700;
     cursor: pointer;
-    transition: filter 0.2s ease;
+    transition: all 0.2s ease;
+    white-space: nowrap;
 }
 
-.catalog-search button:hover {
-    filter: brightness(0.96);
+.catalog-search-btn:hover {
+    background: rgba(37, 99, 235, 0.08);
+    border-color: #1d4ed8;
+    color: #1d4ed8;
 }
 
 /* FILTER GENRE */
@@ -462,7 +471,7 @@ if ($userID > 0) {
 }
 
 /* =========================================================
-   DARK MODE KATALOG — SESUAI REVISI
+   DARK MODE KATALOG
    ========================================================= */
 html.dark-mode,
 html.dark {
@@ -504,7 +513,22 @@ html.dark .catalog-search input::placeholder {
     color: #94A3B8 !important;
 }
 
-/* TOMBOL FILTER / GENRE WARNA KUNING PERSIS FOTO 4 */
+/* REVISI DARK MODE TOMBOL SEARCH */
+html.dark-mode .catalog-search-btn,
+html.dark .catalog-search-btn {
+    border-color: #38bdf8 !important;
+    color: #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.08) !important;
+}
+
+html.dark-mode .catalog-search-btn:hover,
+html.dark .catalog-search-btn:hover {
+    background: rgba(56, 189, 248, 0.18) !important;
+    border-color: #7dd3fc !important;
+    color: #7dd3fc !important;
+}
+
+/* TOMBOL FILTER / GENRE WARNA KUNING */
 html.dark-mode .genre-btn,
 html.dark .genre-btn {
     background: rgba(251, 191, 36, 0.08) !important;
@@ -654,7 +678,7 @@ html.dark .site-footer-navy {
     .catalog-search {
         flex-direction: column;
     }
-    .catalog-search button {
+    .catalog-search-btn {
         width: 100%;
     }
 }
@@ -676,7 +700,7 @@ html.dark .site-footer-navy {
         </p>
     </div>
 
-    <!-- SEARCH -->
+    <!-- SEARCH FORM -->
     <form id="searchForm" class="catalog-search">
         <input
             type="search"
@@ -684,8 +708,12 @@ html.dark .site-footer-navy {
             placeholder="Cari berdasarkan judul atau nama penulis..."
             autocomplete="off"
         >
-        <button type="submit">
-            Cari buku
+        <button type="submit" class="catalog-search-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span>Buku</span>
         </button>
     </form>
 
