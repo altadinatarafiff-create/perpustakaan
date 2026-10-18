@@ -18,6 +18,10 @@ $sessUserId = (int)($_SESSION['UserID'] ?? 0);
 $navUsername = $username ?? $_SESSION['username'] ?? ($navRole === 'admin' ? 'Admin' : 'Pengunjung');
 $navHuruf = $hurufProfil ?? strtoupper(substr((string)$navUsername, 0, 1));
 
+// Foto profil untuk tombol akun (fallback ke huruf depan)
+$fotoProfilNav = ambilFotoProfil($conn, $sessUserId);
+$punyaFotoNav = $fotoProfilNav !== '' && file_exists(__DIR__ . '/' . $fotoProfilNav);
+
 // Tautan Dashboard dan Profil yang benar
 $navDashboard = ($navRole === 'admin') ? 'dashboard_admin.php' : 'dashboard_siswa.php';
 $navProfile = 'profil.php';
@@ -121,9 +125,13 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
                     aria-haspopup="true"
                     style="display: flex; align-items: center; gap: 8px; background: transparent; border: 0; cursor: pointer; padding: 0;"
                 >
-                    <span class="profile-letter" style="width: 38px; height: 38px; border-radius: 50%; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;">
-                        <?= skaju_nav_aman($navHuruf); ?>
-                    </span>
+                    <?php if ($punyaFotoNav): ?>
+                        <img class="profile-letter" src="<?= skaju_nav_aman($fotoProfilNav); ?>" alt="Foto profil" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; display: block; flex-shrink: 0;">
+                    <?php else: ?>
+                        <span class="profile-letter" style="width: 38px; height: 38px; border-radius: 50%; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;">
+                            <?= skaju_nav_aman($navHuruf); ?>
+                        </span>
+                    <?php endif; ?>
                     <span class="profile-name" style="font-size: 13px; font-weight: 600; color: #2563eb; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                         <?= skaju_nav_aman($namaTampilTombol); ?>
                     </span>
@@ -135,9 +143,13 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
                 <div class="profile-menu" id="profileMenu" style="position: absolute; right: 0; top: calc(100% + 8px); width: 240px; background: #fff; border: 1px solid #dbeafe; border-radius: 14px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15); padding: 8px; display: none; z-index: 100;">
                     <div class="profile-menu-inner" style="padding: 10px; border-bottom: 1px solid #dbe5f0;">
                         <div class="profile-menu-header" style="display: flex; align-items: center; gap: 10px;">
-                            <span class="profile-letter" style="width: 36px; height: 36px; font-size: 14px; display: flex; align-items: center; justify-content: center; background: #2563eb; color: white; border-radius: 50%; font-weight: bold; flex-shrink: 0;">
-                                <?= skaju_nav_aman($navHuruf); ?>
-                            </span>
+                            <?php if ($punyaFotoNav): ?>
+                                <img class="profile-letter" src="<?= skaju_nav_aman($fotoProfilNav); ?>" alt="Foto profil" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; display: block; flex-shrink: 0;">
+                            <?php else: ?>
+                                <span class="profile-letter" style="width: 36px; height: 36px; font-size: 14px; display: flex; align-items: center; justify-content: center; background: #2563eb; color: white; border-radius: 50%; font-weight: bold; flex-shrink: 0;">
+                                    <?= skaju_nav_aman($navHuruf); ?>
+                                </span>
+                            <?php endif; ?>
                             <div style="overflow: hidden;">
                                 <span class="profile-name1" style="font-size: 13px; font-weight: bold; color: #2563eb; display: block; overflow-wrap: break-word; line-height: 1.3;">
                                     <?= skaju_nav_aman($navUsername); ?>

@@ -104,6 +104,26 @@ function kelolaPoinSiswa($conn, int $userId, int $perubahan, string $keterangan,
 }
 
 /**
+ * Ambil path foto profil user (string kosong jika belum diatur)
+ */
+function ambilFotoProfil($conn, int $userId): string {
+    if (!($conn instanceof mysqli) || $userId <= 0) return '';
+
+    $stmt = $conn->prepare("SELECT foto FROM user WHERE UserID = ? LIMIT 1");
+    if ($stmt) {
+        $stmt->bind_param("i", $userId);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        if ($res && ($row = $res->fetch_assoc())) {
+            $stmt->close();
+            return trim((string)($row['foto'] ?? ''));
+        }
+        $stmt->close();
+    }
+    return '';
+}
+
+/**
  * Ambil Poin dan Peringkat Siswa yang Akurat (Sama dengan Leaderboard)
  */
 function ambilPeringkatDanPoinSiswa($conn, int $userId): array {

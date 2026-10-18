@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['simpan_foto'])) {
         $ext = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
 
         $allowedExt = ['jpg', 'jpeg', 'png', 'webp'];
-        if (!in_array($ext, $allowedExt)) {
+        if (!in_array($ext, $allowedExt) || @getimagesize($fileTmp) === false) {
             $pesanInfo = 'Format file harus JPG, PNG, atau WebP.';
             $jenisPesan = 'error';
         } elseif ($fileSize > 2 * 1024 * 1024) {
@@ -87,15 +87,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['simpan_foto'])) {
             $destPath = $uploadDir . $newFileName;
             $dbPath = 'uploads/avatar/' . $newFileName;
 
+            $fotoLama = '';
+            $stmtLama = mysqli_prepare($conn, "SELECT foto FROM user WHERE UserID = ? LIMIT 1");
+            if ($stmtLama) {
+                mysqli_stmt_bind_param($stmtLama, "i", $userID);
+                mysqli_stmt_execute($stmtLama);
+                $resLama = mysqli_stmt_get_result($stmtLama);
+                if ($rowLama = mysqli_fetch_assoc($resLama)) {
+                    $fotoLama = (string)($rowLama['foto'] ?? '');
+                }
+                mysqli_stmt_close($stmtLama);
+            }
+
             if (move_uploaded_file($fileTmp, $destPath)) {
+                $simpanOk = false;
                 $stmtFoto = mysqli_prepare($conn, "UPDATE user SET foto = ? WHERE UserID = ?");
                 if ($stmtFoto) {
                     mysqli_stmt_bind_param($stmtFoto, "si", $dbPath, $userID);
-                    mysqli_stmt_execute($stmtFoto);
+                    $simpanOk = mysqli_stmt_execute($stmtFoto);
                     mysqli_stmt_close($stmtFoto);
                 }
-                $pesanInfo = 'Foto profil berhasil diperbarui!';
-                $jenisPesan = 'sukses';
+
+                if ($simpanOk) {
+                    if ($fotoLama !== '' && $fotoLama !== $dbPath && strpos($fotoLama, 'uploads/avatar/') === 0) {
+                        $fileLama = __DIR__ . '/' . $fotoLama;
+                        if (is_file($fileLama)) {
+                            @unlink($fileLama);
+                        }
+                    }
+                    $pesanInfo = 'Foto profil berhasil diperbarui!';
+                    $jenisPesan = 'sukses';
+                } else {
+                    @unlink($destPath);
+                    $pesanInfo = 'Foto gagal disimpan. Coba lagi.';
+                    $jenisPesan = 'error';
+                }
             } else {
                 $pesanInfo = 'Gagal mengunggah file foto.';
                 $jenisPesan = 'error';
