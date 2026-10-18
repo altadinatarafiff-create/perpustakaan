@@ -18,11 +18,11 @@ $sessUserId = (int)($_SESSION['UserID'] ?? 0);
 $navUsername = $username ?? $_SESSION['username'] ?? ($navRole === 'admin' ? 'Admin' : 'Pengunjung');
 $navHuruf = $hurufProfil ?? strtoupper(substr((string)$navUsername, 0, 1));
 
-// Tautan Dashboard dan Profil
+// Tautan Dashboard dan Profil yang benar
 $navDashboard = ($navRole === 'admin') ? 'dashboard_admin.php' : 'dashboard_siswa.php';
 $navProfile = 'profil.php';
 
-// Ambil data Poin dan Peringkat Siswa (hanya jika siswa)
+// Poin default diatur 0, hanya dihitung jika role siswa
 $poinUser = 0;
 $rankUser = '-';
 if ($sessUserId > 0 && $navRole === 'siswa') {
@@ -31,7 +31,7 @@ if ($sessUserId > 0 && $navRole === 'siswa') {
     $rankUser = $dataRank['rank'];
 }
 
-// Format nama panggilan
+// Nama panggilan untuk tombol profil
 $pecahNama = explode(' ', trim($navUsername));
 $namaPanggilan = $pecahNama[0];
 if (count($pecahNama) > 1) {
@@ -84,6 +84,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
         </nav>
 
         <div class="header-actions" style="display: flex; align-items: center; gap: 10px;">
+            <!-- TOMBOL BUKU DENGAN ICON PENCARIAN -->
             <a href="katalog.php" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; height: 38px; min-height: 38px; border-radius: 10px; font-size: 13px;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="11" cy="11" r="8"></circle>
@@ -92,7 +93,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
                 <span>Buku</span>
             </a>
 
-            <!-- ICON NOTIFIKASI -->
+            <!-- ICON NOTIFIKASI LONCENG SVG -->
             <a
                 href="<?= $linkNotifikasi; ?>"
                 class="notif-btn"
@@ -276,7 +277,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
 </header>
 
 <style>
-/* DARK MODE NAVBAR */
+/* SAAT DARK MODE AKTIF */
 html.dark .site-header,
 html.dark-mode .site-header {
     background: rgba(15, 23, 42, 0.96) !important;
