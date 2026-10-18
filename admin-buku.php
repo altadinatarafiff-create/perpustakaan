@@ -2,6 +2,13 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 
+// Cek autentikasi admin
+$role = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
+if (!isset($_SESSION['login']) || $_SESSION['login'] !== true || $role !== 'admin') {
+    header("Location: login.php");
+    exit;
+}
+
 // Proses simpan data (Tambah / Edit / Hapus)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
@@ -130,33 +137,43 @@ if ($query) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- CSS Kustom Skaju Murni -->
     <link rel="stylesheet" href="style-skaju-murni.css">
+
     <script>
-        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark-mode');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark-mode');
+            }
+        })();
     </script>
+
     <style>
         :root {
-            --bg-body: #f0f6ff;
-            --card-bg: #ffffff;
-            --ink: #0f172a;
-            --muted: #64748b;
-            --line: #dbeafe;
-            --yellow-accent: #facc15;
+            --bg-body: #FFFDF7;
+            --card-bg: #FFFFFF;
+            --ink: #17233C;
+            --muted: #64748B;
+            --line: #E2E8F0;
+            --primary: #2563EB;
+            --yellow-accent: #FBBF24;
+            --font-body: 'Inter', sans-serif;
+            --font-display: 'Plus Jakarta Sans', sans-serif;
         }
 
-        .dark {
-            --bg-body: #0f172a;
-            --card-bg: #1e293b;
-            --ink: #f1f5f9;
-            --muted: #94a3b8;
-            --line: #334155;
-            --yellow-accent: #facc15;
+        html.dark, html.dark-mode {
+            --bg-body: #0B132B;
+            --card-bg: #14233C;
+            --ink: #F1F5F9;
+            --muted: #94A3B8;
+            --line: #1E3A5F;
+            --primary: #38BDF8;
+            --yellow-accent: #FBBF24;
         }
 
         body {
@@ -166,46 +183,21 @@ if ($query) {
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            margin: 0;
             transition: background-color 0.3s ease, color 0.3s ease;
         }
 
-        .site-header {
-            background: rgba(255, 255, 255, 0.9) !important;
-            border-bottom: 1px solid var(--line) !important;
-        }
-        .dark .site-header {
-            background: rgba(30, 41, 59, 0.9) !important;
-        }
-
-        /* Navigasi & Menu Aktif */
-        .main-nav a {
-            padding: 6px 12px;
-            border-radius: 8px;
-            transition: all 0.2s ease;
-        }
-        .main-nav a:hover {
-            color: #B45309;
-            background: rgba(250, 204, 21, 0.15);
-        }
-        .dark .main-nav a:hover {
-            color: var(--yellow-accent) !important;
-            background: rgba(250, 204, 21, 0.1) !important;
-        }
-        .main-nav a.active, .main-nav a[aria-current="page"] {
-            color: #2563eb;
-            background: rgba(37, 99, 235, 0.1);
-            font-weight: 700;
-        }
-        .dark .main-nav a.active, .dark .main-nav a[aria-current="page"] {
-            color: var(--yellow-accent) !important;
-            background: rgba(250, 204, 21, 0.15) !important;
-        }
-
-        /* KHUSUS MODE GELAP: Judul Utama, H3, dan Header Tabel Jadi Kuning */
-        .dark h1,
-        .dark h3,
-        .dark .card-table-title,
-        .dark table.data th {
+        /* KHUSUS MODE GELAP: Aksen Kuning */
+        html.dark h1,
+        html.dark-mode h1,
+        html.dark h3,
+        html.dark-mode h3,
+        html.dark .card-table-title,
+        html.dark-mode .card-table-title,
+        html.dark table.data th,
+        html.dark-mode table.data th,
+        html.dark .footer-navy-heading,
+        html.dark-mode .footer-navy-heading {
             color: var(--yellow-accent) !important;
         }
 
@@ -213,31 +205,55 @@ if ($query) {
             background: var(--card-bg) !important;
             border-color: var(--line) !important;
             color: var(--ink) !important;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        table.data {
+            width: 100%;
+            border-collapse: collapse;
         }
 
         table.data th {
-            background: rgba(0,0,0,0.02);
+            background: rgba(15, 23, 42, 0.04);
             color: var(--muted);
             border-bottom: 1px solid var(--line);
             text-transform: uppercase;
             font-size: 11px;
+            font-weight: 700;
             letter-spacing: .5px;
+            padding: 14px 18px;
         }
-        .dark table.data th {
-            background: #111827 !important;
-            border-bottom: 1px solid #334155 !important;
-        }
+
         table.data td {
             border-bottom: 1px solid var(--line);
             color: var(--ink) !important;
+            padding: 14px 18px;
+            font-size: 13px;
         }
-        .dark table.data td {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-bottom: 1px solid #334155 !important;
+
+        html.dark .table-wrap,
+        html.dark-mode .table-wrap {
+            background: #101B30 !important;
+            border-color: #1E3A5F !important;
         }
-        .dark table.data tr:hover td {
-            background: #273548 !important;
+
+        html.dark table.data th,
+        html.dark-mode table.data th {
+            background: #0B132B !important;
+            border-bottom-color: #1E3A5F !important;
+        }
+
+        html.dark table.data td,
+        html.dark-mode table.data td {
+            background: #14233C !important;
+            border-bottom-color: rgba(30, 58, 95, 0.6) !important;
+            color: #E2E8F0 !important;
+        }
+
+        html.dark table.data tr:hover td,
+        html.dark-mode table.data tr:hover td {
+            background: #1B2E4F !important;
         }
 
         .search-input-box {
@@ -250,6 +266,7 @@ if ($query) {
             color: var(--ink);
             outline: none;
             font-size: 13px;
+            box-sizing: border-box;
         }
 
         .btn-primary-skaju {
@@ -262,6 +279,9 @@ if ($query) {
             font-size: 13px;
             cursor: pointer;
             transition: .2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
         .btn-primary-skaju:hover {
             filter: brightness(1.05);
@@ -286,7 +306,9 @@ if ($query) {
             justify-content: center;
             z-index: 100;
             padding: 20px;
+            box-sizing: border-box;
         }
+
         .modal-card {
             background: var(--card-bg);
             color: var(--ink);
@@ -299,14 +321,18 @@ if ($query) {
             padding: 24px;
             box-shadow: 0 20px 40px rgba(0,0,0,0.2);
             animation: modalPop .3s ease;
+            box-sizing: border-box;
         }
+
         @keyframes modalPop {
             from { transform: scale(0.95); opacity: 0; }
             to { transform: scale(1); opacity: 1; }
         }
+
         .modal-group {
             margin-bottom: 14px;
         }
+
         .modal-group label {
             display: block;
             font-size: 12px;
@@ -314,16 +340,8 @@ if ($query) {
             color: var(--muted);
             margin-bottom: 6px;
         }
-        .modal-group input {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            background: var(--card-bg);
-            color: var(--ink);
-            outline: none;
-            font-size: 13px;
-        }
+
+        .modal-group input,
         .modal-group textarea {
             width: 100%;
             padding: 10px 12px;
@@ -334,7 +352,9 @@ if ($query) {
             outline: none;
             font-size: 13px;
             font-family: inherit;
+            box-sizing: border-box;
         }
+
         .modal-actions {
             display: flex;
             justify-content: flex-end;
@@ -345,18 +365,6 @@ if ($query) {
 </head>
 <body>
 
-    <!-- Tombol Toggle Mode Terang/Gelap -->
-    <div style="position:fixed; top:20px; right:20px; z-index:99;">
-        <button id="themeToggle" onclick="toggleTheme()" class="p-3 bg-white dark:bg-slate-800 text-blue-600 dark:text-yellow-400 border border-blue-200 dark:border-slate-700 rounded-full shadow-lg hover:scale-105 transition-all flex items-center justify-center focus:outline-none" aria-label="Toggle Mode" style="width:45px; height:45px; cursor:pointer; border-radius:50%; border:1px solid var(--line); background:var(--card-bg);">
-            <svg id="sunIcon" class="hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
-            <svg id="moonIcon" class="block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-            </svg>
-        </button>
-    </div>
-
     <!-- NAVBAR ADMIN KONSISTEN -->
     <?php 
     $adminNama = $username;
@@ -365,12 +373,12 @@ if ($query) {
     ?>
 
     <!-- CONTENT -->
-    <main id="atas" class="container" style="flex:1; padding: 36px 0;">
+    <main id="atas" class="container" style="flex:1; width:100%; max-width:1200px; margin:0 auto; padding: 32px 16px; box-sizing:border-box;">
         
         <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap:wrap; gap:16px;">
             <div>
-                <h1 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">Kelola Data Buku</h1>
-                <p style="color: var(--muted); font-size: 13px; margin-top: 4px;">CRUD buku khusus Admin. Tambah, ubah, atau hapus koleksi.</p>
+                <h1 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin: 0 0 4px;">Kelola Data Buku</h1>
+                <p style="color: var(--muted); font-size: 13px; margin: 0;">CRUD buku khusus Admin. Tambah, ubah, atau hapus koleksi.</p>
             </div>
             <button onclick="bukaModalTambah()" class="btn-primary-skaju">
                 + Tambah Buku
@@ -384,7 +392,7 @@ if ($query) {
                 <input type="text" id="searchBuku" placeholder="Cari judul, penulis, atau kategori..." class="search-input-box" onkeyup="filterTabelBuku()">
             </div>
 
-            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
+            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; width: 100%;">
                 <table class="data" id="tabelBuku">
                     <thead>
                         <tr>
@@ -465,29 +473,29 @@ if ($query) {
 
                 <div class="modal-group">
                     <label>Deskripsi / Sinopsis</label>
-                    <textarea name="deskripsi" id="inputDeskripsi" placeholder="Ringkasan isi buku..." rows="3" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card-bg);color:var(--ink);font-size:13px;font-family:inherit;resize:vertical;"></textarea>
+                    <textarea name="deskripsi" id="inputDeskripsi" placeholder="Ringkasan isi buku..." rows="3" style="resize:vertical;"></textarea>
                 </div>
 
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                <div class="modal-group">
-                    <label>Penerbit</label>
-                    <input type="text" name="penerbit" id="inputPenerbit" placeholder="Contoh: Gramedia">
-                </div>
-                <div class="modal-group">
-                    <label>Tahun terbit</label>
-                    <input type="number" name="tahun_terbit" id="inputTahun" placeholder="Contoh: 2020" min="1900" max="2030">
-                </div>
+                    <div class="modal-group">
+                        <label>Penerbit</label>
+                        <input type="text" name="penerbit" id="inputPenerbit" placeholder="Contoh: Gramedia">
+                    </div>
+                    <div class="modal-group">
+                        <label>Tahun terbit</label>
+                        <input type="number" name="tahun_terbit" id="inputTahun" placeholder="Contoh: 2020" min="1900" max="2030">
+                    </div>
                 </div>
 
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                <div class="modal-group">
-                    <label>ISBN</label>
-                    <input type="text" name="isbn" id="inputIsbn" placeholder="Contoh: 978-602-...">
-                </div>
-                <div class="modal-group">
-                    <label>Jumlah halaman</label>
-                    <input type="number" name="halaman" id="inputHalaman" placeholder="Contoh: 320" min="0">
-                </div>
+                    <div class="modal-group">
+                        <label>ISBN</label>
+                        <input type="text" name="isbn" id="inputIsbn" placeholder="Contoh: 978-602-...">
+                    </div>
+                    <div class="modal-group">
+                        <label>Jumlah halaman</label>
+                        <input type="number" name="halaman" id="inputHalaman" placeholder="Contoh: 320" min="0">
+                    </div>
                 </div>
 
                 <div class="modal-group">
@@ -509,125 +517,111 @@ if ($query) {
         </div>
     </div>
 
-    <!-- FOOTER -->
+    <!-- FOOTER NAVY LENGKAP 3 KOLOM SESUAI DESAIN -->
     <footer class="site-footer site-footer-navy">
-
         <div class="container footer-navy-grid">
-
+            <!-- Kolom 1: Profil Sekolah & Jam Operasional -->
             <div>
-
                 <a href="#atas" class="footer-navy-brand">
                     <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
                     <span>
                         <span class="footer-navy-name">Perpustakaan Skaju</span>
-                        <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
+                        <span class="footer-navy-sub">SMK NEGERI 7 BATAM</span>
                     </span>
                 </a>
-
                 <p class="footer-navy-desc">
-                    Perpustakaan digital sekolah untuk
-                    menemukan koleksi buku, informasi,
-                    dan kegiatan literasi.
+                    Perpustakaan digital sekolah untuk menemukan koleksi buku, informasi, dan kegiatan literasi.
                 </p>
-
                 <ul class="footer-navy-list">
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
                     </li>
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
                     </li>
-
                 </ul>
-
             </div>
 
-
+            <!-- Kolom 2: Layanan -->
             <nav aria-label="Layanan perpustakaan">
-
-                <h2 class="footer-navy-heading">Layanan</h2>
-
+                <h2 class="footer-navy-heading">LAYANAN</h2>
                 <ul class="footer-navy-list">
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span>Maksimal 3 buku selama 7 hari</span>
                     </li>
-
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
                         <span>Verifikasi dengan kartu pelajar</span>
                     </li>
-
                     <li>
-                        <a href="admin-transaksi.php" class="footer-navy-link">Kelola transaksi</a>
+                        <a href="admin-kunjungan.php" class="footer-navy-link">Jadwal kunjungan kelas</a>
                     </li>
-
                     <li>
-                        <a href="admin-anggota.php" class="footer-navy-link">Data anggota</a>
+                        <a href="pilihan.php" class="footer-navy-link">Pilihan pustakawan</a>
                     </li>
-
                 </ul>
-
             </nav>
 
-
+            <!-- Kolom 3: Tautan -->
             <nav aria-label="Tautan cepat">
-
-                <h2 class="footer-navy-heading">Tautan</h2>
-
+                <h2 class="footer-navy-heading">TAUTAN</h2>
                 <ul class="footer-navy-list">
-
                     <li>
-                        <a href="dashboard_admin.php" class="footer-navy-link">Dashboard</a>
+                        <a href="katalog.php#baru" class="footer-navy-link">Buku baru per rak</a>
                     </li>
-
-                    <li>
-                        <a href="admin-buku.php" class="footer-navy-link">Kelola buku</a>
-                    </li>
-
                     <li>
                         <a href="katalog.php" class="footer-navy-link">Katalog buku</a>
                     </li>
-
                     <li>
-                        <a href="index.php" class="footer-navy-link">Beranda</a>
+                        <a href="daftar.php" class="footer-navy-link">Daftar akun</a>
                     </li>
-
+                    <li>
+                        <a href="login.php" class="footer-navy-link">Login siswa dan admin</a>
+                    </li>
                 </ul>
-
             </nav>
-
         </div>
 
-
+        <!-- Bagian Bottom Copyright & Tombol Kembali ke Atas -->
         <div class="container footer-navy-bottom">
-
             <div>
                 <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
                 <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
             </div>
-
-            <a href="#atas" class="footer-navy-top">Kembali ke atas ↑</a>
-
+            <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
         </div>
-
     </footer>
 
+    <!-- SCRIPT TEMA & MODAL -->
     <script>
+        function updateThemeIcons(isDark) {
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+            if (sunIcon) sunIcon.style.display = isDark ? 'block' : 'none';
+            if (moonIcon) moonIcon.style.display = isDark ? 'none' : 'block';
+        }
+
         function toggleTheme() {
-            if (document.documentElement.classList.contains('dark')) {
-                document.documentElement.classList.remove('dark');
-                localStorage.theme = 'light';
+            const html = document.documentElement;
+            const isDark = html.classList.contains('dark') || html.classList.contains('dark-mode');
+            if (isDark) {
+                html.classList.remove('dark', 'dark-mode');
+                localStorage.setItem('theme', 'light');
+                updateThemeIcons(false);
             } else {
-                document.documentElement.classList.add('dark');
-                localStorage.theme = 'dark';
+                html.classList.add('dark', 'dark-mode');
+                localStorage.setItem('theme', 'dark');
+                updateThemeIcons(true);
             }
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const isDark = document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('dark-mode');
+            updateThemeIcons(isDark);
+        });
 
         function filterTabelBuku() {
             let input = document.getElementById('searchBuku').value.toLowerCase();
