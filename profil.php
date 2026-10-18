@@ -11,8 +11,9 @@ if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
 }
 
 $userID = (int)($_SESSION['UserID'] ?? 0);
-$username = $_SESSION['username'] ?? 'Siswa Skaju';
+$username = $_SESSION['username'] ?? 'User';
 $siswaNama = $username;
+$adminNama = $username;
 $activePage = 'profil';
 
 // Ambil data detail user dari database
@@ -30,35 +31,57 @@ $kelasUser = $userData['kelas'] ?? ($_SESSION['kelas'] ?? '-');
 $fotoProfil = !empty($userData['foto']) ? $userData['foto'] : (!empty($userData['avatar']) ? $userData['avatar'] : '');
 $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
 
-// Data Poin & Peringkat Leaderboard
-$dataRank = ambilPeringkatDanPoinSiswa($conn, $userID);
-$poinSiswa = $dataRank['poin'];
-$rankSiswa = $dataRank['rank'];
+if ($role === 'admin') {
+    // Statistik Khusus Admin
+    $totalBuku = 0;
+    $resB = mysqli_query($conn, "SELECT COUNT(*) as c FROM buku");
+    if ($resB) { $totalBuku = (int)mysqli_fetch_assoc($resB)['c']; }
 
-// Total Buku Selesai Dibaca
-$totalDibaca = 0;
-$stmtBaca = mysqli_prepare($conn, "SELECT COUNT(*) as total FROM peminjaman WHERE UserID = ? AND status_peminjaman = 'kembali'");
-if ($stmtBaca) {
-    mysqli_stmt_bind_param($stmtBaca, "i", $userID);
-    mysqli_stmt_execute($stmtBaca);
-    $resB = mysqli_stmt_get_result($stmtBaca);
-    if ($rB = mysqli_fetch_assoc($resB)) {
-        $totalDibaca = (int)$rB['total'];
-    }
-    mysqli_stmt_close($stmtBaca);
-}
+    $totalSirkulasi = 0;
+    $resS = mysqli_query($conn, "SELECT COUNT(*) as c FROM peminjaman WHERE status_peminjaman = 'dipinjam'");
+    if ($resS) { $totalSirkulasi = (int)mysqli_fetch_assoc($resS)['c']; }
 
-// Ambil Buku yang Sedang Dipinjam
-$bukuAktif = [];
-$stmtAktif = mysqli_prepare($conn, "SELECT p.*, b.judul, b.cover_path FROM peminjaman p JOIN buku b ON p.BukuID = b.BukuID WHERE p.UserID = ? AND p.status_peminjaman = 'dipinjam' ORDER BY p.PeminjamanID DESC");
-if ($stmtAktif) {
-    mysqli_stmt_bind_param($stmtAktif, "i", $userID);
-    mysqli_stmt_execute($stmtAktif);
-    $resAktif = mysqli_stmt_get_result($stmtAktif);
-    while ($row = mysqli_fetch_assoc($resAktif)) {
-        $bukuAktif[] = $row;
+    $totalKunjungan = 0;
+    $resK = mysqli_query($conn, "SELECT COUNT(*) as c FROM kunjungan");
+    if ($resK) { $totalKunjungan = (int)mysqli_fetch_assoc($resK)['c']; }
+
+    // Sirkulasi Terbaru untuk dipantau Admin
+    $aktivitasTerbaru = [];
+    $resTrx = mysqli_query($conn, "SELECT p.*, u.nama as nama_user, b.judul FROM peminjaman p JOIN user u ON p.UserID = u.UserID JOIN buku b ON p.BukuID = b.BukuID ORDER BY p.PeminjamanID DESC LIMIT 4");
+    if ($resTrx) {
+        while ($row = mysqli_fetch_assoc($resTrx)) { $aktivitasTerbaru[] = $row; }
     }
-    mysqli_stmt_close($stmtAktif);
+} else {
+    // Data Khusus Siswa: Poin & Peringkat Leaderboard
+    $dataRank = ambilPeringkatDanPoinSiswa($conn, $userID);
+    $poinSiswa = $dataRank['poin'];
+    $rankSiswa = $dataRank['rank'];
+
+    // Total Buku Selesai Dibaca
+    $totalDibaca = 0;
+    $stmtBaca = mysqli_prepare($conn, "SELECT COUNT(*) as total FROM peminjaman WHERE UserID = ? AND status_peminjaman = 'kembali'");
+    if ($stmtBaca) {
+        mysqli_stmt_bind_param($stmtBaca, "i", $userID);
+        mysqli_stmt_execute($stmtBaca);
+        $resB = mysqli_stmt_get_result($stmtBaca);
+        if ($rB = mysqli_fetch_assoc($resB)) {
+            $totalDibaca = (int)$rB['total'];
+        }
+        mysqli_stmt_close($stmtBaca);
+    }
+
+    // Ambil Buku yang Sedang Dipinjam Siswa
+    $bukuAktif = [];
+    $stmtAktif = mysqli_prepare($conn, "SELECT p.*, b.judul, b.cover_path FROM peminjaman p JOIN buku b ON p.BukuID = b.BukuID WHERE p.UserID = ? AND p.status_peminjaman = 'dipinjam' ORDER BY p.PeminjamanID DESC");
+    if ($stmtAktif) {
+        mysqli_stmt_bind_param($stmtAktif, "i", $userID);
+        mysqli_stmt_execute($stmtAktif);
+        $resAktif = mysqli_stmt_get_result($stmtAktif);
+        while ($row = mysqli_fetch_assoc($resAktif)) {
+            $bukuAktif[] = $row;
+        }
+        mysqli_stmt_close($stmtAktif);
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -66,7 +89,7 @@ if ($stmtAktif) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profil Saya | Perpustakaan Skaju</title>
+    <title>Profil Saya | <?= $role === 'admin' ? 'Admin ' : ''; ?>Perpustakaan Skaju</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -125,6 +148,7 @@ if ($stmtAktif) {
             width: 100%;
             padding: 36px 16px;
             flex: 1;
+            box-sizing: border-box;
         }
 
         .profile-card {
@@ -135,7 +159,6 @@ if ($stmtAktif) {
             margin-bottom: 24px;
         }
 
-        /* Teks aksen kuning di Dark Mode */
         html.dark .text-kuning,
         html.dark-mode .text-kuning,
         html.dark .footer-navy-heading,
@@ -220,7 +243,14 @@ if ($stmtAktif) {
 </head>
 <body>
 
-    <?php require __DIR__ . '/Navbar-siswa.php'; ?>
+    <!-- PEMILIHAN NAVBAR SESUAI ROLE -->
+    <?php 
+    if ($role === 'admin') {
+        require __DIR__ . '/Navbar-admin.php';
+    } else {
+        require __DIR__ . '/Navbar-siswa.php';
+    }
+    ?>
 
     <main id="atas" class="profile-container">
 
@@ -241,8 +271,8 @@ if ($stmtAktif) {
                         <p style="font-size: 15px; font-weight: 600; color: var(--muted); margin: 0 0 8px;">
                             <?= htmlspecialchars($namaLengkap); ?>
                         </p>
-                        <span style="display: inline-block; padding: 4px 12px; background: rgba(37, 99, 235, 0.12); color: #2563EB; font-size: 11px; font-weight: 700; border-radius: 999px; text-transform: uppercase;">
-                            <?= htmlspecialchars($role); ?>
+                        <span style="display: inline-block; padding: 4px 12px; background: <?= $role === 'admin' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(37, 99, 235, 0.12)'; ?>; color: <?= $role === 'admin' ? '#D97706' : '#2563EB'; ?>; font-size: 11px; font-weight: 700; border-radius: 999px; text-transform: uppercase;">
+                            <?= $role === 'admin' ? 'ADMINISTRATOR' : 'SISWA PERPUSTAKAAN'; ?>
                         </span>
                     </div>
                 </div>
@@ -256,31 +286,48 @@ if ($stmtAktif) {
                 </a>
             </div>
 
-            <!-- TIGA METRIK UTAMA -->
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center;">
-                <div>
-                    <div class="stat-metric"><?= $poinSiswa; ?></div>
-                    <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Poin Literasi</div>
+            <!-- TIGA METRIK UTAMA SESUAI STATUS ROLE -->
+            <?php if ($role === 'admin'): ?>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center;">
+                    <div>
+                        <div class="stat-metric"><?= $totalBuku; ?></div>
+                        <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Koleksi Buku</div>
+                    </div>
+                    <div>
+                        <div class="stat-metric" style="color: #EA580C;"><?= $totalSirkulasi; ?></div>
+                        <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Buku Sedang Dipinjam</div>
+                    </div>
+                    <div>
+                        <div class="stat-metric" style="color: #16A34A;"><?= $totalKunjungan; ?></div>
+                        <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Total Kunjungan</div>
+                    </div>
                 </div>
-                <div>
-                    <div class="stat-metric" style="color: #F59E0B;">#<?= $rankSiswa; ?></div>
-                    <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Peringkat Leaderboard</div>
+            <?php else: ?>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center;">
+                    <div>
+                        <div class="stat-metric"><?= $poinSiswa; ?></div>
+                        <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Poin Literasi</div>
+                    </div>
+                    <div>
+                        <div class="stat-metric" style="color: #F59E0B;">#<?= $rankSiswa; ?></div>
+                        <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Peringkat Leaderboard</div>
+                    </div>
+                    <div>
+                        <div class="stat-metric"><?= $totalDibaca; ?></div>
+                        <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Buku Dibaca</div>
+                    </div>
                 </div>
-                <div>
-                    <div class="stat-metric"><?= $totalDibaca; ?></div>
-                    <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Buku Dibaca</div>
-                </div>
-            </div>
+            <?php endif; ?>
 
-            <!-- DETAIL IDENTITAS SISWA -->
+            <!-- DETAIL IDENTITAS USER -->
             <div class="info-grid">
                 <div class="info-item">
-                    <small>NIS / Nomor Induk</small>
+                    <small><?= $role === 'admin' ? 'NIP / ID Petugas' : 'NIS / Nomor Induk'; ?></small>
                     <span><?= htmlspecialchars($nisUser); ?></span>
                 </div>
                 <div class="info-item">
-                    <small>Kelas</small>
-                    <span><?= htmlspecialchars($kelasUser); ?></span>
+                    <small><?= $role === 'admin' ? 'Jabatan' : 'Kelas'; ?></small>
+                    <span><?= htmlspecialchars($role === 'admin' ? 'Pengelola Perpustakaan' : $kelasUser); ?></span>
                 </div>
                 <div class="info-item">
                     <small>Email Terdaftar</small>
@@ -295,28 +342,47 @@ if ($stmtAktif) {
             </div>
         </div>
 
-        <!-- BUKU YANG SEDANG DIPINJAM -->
+        <!-- SEKSI AKTIVITAS: BUKU PINJAMAN SISWA / SIRKULASI ADMIN -->
         <div class="profile-card">
-            <h3 class="text-kuning" style="font-family: var(--font-display); font-size: 17px; font-weight: 800; margin: 0 0 16px;">
-                Buku yang Sedang Dipinjam
-            </h3>
-            <?php if (empty($bukuAktif)): ?>
-                <p style="color: var(--muted); font-size: 13px; margin: 0;">Saat ini tidak ada buku yang sedang kamu pinjam.</p>
+            <?php if ($role === 'admin'): ?>
+                <h3 class="text-kuning" style="font-family: var(--font-display); font-size: 17px; font-weight: 800; margin: 0 0 16px;">
+                    Sirkulasi Terakhir (Monitoring Admin)
+                </h3>
+                <?php if (empty($aktivitasTerbaru)): ?>
+                    <p style="color: var(--muted); font-size: 13px; margin: 0;">Belum ada riwayat transaksi peminjaman di sistem.</p>
+                <?php else: ?>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px;">
+                        <?php foreach ($aktivitasTerbaru as $trx): ?>
+                            <div style="padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0,0,0,0.02);">
+                                <div style="font-weight: 700; font-size: 13px; margin-bottom: 2px;"><?= htmlspecialchars($trx['judul']); ?></div>
+                                <div style="font-size: 12px; color: var(--primary); font-weight: 600;">Oleh: <?= htmlspecialchars($trx['nama_user']); ?></div>
+                                <div style="font-size: 11px; color: var(--muted); margin-top: 4px;">Status: <strong><?= ucfirst($trx['status_peminjaman']); ?></strong></div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
             <?php else: ?>
-                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;">
-                    <?php foreach ($bukuAktif as $b): ?>
-                        <div style="padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0,0,0,0.02);">
-                            <div style="font-weight: 700; font-size: 13px; margin-bottom: 4px;"><?= htmlspecialchars($b['judul']); ?></div>
-                            <div style="font-size: 11px; color: var(--muted);">Jatuh tempo: <?= !empty($b['tgl_jatuh_tempo']) ? date('d M Y', strtotime($b['tgl_jatuh_tempo'])) : '-'; ?></div>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
+                <h3 class="text-kuning" style="font-family: var(--font-display); font-size: 17px; font-weight: 800; margin: 0 0 16px;">
+                    Buku yang Sedang Dipinjam
+                </h3>
+                <?php if (empty($bukuAktif)): ?>
+                    <p style="color: var(--muted); font-size: 13px; margin: 0;">Saat ini tidak ada buku yang sedang kamu pinjam.</p>
+                <?php else: ?>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;">
+                        <?php foreach ($bukuAktif as $b): ?>
+                            <div style="padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0,0,0,0.02);">
+                                <div style="font-weight: 700; font-size: 13px; margin-bottom: 4px;"><?= htmlspecialchars($b['judul']); ?></div>
+                                <div style="font-size: 11px; color: var(--muted);">Jatuh tempo: <?= !empty($b['tgl_jatuh_tempo']) ? date('d M Y', strtotime($b['tgl_jatuh_tempo'])) : '-'; ?></div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
             <?php endif; ?>
         </div>
 
     </main>
 
-    <!-- FOOTER NAVY LENGKAP 3 KOLOM SESUAI FOTO -->
+    <!-- FOOTER NAVY LENGKAP 3 KOLOM SESUAI ROLE -->
     <footer class="site-footer site-footer-navy">
         <div class="container footer-navy-grid">
             <!-- Kolom 1: Profil Sekolah & Operasional -->
@@ -356,7 +422,7 @@ if ($stmtAktif) {
                         <span>Verifikasi dengan kartu pelajar</span>
                     </li>
                     <li>
-                        <a href="kunjungan-siswa.php" class="footer-navy-link">Jadwal kunjungan kelas</a>
+                        <a href="<?= $role === 'admin' ? 'admin-kunjungan.php' : 'kunjungan-siswa.php'; ?>" class="footer-navy-link">Jadwal kunjungan kelas</a>
                     </li>
                     <li>
                         <a href="pilihan.php" class="footer-navy-link">Pilihan pustakawan</a>
@@ -384,7 +450,6 @@ if ($stmtAktif) {
             </nav>
         </div>
 
-        <!-- Baris Bawah Copyright -->
         <div class="container footer-navy-bottom">
             <div>
                 <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
@@ -394,6 +459,7 @@ if ($stmtAktif) {
         </div>
     </footer>
 
+    <!-- SCRIPT TEMA: TOGGLE DARK / LIGHT MODE -->
     <script>
         function updateThemeIcons(isDark) {
             const sunIcon = document.getElementById('sunIcon');
