@@ -10,32 +10,49 @@ if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
 }
 
 $userID = (int)($_SESSION['UserID'] ?? 0);
-$username = $_SESSION['username'] ?? 'Siswa Skaju';
+$username = $_SESSION['username'] ?? 'User';
 $siswaNama = $username;
+$adminNama = $username;
 $activePage = 'pengaturan';
 
 $pesanInfo = '';
 $jenisPesan = '';
 
-// PROSES SUBMIT: INFORMASI AKUN
+// PROSES SUBMIT: INFORMASI AKUN (DIBEDAKAN ADMIN VS SISWA)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['simpan_info'])) {
     $namaLengkap = trim($_POST['nama_lengkap'] ?? '');
     $email = trim($_POST['email'] ?? '');
-    $nis = trim($_POST['nis'] ?? '');
-    $kelas = trim($_POST['kelas'] ?? '');
 
-    $stmtUp = mysqli_prepare($conn, "UPDATE user SET nama = ?, email = ?, nis = ?, kelas = ? WHERE UserID = ?");
-    if ($stmtUp) {
-        mysqli_stmt_bind_param($stmtUp, "ssssi", $namaLengkap, $email, $nis, $kelas, $userID);
-        if (mysqli_stmt_execute($stmtUp)) {
-            $_SESSION['kelas'] = $kelas;
-            $pesanInfo = 'Informasi akun berhasil diperbarui!';
-            $jenisPesan = 'sukses';
-        } else {
-            $pesanInfo = 'Gagal menyimpan perubahan informasi akun.';
-            $jenisPesan = 'error';
+    if ($role === 'admin') {
+        $nip = trim($_POST['nis'] ?? ''); // Untuk admin dipakai sebagai NIP / ID Petugas
+        $stmtUp = mysqli_prepare($conn, "UPDATE user SET nama = ?, email = ?, nis = ? WHERE UserID = ?");
+        if ($stmtUp) {
+            mysqli_stmt_bind_param($stmtUp, "sssi", $namaLengkap, $email, $nip, $userID);
+            if (mysqli_stmt_execute($stmtUp)) {
+                $pesanInfo = 'Informasi akun admin berhasil diperbarui!';
+                $jenisPesan = 'sukses';
+            } else {
+                $pesanInfo = 'Gagal menyimpan perubahan informasi admin.';
+                $jenisPesan = 'error';
+            }
+            mysqli_stmt_close($stmtUp);
         }
-        mysqli_stmt_close($stmtUp);
+    } else {
+        $nis = trim($_POST['nis'] ?? '');
+        $kelas = trim($_POST['kelas'] ?? '');
+        $stmtUp = mysqli_prepare($conn, "UPDATE user SET nama = ?, email = ?, nis = ?, kelas = ? WHERE UserID = ?");
+        if ($stmtUp) {
+            mysqli_stmt_bind_param($stmtUp, "ssssi", $namaLengkap, $email, $nis, $kelas, $userID);
+            if (mysqli_stmt_execute($stmtUp)) {
+                $_SESSION['kelas'] = $kelas;
+                $pesanInfo = 'Informasi akun berhasil diperbarui!';
+                $jenisPesan = 'sukses';
+            } else {
+                $pesanInfo = 'Gagal menyimpan perubahan informasi akun.';
+                $jenisPesan = 'error';
+            }
+            mysqli_stmt_close($stmtUp);
+        }
     }
 }
 
@@ -153,7 +170,7 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pengaturan Akun | Perpustakaan Skaju</title>
+    <title>Pengaturan Akun | <?= $role === 'admin' ? 'Admin ' : ''; ?>Perpustakaan Skaju</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -212,6 +229,7 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
             width: 100%;
             padding: 36px 16px;
             flex: 1;
+            box-sizing: border-box;
         }
 
         .settings-card {
@@ -222,7 +240,6 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
             margin-bottom: 24px;
         }
 
-        /* Teks aksen kuning di Dark Mode */
         html.dark .text-kuning,
         html.dark-mode .text-kuning,
         html.dark .footer-navy-heading,
@@ -317,17 +334,24 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
 </head>
 <body>
 
-    <?php require __DIR__ . '/Navbar-siswa.php'; ?>
+    <!-- PEMILIHAN NAVBAR SESUAI STATUS ROLE LOGIN -->
+    <?php 
+    if ($role === 'admin') {
+        require __DIR__ . '/Navbar-admin.php';
+    } else {
+        require __DIR__ . '/Navbar-siswa.php';
+    }
+    ?>
 
     <main id="atas" class="settings-container">
 
         <!-- HEADER PENGATURAN -->
         <div style="margin-bottom: 24px;">
             <h1 class="text-kuning" style="font-family: var(--font-display); font-size: 26px; font-weight: 800; margin: 0 0 6px;">
-                Pengaturan Akun
+                Pengaturan Akun <?= $role === 'admin' ? 'Administrator' : ''; ?>
             </h1>
             <p style="color: var(--muted); font-size: 13px; margin: 0;">
-                Kelola informasi, password, dan foto profil akun kamu.
+                <?= $role === 'admin' ? 'Kelola identitas pengelola sistem, keamanan password, dan foto profil admin.' : 'Kelola informasi pribadi, password, dan foto profil akun siswa kamu.'; ?>
             </p>
         </div>
 
@@ -348,13 +372,13 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
             <div>
                 <h3 style="margin: 0 0 3px; font-size: 16px; font-weight: 800;"><?= htmlspecialchars($namaLengkap); ?></h3>
                 <p style="margin: 0 0 6px; font-size: 12px; color: var(--muted);">@<?= htmlspecialchars($username); ?></p>
-                <span style="display: inline-block; padding: 2px 10px; background: rgba(37, 99, 235, 0.12); color: #2563EB; font-size: 10px; font-weight: 700; border-radius: 999px; text-transform: uppercase;">
-                    <?= htmlspecialchars($role); ?>
+                <span style="display: inline-block; padding: 2px 10px; background: <?= $role === 'admin' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(37, 99, 235, 0.12)'; ?>; color: <?= $role === 'admin' ? '#D97706' : '#2563EB'; ?>; font-size: 10px; font-weight: 700; border-radius: 999px; text-transform: uppercase;">
+                    <?= $role === 'admin' ? 'ADMINISTRATOR' : 'SISWA PERPUSTAKAAN'; ?>
                 </span>
             </div>
         </div>
 
-        <!-- SEKSI 1: INFORMASI AKUN -->
+        <!-- SEKSI 1: INFORMASI AKUN (FORM ADAPTIF ADMIN VS SISWA) -->
         <div class="settings-card">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 18px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -368,7 +392,7 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
                 <div class="form-group">
                     <label>Username</label>
                     <input type="text" class="form-control" value="<?= htmlspecialchars($username); ?>" readonly disabled>
-                    <small style="color: var(--muted); font-size: 11px; margin-top: 4px; display: block;">Username tidak dapat diubah.</small>
+                    <small style="color: var(--muted); font-size: 11px; margin-top: 4px; display: block;">Username bersifat permanen.</small>
                 </div>
 
                 <div class="form-group">
@@ -376,19 +400,26 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
                     <input type="text" name="nama_lengkap" class="form-control" value="<?= htmlspecialchars($namaLengkap); ?>" required>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                <?php if ($role === 'admin'): ?>
                     <div class="form-group">
-                        <label>NIS</label>
-                        <input type="text" name="nis" class="form-control" value="<?= htmlspecialchars($nisUser); ?>" placeholder="Contoh: 12345">
+                        <label>NIP / NIS Petugas</label>
+                        <input type="text" name="nis" class="form-control" value="<?= htmlspecialchars($nisUser); ?>" placeholder="Contoh: ADM-01 atau NIP">
                     </div>
-                    <div class="form-group">
-                        <label>Kelas</label>
-                        <input type="text" name="kelas" class="form-control" value="<?= htmlspecialchars($kelasUser); ?>" placeholder="Contoh: XI RPL 1">
+                <?php else: ?>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                        <div class="form-group">
+                            <label>NIS</label>
+                            <input type="text" name="nis" class="form-control" value="<?= htmlspecialchars($nisUser); ?>" placeholder="Contoh: 12345">
+                        </div>
+                        <div class="form-group">
+                            <label>Kelas</label>
+                            <input type="text" name="kelas" class="form-control" value="<?= htmlspecialchars($kelasUser); ?>" placeholder="Contoh: XI RPL 1">
+                        </div>
                     </div>
-                </div>
+                <?php endif; ?>
 
                 <div class="form-group">
-                    <label>Email</label>
+                    <label>Email Akun</label>
                     <input type="email" name="email" class="form-control" value="<?= htmlspecialchars($emailUser); ?>" required>
                 </div>
 
@@ -411,7 +442,6 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
                 <div class="form-group">
                     <label>Password Baru</label>
                     <input type="password" name="password_baru" class="form-control" placeholder="Masukkan password baru" required>
-                    <small style="color: var(--muted); font-size: 11px; margin-top: 4px; display: block;">Kosongkan jika tidak ingin mengubah password.</small>
                 </div>
 
                 <button type="submit" name="simpan_password" class="btn-submit-dark">Ubah Password</button>
@@ -432,7 +462,7 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
 
             <form action="" method="POST" enctype="multipart/form-data">
                 <div class="form-group">
-                    <label>Pilih Foto</label>
+                    <label>Pilih File Foto</label>
                     <input type="file" name="foto_profil" class="form-control" accept=".jpg,.jpeg,.png,.webp" required>
                     <small style="color: var(--muted); font-size: 11px; margin-top: 4px; display: block;">JPG, PNG, atau WebP. Maksimal 2 MB.</small>
                 </div>
@@ -457,10 +487,10 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
 
     </main>
 
-    <!-- FOOTER NAVY LENGKAP 3 KOLOM SESUAI FOTO -->
+    <!-- FOOTER NAVY LENGKAP 3 KOLOM SESUAI ROLE -->
     <footer class="site-footer site-footer-navy">
         <div class="container footer-navy-grid">
-            <!-- Kolom 1: Profil Sekolah & Operasional -->
+            <!-- Kolom 1: Profil Sekolah -->
             <div>
                 <a href="#atas" class="footer-navy-brand">
                     <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
@@ -497,7 +527,7 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
                         <span>Verifikasi dengan kartu pelajar</span>
                     </li>
                     <li>
-                        <a href="kunjungan-siswa.php" class="footer-navy-link">Jadwal kunjungan kelas</a>
+                        <a href="<?= $role === 'admin' ? 'admin-kunjungan.php' : 'kunjungan-siswa.php'; ?>" class="footer-navy-link">Jadwal kunjungan kelas</a>
                     </li>
                     <li>
                         <a href="pilihan.php" class="footer-navy-link">Pilihan pustakawan</a>
@@ -525,7 +555,6 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
             </nav>
         </div>
 
-        <!-- Baris Bawah Copyright -->
         <div class="container footer-navy-bottom">
             <div>
                 <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
@@ -535,6 +564,7 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
         </div>
     </footer>
 
+    <!-- SCRIPT TEMA: TOGGLE DARK / LIGHT MODE -->
     <script>
         function updateThemeIcons(isDark) {
             const sunIcon = document.getElementById('sunIcon');
