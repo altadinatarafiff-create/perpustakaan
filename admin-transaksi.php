@@ -3,23 +3,16 @@ session_start();
 require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/helper_notif.php';
 
-// Proses aksi persetujuan admin (Kunjungan / Peminjaman)
+// Cek Login Admin
+$roleAdmin = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
+if (!isset($_SESSION['login']) || $_SESSION['login'] !== true || $roleAdmin !== 'admin') {
+    header("Location: login.php");
+    exit;
+}
+
+// Proses aksi persetujuan admin (Peminjaman)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
-    
-    if ($action === 'kunjungan') {
-        $kunjunganID = (int)($_POST['kunjungan_id'] ?? 0);
-        $statusBuku = $_POST['status_kunjungan'] ?? 'Disetujui';
-
-        if ($kunjunganID > 0) {
-            $stmt = $conn->prepare("UPDATE kunjungan SET status = ? WHERE KunjunganID = ?");
-            $stmt->bind_param("si", $statusBuku, $kunjunganID);
-            $stmt->execute();
-            $stmt->close();
-            header("Location: admin-transaksi.php");
-            exit;
-        }
-    }
 
     // Persetujuan peminjaman buku oleh admin
     if ($action === 'peminjaman') {
@@ -116,20 +109,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $username = $_SESSION['username'] ?? 'Admin Skaju';
 
-// Hitung data kunjungan menunggu
-$kunjunganMenunggu = 0;
-$resKunjung = mysqli_query($conn, "SELECT COUNT(*) as total FROM kunjungan WHERE status = 'Menunggu'");
-if ($resKunjung) {
-    $kunjunganMenunggu = (int)mysqli_fetch_assoc($resKunjung)['total'];
-}
-
-// Ambil daftar kunjungan
-$kunjunganList = [];
-$resKList = mysqli_query($conn, "SELECT k.*, u.nama as nama_user FROM kunjungan k JOIN user u ON k.UserID = u.UserID ORDER BY k.KunjunganID DESC");
-if ($resKList) {
-    while ($row = mysqli_fetch_assoc($resKList)) {
-        $kunjunganList[] = $row;
-    }
+// Hitung peminjaman yang menunggu konfirmasi
+$peminjamanMenunggu = 0;
+$resKonfirm = mysqli_query($conn, "SELECT COUNT(*) as total FROM peminjaman WHERE status_peminjaman = 'pending'");
+if ($resKonfirm) {
+    $peminjamanMenunggu = (int)mysqli_fetch_assoc($resKonfirm)['total'];
 }
 
 // Ambil daftar transaksi peminjaman
@@ -404,19 +388,10 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
         <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap:wrap; gap:16px;">
             <div>
                 <h1 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">Kelola Transaksi & Persetujuan</h1>
-                <p style="color: var(--muted); font-size: 13px; margin-top: 4px;">Persetujuan kunjungan perpustakaan dan peminjaman buku siswa.</p>
+                <p style="color: var(--muted); font-size: 13px; margin-top: 4px;">Persetujuan peminjaman dan pengembalian buku siswa. Untuk persetujuan kunjungan, buka menu Kunjungan.</p>
             </div>
             <div style="background: var(--card-bg); border: 1px solid var(--line); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #d97706;">
-                Menunggu Konfirmasi: <?= $kunjunganMenunggu; ?>
-            </div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 24px;">
-            <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); position:relative; overflow:hidden;">
-                <div style="position:absolute; top:0; left:0; width:4px; height:100%; background:#d97706;"></div>
-                <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Persetujuan Kunjungan</div>
-                <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 10px; color: #d97706;"><?= $kunjunganMenunggu; ?></div>
-                <div style="font-size: 12px; color: var(--muted); margin-top: 6px;">Menunggu konfirmasi admin</div>
+                Menunggu Konfirmasi: <?= $peminjamanMenunggu; ?>
             </div>
         </div>
 
@@ -450,53 +425,6 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
                 </div>
 
                 <div style="text-align: center; font-size: 12px; font-weight: 600; color: var(--muted);"><?= $litKembali; ?> dari <?= $litTotal; ?> transaksi selesai</div>
-            </div>
-        </div>
-
-        <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 28px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
-            <h3 style="font-family: var(--font-display); font-size: 17px; font-weight: 700; margin-bottom: 16px;">Daftar Persetujuan Kunjungan Kelas</h3>
-
-            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
-                <table class="data">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Anggota</th>
-                            <th>Keperluan / Tanggal</th>
-                            <th>Status</th>
-                            <th style="text-align: center;">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if (empty($kunjunganList)): ?>
-                        <tr>
-                            <td colspan="5" style="text-align: center; padding: 20px; color: var(--muted);">Belum ada permohonan kunjungan.</td>
-                        </tr>
-                        <?php else: ?>
-                            <?php foreach ($kunjunganList as $knj): ?>
-                            <tr>
-                                <td><strong>KNJ-0<?= $knj['KunjunganID']; ?></strong></td>
-                                <td><?= htmlspecialchars($knj['nama_user']); ?></td>
-                                <td><?= htmlspecialchars($knj['keperluan'] ?? 'Kunjungan Perpustakaan'); ?> (<?= htmlspecialchars($knj['tgl_kunjungan'] ?? date('Y-m-d')); ?>)</td>
-                                <td>
-                                    <?php $statusK = strtolower($knj['status'] ?? 'Menunggu'); ?>
-                                    <span class="badge-status badge-<?= $statusK === 'disetujui' ? 'disetujui' : 'menunggu'; ?>">
-                                        <?= ucfirst($statusK); ?>
-                                    </span>
-                                </td>
-                                <td style="text-align: center; white-space: nowrap;">
-                                    <form action="" method="POST" style="display:inline;">
-                                        <input type="hidden" name="action" value="kunjungan">
-                                        <input type="hidden" name="kunjungan_id" value="<?= $knj['KunjunganID']; ?>">
-                                        <input type="hidden" name="status_kunjungan" value="Disetujui">
-                                        <button type="submit" style="padding: 6px 12px; background: #dcfce7; color: #166534; border: none; border-radius: 6px; font-weight: 600; font-size: 11px; cursor: pointer;">Setujui</button>
-                                    </form>
-                                </td>
-                            </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
             </div>
         </div>
 

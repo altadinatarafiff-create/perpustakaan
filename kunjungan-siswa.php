@@ -570,6 +570,12 @@ foreach ($dataKunjungan as $kunjungan) {
                                         <div style="font-size:11px; color:var(--muted); margin-top:2px;">
                                             Tanggal: <?= htmlspecialchars($tglRencana, ENT_QUOTES, 'UTF-8'); ?>
                                         </div>
+                                        <?php $catatanKunjungan = trim((string)($kunjungan['catatan'] ?? '')); ?>
+                                        <?php if ($catatanKunjungan !== ''): ?>
+                                            <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+                                                Catatan admin: <?= htmlspecialchars($catatanKunjungan, ENT_QUOTES, 'UTF-8'); ?>
+                                            </div>
+                                        <?php endif; ?>
                                     </td>
                                     <td>
                                         <span class="status <?= htmlspecialchars($statusClass, ENT_QUOTES, 'UTF-8'); ?>">
