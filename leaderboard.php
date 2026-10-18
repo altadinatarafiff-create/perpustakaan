@@ -20,7 +20,7 @@ if (!function_exists('skaju_leaderboard_aman')) {
     }
 }
 
-// 1. Ambil data peringkat seluruh siswa (Role siswa saja)
+// 1. Ambil data peringkat seluruh siswa (Menggunakan kolom role)
 $sqlLeaderboard = "
     SELECT 
         u.UserID,
@@ -30,7 +30,7 @@ $sqlLeaderboard = "
         COUNT(CASE WHEN p.status_peminjaman = 'kembali' THEN 1 END) AS total_baca
     FROM user u
     LEFT JOIN peminjaman p ON u.UserID = p.UserID
-    WHERE LOWER(COALESCE(u.role, u.level, 'siswa')) = 'siswa'
+    WHERE LOWER(u.role) = 'siswa'
     GROUP BY u.UserID, u.nama, u.kelas, u.poin
     ORDER BY total_poin DESC, total_baca DESC, u.nama ASC
 ";
