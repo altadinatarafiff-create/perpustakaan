@@ -22,11 +22,6 @@ $pecahNamaAdmin = explode(' ', trim($adminNama));
 $namaPanggilanAdmin = $pecahNamaAdmin[0];
 $namaTampilAdmin = (count($pecahNamaAdmin) > 1) ? $namaPanggilanAdmin . '...' : $namaPanggilanAdmin;
 
-// Foto profil untuk tombol akun (fallback ke huruf depan)
-$sessUserId = (int)($_SESSION['UserID'] ?? 0);
-$fotoProfilAdmin = ambilFotoProfil($conn, $sessUserId);
-$punyaFotoAdmin = $fotoProfilAdmin !== '' && file_exists(__DIR__ . '/' . $fotoProfilAdmin);
-
 // Hitung notifikasi belum dibaca untuk admin (UserID = 0)
 $jmlNotifAdmin = hitungNotifBelumDibaca($conn, 0, 'admin');
 
@@ -68,7 +63,7 @@ function skaju_admin_aktif($nama, $aktif)
             </span>
         </a>
 
-        <!-- MENU UTAMA ADMIN -->
+        <!-- MENU UTAMA ADMIN SESUAI KATA BARU -->
         <nav class="main-nav" aria-label="Navigasi admin">
             <a href="dashboard_admin.php"<?= skaju_admin_aktif('dashboard', $activePage); ?>>Dashboard</a>
             <a href="admin-buku.php"<?= skaju_admin_aktif('buku', $activePage); ?>>Kelola Buku</a>
@@ -96,7 +91,7 @@ function skaju_admin_aktif($nama, $aktif)
                 <?php endif; ?>
             </a>
 
-            <!-- DROPDOWN PROFIL -->
+            <!-- DROPDOWN PROFIL ADMIN -->
             <div class="profile-wrap" style="position: relative;">
                 <button
                     type="button"
@@ -106,13 +101,9 @@ function skaju_admin_aktif($nama, $aktif)
                     aria-haspopup="true"
                     style="display: flex; align-items: center; gap: 8px; background: transparent; border: 0; cursor: pointer; padding: 0;"
                 >
-                    <?php if ($punyaFotoAdmin): ?>
-                        <img class="profile-letter" src="<?= skaju_admin_aman($fotoProfilAdmin); ?>" alt="Foto profil" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; display: block; flex-shrink: 0;">
-                    <?php else: ?>
-                        <span class="profile-letter" style="width: 38px; height: 38px; border-radius: 50%; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;">
-                            <?= skaju_admin_aman($adminHuruf); ?>
-                        </span>
-                    <?php endif; ?>
+                    <span class="profile-letter" style="width: 38px; height: 38px; border-radius: 50%; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;">
+                        <?= skaju_admin_aman($adminHuruf); ?>
+                    </span>
                     <span class="profile-name" style="font-size: 13px; font-weight: 600; color: #2563eb; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                         <?= skaju_admin_aman($namaTampilAdmin); ?>
                     </span>
@@ -125,13 +116,9 @@ function skaju_admin_aktif($nama, $aktif)
                     
                     <div class="profile-menu-inner" style="padding: 10px; border-bottom: 1px solid #dbe5f0;">
                         <div class="profile-menu-header" style="display: flex; align-items: center; gap: 10px;">
-                            <?php if ($punyaFotoAdmin): ?>
-                                <img class="profile-letter" src="<?= skaju_admin_aman($fotoProfilAdmin); ?>" alt="Foto profil" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; display: block; flex-shrink: 0;">
-                            <?php else: ?>
-                                <span class="profile-letter" style="width: 36px; height: 36px; font-size: 14px; display: flex; align-items: center; justify-content: center; background: #2563eb; color: white; border-radius: 50%; font-weight: bold; flex-shrink: 0;">
-                                    <?= skaju_admin_aman($adminHuruf); ?>
-                                </span>
-                            <?php endif; ?>
+                            <span class="profile-letter" style="width: 36px; height: 36px; font-size: 14px; display: flex; align-items: center; justify-content: center; background: #2563eb; color: white; border-radius: 50%; font-weight: bold; flex-shrink: 0;">
+                                <?= skaju_admin_aman($adminHuruf); ?>
+                            </span>
                             <div style="overflow: hidden;">
                                 <span class="profile-name1" style="font-size: 13px; font-weight: bold; color: #2563eb; display: block; overflow-wrap: break-word; line-height: 1.3;">
                                     <?= skaju_admin_aman($adminNama); ?>
@@ -144,17 +131,38 @@ function skaju_admin_aktif($nama, $aktif)
                     </div>
 
                     <div style="padding: 6px 0 0;">
+                        <!-- PROFILE -->
+                        <a href="profil.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                            <span>Profile</span>
+                        </a>
+
+                        <!-- DASHBOARD -->
                         <a href="dashboard_admin.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                             <span>Dashboard</span>
                         </a>
 
+                        <!-- LEADERBOARD (MODE PEMANTAU) -->
+                        <a href="leaderboard.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                                <path d="M4 22h16"></path>
+                                <path d="M10 14.66V17c0 .55-.45 1-1 1H7"></path>
+                                <path d="M14 14.66V17c0 .55.45 1 1 1h2"></path>
+                                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                            </svg>
+                            <span>Leaderboard</span>
+                        </a>
+
+                        <!-- PENGATURAN -->
                         <a href="pengaturan.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <circle cx="12" cy="12" r="3"></circle>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"></path>
                             </svg>
-                            <span>Pengaturan Akun</span>
+                            <span>Pengaturan</span>
                         </a>
 
                         <hr style="border: 0; border-top: 1px solid #dbe5f0; margin: 6px 0;">
@@ -167,7 +175,7 @@ function skaju_admin_aktif($nama, $aktif)
                 </div>
             </div>
 
-            <!-- TOMBOL DARK MODE -->
+            <!-- TOMBOL DARK MODE NAVBAR -->
             <button
                 id="themeToggle"
                 type="button"
@@ -209,15 +217,17 @@ function skaju_admin_aktif($nama, $aktif)
             <a href="admin-transaksi.php">Sirkulasi</a>
             <a href="admin-kunjungan.php">Kunjungan</a>
             <a href="admin-pengguna.php">Data Siswa</a>
+            <a href="leaderboard.php">Leaderboard</a>
             <a href="notifikasi-admin.php">Notifikasi (<?= $jmlNotifAdmin; ?>)</a>
-            <a href="pengaturan.php">Pengaturan Akun</a>
+            <a href="profil.php">Profile</a>
+            <a href="pengaturan.php">Pengaturan</a>
             <a href="logout.php" style="color: #dc2626;">Keluar</a>
         </nav>
     </div>
 </header>
 
 <style>
-/* DARK MODE NAVBAR ADMIN */
+/* SAAT DARK MODE AKTIF */
 html.dark .site-header,
 html.dark-mode .site-header {
     background: rgba(15, 23, 42, 0.96) !important;
