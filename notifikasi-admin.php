@@ -45,7 +45,7 @@ function aman($data) {
 }
 ?>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -73,34 +73,46 @@ function aman($data) {
 
     <style>
         :root {
-            --bg-body: #f0f6ff;
+            --bg-body: #FFFDF7;
             --card-bg: #FFFFFF;
-            --ink: #0F172A;
+            --ink: #17233C;
             --muted: #64748B;
-            --line: #DBEAFE;
+            --line: #E2E8F0;
             --primary: #2563EB;
-            --yellow-accent: #FACC15;
+            --gold: #F59E0B;
+            --font-body: 'Inter', sans-serif;
+            --font-display: 'Plus Jakarta Sans', sans-serif;
         }
 
         html.dark, html.dark-mode {
-            --bg-body: #0F172A;
-            --card-bg: #1E293B;
+            --bg-body: #0B132B;
+            --card-bg: #14233C;
             --ink: #F1F5F9;
             --muted: #94A3B8;
-            --line: #334155;
+            --line: #1E3A5F;
             --primary: #38BDF8;
-            --yellow-accent: #FACC15;
+            --gold: #FBBF24;
         }
 
         body {
             margin: 0;
             background: var(--bg-body) !important;
             color: var(--ink) !important;
-            font-family: 'Inter', sans-serif;
+            font-family: var(--font-body);
             transition: background-color 0.3s ease, color 0.3s ease;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+        }
+
+        /* WARNA KUNING EMAS DI DARK MODE */
+        html.dark .notif-title,
+        html.dark-mode .notif-title,
+        html.dark .footer-navy-heading,
+        html.dark-mode .footer-navy-heading,
+        html.dark .text-kuning,
+        html.dark-mode .text-kuning {
+            color: #FBBF24 !important;
         }
 
         .notif-container {
@@ -126,7 +138,7 @@ function aman($data) {
             border: 1px solid var(--line);
             border-radius: 18px;
             padding: 24px;
-            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
         }
 
         .notif-item {
@@ -217,11 +229,11 @@ function aman($data) {
     require __DIR__ . '/Navbar-admin.php'; 
     ?>
 
-    <main class="notif-container">
+    <main class="notif-container" id="atas">
         
         <div class="notif-header">
             <div>
-                <h1 style="font-family:'Plus Jakarta Sans', sans-serif; font-size:24px; font-weight:800; margin:0 0 6px;">
+                <h1 class="notif-title" style="font-family: var(--font-display); font-size:24px; font-weight:800; margin:0 0 6px;">
                     Pemberitahuan Sistem & Sirkulasi
                 </h1>
                 <p style="font-size:13px; color:var(--muted); margin:0;">
@@ -229,7 +241,7 @@ function aman($data) {
                 </p>
             </div>
 
-            <div style="display:flex; align-items:center; gap:12px;">
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                 <a href="admin-transaksi.php" style="padding:8px 14px; background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; font-size:12px; font-weight:700; border-radius:10px; text-decoration:none;">
                     Buka Halaman Transaksi
                 </a>
@@ -302,9 +314,76 @@ function aman($data) {
 
     </main>
 
-    <!-- FOOTER NAVY ADMIN -->
-    <footer class="site-footer site-footer-navy" style="padding-top:40px;">
-        <div class="container footer-navy-bottom" style="margin-top:20px; padding:20px 0;">
+    <!-- FOOTER NAVY LENGKAP 3 KOLOM SESUAI FOTO -->
+    <footer class="site-footer site-footer-navy">
+        <div class="container footer-navy-grid">
+            <!-- Kolom 1: Profil Sekolah & Jam Operasional -->
+            <div>
+                <a href="#atas" class="footer-navy-brand">
+                    <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
+                    <span>
+                        <span class="footer-navy-name">Perpustakaan Skaju</span>
+                        <span class="footer-navy-sub">SMK NEGERI 7 BATAM</span>
+                    </span>
+                </a>
+                <p class="footer-navy-desc">
+                    Perpustakaan digital sekolah untuk menemukan koleksi buku, informasi, dan kegiatan literasi.
+                </p>
+                <ul class="footer-navy-list">
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
+                    </li>
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Kolom 2: Layanan -->
+            <nav aria-label="Layanan perpustakaan">
+                <h2 class="footer-navy-heading">LAYANAN</h2>
+                <ul class="footer-navy-list">
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span>Maksimal 3 buku selama 7 hari</span>
+                    </li>
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span>Verifikasi dengan kartu pelajar</span>
+                    </li>
+                    <li>
+                        <a href="admin-kunjungan.php" class="footer-navy-link">Jadwal kunjungan kelas</a>
+                    </li>
+                    <li>
+                        <a href="pilihan.php" class="footer-navy-link">Pilihan pustakawan</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Kolom 3: Tautan -->
+            <nav aria-label="Tautan cepat">
+                <h2 class="footer-navy-heading">TAUTAN</h2>
+                <ul class="footer-navy-list">
+                    <li>
+                        <a href="katalog.php#baru" class="footer-navy-link">Buku baru per rak</a>
+                    </li>
+                    <li>
+                        <a href="katalog.php" class="footer-navy-link">Katalog buku</a>
+                    </li>
+                    <li>
+                        <a href="daftar.php" class="footer-navy-link">Daftar akun</a>
+                    </li>
+                    <li>
+                        <a href="login.php" class="footer-navy-link">Login siswa dan admin</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Baris Bawah Copyright & Tombol Kembali ke Atas -->
+        <div class="container footer-navy-bottom">
             <div>
                 <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
                 <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
