@@ -304,7 +304,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style-skaju-murni.css">
 
     <script>
@@ -384,16 +384,45 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
             color: var(--ink) !important;
         }
 
+        /* GRID STATISTIK: PASTI 4 KOLOM DALAM SATU BARIS */
+        .stats-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            width: 100%;
+            margin-bottom: 24px;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 992px) {
+            .stats-grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .stats-grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+
         .stat-card, .card-table {
             background: var(--card-bg) !important;
             border-color: var(--line) !important;
             color: var(--ink) !important;
+            width: 100%;
+            box-sizing: border-box;
         }
 
         .stat-card:hover {
             transform: translateY(-2px);
             border-color: #93C5FD !important;
             box-shadow: 0 12px 28px -8px rgba(23, 35, 60, 0.12) !important;
+        }
+
+        table.data {
+            width: 100%;
+            border-collapse: collapse;
         }
 
         table.data th {
@@ -558,7 +587,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
     ?>
 
     <!-- CONTENT -->
-    <main id="atas" class="container" style="flex:1; padding: 32px 16px;">
+    <main id="atas" class="container" style="flex:1; width:100%; max-width:1200px; margin:0 auto; padding: 32px 16px; box-sizing:border-box;">
         
         <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap:wrap; gap:16px;">
             <div>
@@ -578,15 +607,8 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
             </div>
         </div>
 
-        <!-- STATS CARDS -->
-        <?php if ($pendingAcc > 0): ?>
-        <div style="margin-bottom:20px; padding:14px 18px; border-radius:14px; background:#fffbeb; border:1px solid #fde047; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-            <div style="font-size:13px; font-weight:700; color:#854d0e;">Ada <?= $pendingAcc; ?> pendaftar menunggu persetujuan (ACC) admin.</div>
-            <a href="admin-pengguna.php?filter=pending" style="min-height:38px; display:inline-flex; align-items:center; font-size:12px; font-weight:800; color:#854d0e; background:#fde047; padding:8px 14px; border-radius:8px; text-decoration:none;">Buka Persetujuan</a>
-        </div>
-        <?php endif; ?>
-        
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 28px;">
+        <!-- STATS CARDS: PERSIS 4 KOTAK SEJAJAR DALAM SATU BARIS -->
+        <div class="stats-grid-4">
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 22px; border-top: 3px solid #2563eb !important;">
                 <div style="font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase;">Total Buku</div>
                 <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 8px; color: #2563eb;"><?= $totalBuku; ?></div>
@@ -618,14 +640,14 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
         </div>
         <?php endif; ?>
 
-        <!-- TABEL TRANSAKSI TERAKHIR -->
-        <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 28px;">
+        <!-- TABEL TRANSAKSI TERAKHIR (LEBAR SEJAJAR PERSIS DENGAN KOTAK DI ATASNYA) -->
+        <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
                 <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 800; margin: 0;">Transaksi Terakhir</h3>
                 <a href="admin-transaksi.php" style="font-size: 12px; font-weight: 700; color: #2563eb; text-decoration: none;">Kelola Transaksi &rarr;</a>
             </div>
 
-            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 14px;">
+            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; width:100%;">
                 <table class="data">
                     <thead>
                         <tr>
@@ -661,8 +683,8 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
             </div>
         </div>
 
-        <!-- DAFTAR ADMIN -->
-        <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 28px;">
+        <!-- DAFTAR ADMIN (LEBAR SEJAJAR PERSIS DENGAN KOTAK DI ATASNYA) -->
+        <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap:12px; flex-wrap:wrap;">
                 <div>
                     <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 800; margin: 0;">Daftar Admin</h3>
@@ -671,7 +693,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
                 <button type="button" class="btn-primary" onclick="bukaModalAdmin()">+ Tambah Admin</button>
             </div>
 
-            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 14px;">
+            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; width:100%;">
                 <table class="data">
                     <thead>
                         <tr>
@@ -732,8 +754,8 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
             <p class="form-note">Admin baru bisa langsung masuk lewat halaman login. Kick menghapus permanen, ban mengunci login.</p>
         </div>
 
-        <!-- PILIHAN PUSTAKAWAN -->
-        <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 28px;">
+        <!-- PILIHAN PUSTAKAWAN (LEBAR SEJAJAR PERSIS DENGAN KOTAK DI ATASNYA) -->
+        <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap:12px; flex-wrap:wrap;">
                 <div>
                     <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 800; margin: 0;">Pilihan Pustakawan</h3>
@@ -764,7 +786,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
                 <div><button type="submit" class="btn-primary">Simpan Teks</button></div>
             </form>
 
-            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; margin-bottom:16px;">
+            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; margin-bottom:16px; width:100%;">
                 <table class="data">
                     <thead><tr><th>Buku</th><th>Penulis</th><th>Rating</th><th>Stok</th><th>Aksi</th></tr></thead>
                     <tbody>
