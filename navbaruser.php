@@ -18,12 +18,12 @@ $sessUserId = (int)($_SESSION['UserID'] ?? 0);
 $navUsername = $username ?? $_SESSION['username'] ?? ($navRole === 'admin' ? 'Admin' : 'Pengunjung');
 $navHuruf = $hurufProfil ?? strtoupper(substr((string)$navUsername, 0, 1));
 
-// Tautan Dashboard dan Profil yang benar
+// Tautan Dashboard dan Profil
 $navDashboard = ($navRole === 'admin') ? 'dashboard_admin.php' : 'dashboard_siswa.php';
 $navProfile = 'profil.php';
 
-// Ambil data Poin dan Peringkat Siswa sinkron dengan Leaderboard
-$poinUser = 3;
+// Ambil data Poin dan Peringkat Siswa (hanya jika siswa)
+$poinUser = 0;
 $rankUser = '-';
 if ($sessUserId > 0 && $navRole === 'siswa') {
     $dataRank = ambilPeringkatDanPoinSiswa($conn, $sessUserId);
@@ -31,7 +31,7 @@ if ($sessUserId > 0 && $navRole === 'siswa') {
     $rankUser = $dataRank['rank'];
 }
 
-// Nama panggilan untuk tombol profil
+// Format nama panggilan
 $pecahNama = explode(' ', trim($navUsername));
 $namaPanggilan = $pecahNama[0];
 if (count($pecahNama) > 1) {
@@ -84,7 +84,6 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
         </nav>
 
         <div class="header-actions" style="display: flex; align-items: center; gap: 10px;">
-            <!-- TOMBOL BUKU DENGAN ICON PENCARIAN -->
             <a href="katalog.php" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; height: 38px; min-height: 38px; border-radius: 10px; font-size: 13px;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="11" cy="11" r="8"></circle>
@@ -93,7 +92,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
                 <span>Buku</span>
             </a>
 
-            <!-- ICON NOTIFIKASI LONCENG SVG -->
+            <!-- ICON NOTIFIKASI -->
             <a
                 href="<?= $linkNotifikasi; ?>"
                 class="notif-btn"
@@ -148,7 +147,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
                             </div>
                         </div>
 
-                        <!-- BADGE PERINGKAT & POIN TANPA EMOJI -->
+                        <!-- BADGE PERINGKAT & POIN KHUSUS SISWA -->
                         <?php if ($navRole === 'siswa'): ?>
                         <div style="display: flex; gap: 6px; margin-top: 10px;">
                             <span style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #D97706; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
@@ -173,19 +172,20 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
                     </div>
 
                     <div style="padding: 6px 0 0;">
-                        <!-- ITEM PROFILE MENGARAH KE profil.php -->
+                        <!-- PROFILE -->
                         <a href="profil.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                             <span>Profile</span>
                         </a>
 
-                        <!-- ITEM DASHBOARD MENGARAH KE dashboard_siswa.php / dashboard_admin.php -->
+                        <!-- DASHBOARD -->
                         <a href="<?= skaju_nav_aman($navDashboard); ?>" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                             <span>Dashboard</span>
                         </a>
 
-                        <!-- MENU LEADERBOARD -->
+                        <!-- LEADERBOARD HANYA UNTUK SISWA -->
+                        <?php if ($navRole === 'siswa'): ?>
                         <a href="leaderboard.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
@@ -197,6 +197,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
                             </svg>
                             <span>Leaderboard</span>
                         </a>
+                        <?php endif; ?>
 
                         <a href="katalog.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
@@ -262,7 +263,9 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
             <a href="#pilihan">Pilihan Pustakawan</a>
             <a href="#baru">Buku Baru</a>
             <a href="#kunjungan">Kunjungan</a>
-            <a href="leaderboard.php">Leaderboard</a>
+            <?php if ($navRole === 'siswa'): ?>
+                <a href="leaderboard.php">Leaderboard</a>
+            <?php endif; ?>
             <a href="<?= $linkNotifikasi; ?>">Notifikasi (<?= $jmlNotifUser; ?>)</a>
             <a href="profil.php">Profile</a>
             <a href="<?= skaju_nav_aman($navDashboard); ?>">Dashboard</a>
@@ -273,7 +276,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
 </header>
 
 <style>
-/* SAAT DARK MODE AKTIF */
+/* DARK MODE NAVBAR */
 html.dark .site-header,
 html.dark-mode .site-header {
     background: rgba(15, 23, 42, 0.96) !important;
