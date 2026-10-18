@@ -164,30 +164,40 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
     <link rel="stylesheet" href="style-skaju-murni.css">
     
     <script>
-        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark-mode');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark-mode');
+            }
+        })();
     </script>
     
     <style>
         :root {
-            --bg-body: #f0f6ff;
-            --card-bg: #ffffff;
-            --ink: #0f172a;
-            --muted: #64748b;
-            --line: #dbeafe;
-            --yellow-accent: #facc15;
+            --bg-body: #FFFDF7;
+            --card-bg: #FFFFFF;
+            --ink: #17233C;
+            --muted: #64748B;
+            --line: #E2E8F0;
+            --primary: #2563EB;
+            --yellow-accent: #FBBF24;
+            --font-body: 'Inter', sans-serif;
+            --font-display: 'Plus Jakarta Sans', sans-serif;
         }
 
-        .dark {
-            --bg-body: #0f172a;
-            --card-bg: #1e293b;
-            --ink: #f1f5f9;
-            --muted: #94a3b8;
-            --line: #334155;
-            --yellow-accent: #facc15;
+        html.dark, html.dark-mode {
+            --bg-body: #0B132B;
+            --card-bg: #14233C;
+            --ink: #F1F5F9;
+            --muted: #94A3B8;
+            --line: #1E3A5F;
+            --primary: #38BDF8;
+            --yellow-accent: #FBBF24;
         }
 
         body {
@@ -197,51 +207,21 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            margin: 0;
             transition: background-color 0.3s ease, color 0.3s ease;
         }
 
-        .site-header {
-            background: rgba(255, 255, 255, 0.9) !important;
-            border-bottom: 1px solid var(--line) !important;
-        }
-
-        .dark .site-header {
-            background: rgba(30, 41, 59, 0.9) !important;
-        }
-
-        .main-nav a {
-            padding: 6px 12px;
-            border-radius: 8px;
-            transition: all 0.2s ease;
-        }
-
-        .main-nav a:hover {
-            color: #B45309;
-            background: rgba(250, 204, 21, 0.15);
-        }
-
-        .dark .main-nav a:hover {
-            color: var(--yellow-accent) !important;
-            background: rgba(250, 204, 21, 0.1) !important;
-        }
-
-        .main-nav a.active, 
-        .main-nav a[aria-current="page"] {
-            color: #2563eb;
-            background: rgba(37, 99, 235, 0.1);
-            font-weight: 700;
-        }
-
-        .dark .main-nav a.active, 
-        .dark .main-nav a[aria-current="page"] {
-            color: var(--yellow-accent) !important;
-            background: rgba(250, 204, 21, 0.15) !important;
-        }
-
-        .dark h1,
-        .dark h3,
-        .dark .card-table-title,
-        .dark table.data th {
+        /* KHUSUS MODE GELAP: Aksen Warna Kuning Emas */
+        html.dark h1,
+        html.dark-mode h1,
+        html.dark h3,
+        html.dark-mode h3,
+        html.dark .card-table-title,
+        html.dark-mode .card-table-title,
+        html.dark table.data th,
+        html.dark-mode table.data th,
+        html.dark .footer-navy-heading,
+        html.dark-mode .footer-navy-heading {
             color: var(--yellow-accent) !important;
         }
 
@@ -250,35 +230,54 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             background: var(--card-bg) !important;
             border-color: var(--line) !important;
             color: var(--ink) !important;
+            box-sizing: border-box;
+        }
+
+        table.data {
+            width: 100%;
+            border-collapse: collapse;
         }
 
         table.data th {
-            background: rgba(0,0,0,0.02);
+            background: rgba(15, 23, 42, 0.04);
             color: var(--muted);
             border-bottom: 1px solid var(--line);
             text-transform: uppercase;
             font-size: 11px;
+            font-weight: 700;
             letter-spacing: .5px;
-        }
-
-        .dark table.data th {
-            background: #111827 !important;
-            border-bottom: 1px solid #334155 !important;
+            padding: 14px 18px;
         }
 
         table.data td {
             border-bottom: 1px solid var(--line);
             color: var(--ink) !important;
+            padding: 14px 18px;
+            font-size: 13px;
         }
 
-        .dark table.data td {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-bottom: 1px solid #334155 !important;
+        html.dark .table-wrap,
+        html.dark-mode .table-wrap {
+            background: #101B30 !important;
+            border-color: #1E3A5F !important;
         }
 
-        .dark table.data tr:hover td {
-            background: #273548 !important;
+        html.dark table.data th,
+        html.dark-mode table.data th {
+            background: #0B132B !important;
+            border-bottom-color: #1E3A5F !important;
+        }
+
+        html.dark table.data td,
+        html.dark-mode table.data td {
+            background: #14233C !important;
+            border-bottom-color: rgba(30, 58, 95, 0.6) !important;
+            color: #E2E8F0 !important;
+        }
+
+        html.dark table.data tr:hover td,
+        html.dark-mode table.data tr:hover td {
+            background: #1B2E4F !important;
         }
 
         .badge-status {
@@ -294,7 +293,8 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             color: #b45309; 
         }
 
-        .dark .badge-menunggu { 
+        html.dark .badge-menunggu,
+        html.dark-mode .badge-menunggu { 
             background: rgba(180, 83, 9, 0.3); 
             color: #fcd34d; 
         }
@@ -304,7 +304,8 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             color: #166534; 
         }
 
-        .dark .badge-disetujui { 
+        html.dark .badge-disetujui,
+        html.dark-mode .badge-disetujui { 
             background: rgba(22, 101, 52, 0.3); 
             color: #4ade80; 
         }
@@ -314,7 +315,8 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             color: #b91c1c; 
         }
 
-        .dark .badge-ditolak { 
+        html.dark .badge-ditolak,
+        html.dark-mode .badge-ditolak { 
             background: rgba(153, 27, 27, 0.3); 
             color: #fca5a5; 
         }
@@ -324,7 +326,8 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             color: #475569; 
         }
 
-        .dark .badge-kembali { 
+        html.dark .badge-kembali,
+        html.dark-mode .badge-kembali { 
             background: rgba(71, 85, 105, 0.3); 
             color: #cbd5e1; 
         }
@@ -335,10 +338,11 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             border: 1px solid #fecaca;
         }
 
-        .dark .badge-hilang {
-            background: rgba(153, 27, 27, 0.4);
-            color: #fca5a5;
-            border-color: rgba(239, 68, 68, 0.3);
+        html.dark .badge-hilang,
+        html.dark-mode .badge-hilang { 
+            background: rgba(153, 27, 27, 0.4); 
+            color: #fca5a5; 
+            border-color: rgba(239, 68, 68, 0.3); 
         }
 
         .chart-container {
@@ -377,28 +381,30 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
 </head>
 <body>
 
+    <!-- NAVBAR ADMIN -->
     <?php 
     $adminNama = $username;
     $activePage = 'transaksi';
     require __DIR__ . '/Navbar-admin.php'; 
     ?>
 
-    <main id="atas" class="container" style="flex:1; padding: 36px 0;">
+    <!-- CONTENT -->
+    <main id="atas" class="container" style="flex:1; width:100%; max-width:1200px; margin:0 auto; padding: 32px 16px; box-sizing:border-box;">
         
         <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap:wrap; gap:16px;">
             <div>
-                <h1 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">Kelola Transaksi & Persetujuan</h1>
-                <p style="color: var(--muted); font-size: 13px; margin-top: 4px;">Persetujuan peminjaman dan pengembalian buku siswa. Untuk persetujuan kunjungan, buka menu Kunjungan.</p>
+                <h1 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin: 0 0 4px;">Kelola Transaksi & Persetujuan</h1>
+                <p style="color: var(--muted); font-size: 13px; margin: 0;">Persetujuan peminjaman dan pengembalian buku siswa perpustakaan.</p>
             </div>
-            <div style="background: var(--card-bg); border: 1px solid var(--line); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #d97706;">
+            <div style="background: var(--card-bg); border: 1px solid var(--line); padding: 9px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; color: #d97706;">
                 Menunggu Konfirmasi: <?= $peminjamanMenunggu; ?>
             </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 28px; flex-wrap: wrap;">
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 24px;">
             <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                    <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700;">Statistik Peminjaman Buku</h3>
+                    <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 800; margin: 0;">Statistik Peminjaman Buku</h3>
                     <span style="font-size: 12px; color: var(--muted);">6 Bulan Terakhir (data live)</span>
                 </div>
 
@@ -412,8 +418,8 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
 
             <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
-                    <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; margin-bottom: 4px;">Target Literasi Siswa</h3>
-                    <p style="font-size: 11px; color: var(--muted);">Peminjaman kembali 6 bulan terakhir (data live).</p>
+                    <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 800; margin: 0 0 4px;">Target Literasi Siswa</h3>
+                    <p style="font-size: 11px; color: var(--muted); margin: 0;">Peminjaman kembali 6 bulan terakhir (data live).</p>
                 </div>
 
                 <div style="text-align: center; margin: 16px 0;">
@@ -428,14 +434,14 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             </div>
         </div>
 
-        <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
-            <h3 style="font-family: var(--font-display); font-size: 17px; font-weight: 700; margin-bottom: 16px;">Semua Transaksi Peminjaman Buku</h3>
+        <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); margin-bottom: 24px;">
+            <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 800; margin: 0 0 16px;">Semua Transaksi Peminjaman Buku</h3>
 
-            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
+            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; width: 100%;">
                 <table class="data">
                     <thead>
                         <tr>
-                            <th>ID</th>
+                            <th>ID Transaksi</th>
                             <th>Anggota</th>
                             <th>Buku</th>
                             <th>Tanggal Pinjam</th>
@@ -446,7 +452,7 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
                     <tbody>
                         <?php if (empty($peminjamanList)): ?>
                         <tr>
-                            <td colspan="6" style="text-align: center; padding: 20px; color: var(--muted);">Belum ada riwayat transaksi peminjaman.</td>
+                            <td colspan="6" style="text-align: center; padding: 24px; color: var(--muted);">Belum ada riwayat transaksi peminjaman.</td>
                         </tr>
                         <?php else: ?>
                             <?php
@@ -460,9 +466,9 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
                             ?>
                             <?php foreach ($peminjamanList as $trx): ?>
                             <tr>
-                                <td><strong>TRX-0<?= $trx['PeminjamanID']; ?></strong></td>
+                                <td><strong style="color:var(--primary);">TRX-0<?= $trx['PeminjamanID']; ?></strong></td>
                                 <td><?= htmlspecialchars($trx['nama_user']); ?></td>
-                                <td><?= htmlspecialchars($trx['judul']); ?></td>
+                                <td><strong><?= htmlspecialchars($trx['judul']); ?></strong></td>
                                 <td><?= htmlspecialchars($trx['tgl_pinjam']); ?></td>
                                 <td>
                                     <span class="badge-status badge-<?= $badgePinjam[$trx['status_peminjaman']] ?? 'menunggu'; ?>">
@@ -510,14 +516,16 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
         </div>
     </main>
 
+    <!-- FOOTER NAVY LENGKAP 3 KOLOM SESUAI FOTO -->
     <footer class="site-footer site-footer-navy">
         <div class="container footer-navy-grid">
+            <!-- Kolom 1: Profil Sekolah & Jam Operasional -->
             <div>
                 <a href="#atas" class="footer-navy-brand">
                     <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
                     <span>
                         <span class="footer-navy-name">Perpustakaan Skaju</span>
-                        <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
+                        <span class="footer-navy-sub">SMK NEGERI 7 BATAM</span>
                     </span>
                 </a>
                 <p class="footer-navy-desc">
@@ -535,8 +543,9 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
                 </ul>
             </div>
 
+            <!-- Kolom 2: Layanan -->
             <nav aria-label="Layanan perpustakaan">
-                <h2 class="footer-navy-heading">Layanan</h2>
+                <h2 class="footer-navy-heading">LAYANAN</h2>
                 <ul class="footer-navy-list">
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
@@ -547,41 +556,71 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
                         <span>Verifikasi dengan kartu pelajar</span>
                     </li>
                     <li>
-                        <a href="admin-transaksi.php" class="footer-navy-link">Kelola transaksi</a>
+                        <a href="admin-kunjungan.php" class="footer-navy-link">Jadwal kunjungan kelas</a>
                     </li>
                     <li>
-                        <a href="admin-anggota.php" class="footer-navy-link">Data anggota</a>
+                        <a href="pilihan.php" class="footer-navy-link">Pilihan pustakawan</a>
                     </li>
                 </ul>
             </nav>
 
+            <!-- Kolom 3: Tautan -->
             <nav aria-label="Tautan cepat">
-                <h2 class="footer-navy-heading">Tautan</h2>
+                <h2 class="footer-navy-heading">TAUTAN</h2>
                 <ul class="footer-navy-list">
                     <li>
-                        <a href="dashboard_admin.php" class="footer-navy-link">Dashboard</a>
-                    </li>
-                    <li>
-                        <a href="admin-buku.php" class="footer-navy-link">Kelola buku</a>
+                        <a href="katalog.php#baru" class="footer-navy-link">Buku baru per rak</a>
                     </li>
                     <li>
                         <a href="katalog.php" class="footer-navy-link">Katalog buku</a>
                     </li>
                     <li>
-                        <a href="index.php" class="footer-navy-link">Beranda</a>
+                        <a href="daftar.php" class="footer-navy-link">Daftar akun</a>
+                    </li>
+                    <li>
+                        <a href="login.php" class="footer-navy-link">Login siswa dan admin</a>
                     </li>
                 </ul>
             </nav>
         </div>
 
+        <!-- Bagian Bottom Copyright & Tombol Kembali ke Atas -->
         <div class="container footer-navy-bottom">
             <div>
                 <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
                 <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
             </div>
-            <a href="#atas" class="footer-navy-top">Kembali ke atas &uarr;</a>
+            <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
         </div>
     </footer>
 
+    <!-- SCRIPT TEMA: FUNGSI TOGGLE DAN SINKRONISASI LENGKAP -->
+    <script>
+        function updateThemeIcons(isDark) {
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+            if (sunIcon) sunIcon.style.display = isDark ? 'block' : 'none';
+            if (moonIcon) moonIcon.style.display = isDark ? 'none' : 'block';
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.contains('dark') || html.classList.contains('dark-mode');
+            if (isDark) {
+                html.classList.remove('dark', 'dark-mode');
+                localStorage.setItem('theme', 'light');
+                updateThemeIcons(false);
+            } else {
+                html.classList.add('dark', 'dark-mode');
+                localStorage.setItem('theme', 'dark');
+                updateThemeIcons(true);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const isDark = document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('dark-mode');
+            updateThemeIcons(isDark);
+        });
+    </script>
 </body>
 </html>
