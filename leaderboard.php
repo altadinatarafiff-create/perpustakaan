@@ -3,7 +3,7 @@ session_start();
 require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/helper_notif.php';
 
-// Cek apakah siswa sudah login
+// Cek status login
 $role = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     header("Location: login.php");
@@ -11,7 +11,7 @@ if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
 }
 
 $userID = (int)($_SESSION['UserID'] ?? 0);
-$username = $_SESSION['username'] ?? 'Siswa';
+$username = $_SESSION['username'] ?? 'Pengguna';
 $siswaNama = $username;
 
 if (!function_exists('skaju_leaderboard_aman')) {
@@ -20,17 +20,17 @@ if (!function_exists('skaju_leaderboard_aman')) {
     }
 }
 
-// 1. Ambil data peringkat semua siswa (Role siswa)
+// 1. Ambil data peringkat seluruh siswa (Role siswa saja)
 $sqlLeaderboard = "
     SELECT 
         u.UserID,
         u.nama,
         u.kelas,
-        COALESCE(u.poin, 3) AS total_poin,
+        COALESCE(u.poin, 0) AS total_poin,
         COUNT(CASE WHEN p.status_peminjaman = 'kembali' THEN 1 END) AS total_baca
     FROM user u
     LEFT JOIN peminjaman p ON u.UserID = p.UserID
-    WHERE LOWER(COALESCE(u.role, 'siswa')) = 'siswa'
+    WHERE LOWER(COALESCE(u.role, u.level, 'siswa')) = 'siswa'
     GROUP BY u.UserID, u.nama, u.kelas, u.poin
     ORDER BY total_poin DESC, total_baca DESC, u.nama ASC
 ";
@@ -43,17 +43,19 @@ if ($resLeaderboard) {
     }
 }
 
-// 2. Tentukan posisi rank siswa yang sedang login
+// 2. Tentukan posisi rank siswa yang login (jika siswa)
 $posisiSaya = '-';
-$poinSaya = 3;
+$poinSaya = 0;
 $bacaSaya = 0;
 
-foreach ($semuaSiswa as $index => $s) {
-    if ((int)$s['UserID'] === $userID) {
-        $posisiSaya = $index + 1;
-        $poinSaya = (int)$s['total_poin'];
-        $bacaSaya = (int)$s['total_baca'];
-        break;
+if ($role === 'siswa') {
+    foreach ($semuaSiswa as $index => $s) {
+        if ((int)$s['UserID'] === $userID) {
+            $posisiSaya = $index + 1;
+            $poinSaya = (int)$s['total_poin'];
+            $bacaSaya = (int)$s['total_baca'];
+            break;
+        }
     }
 }
 
@@ -146,7 +148,7 @@ $top3 = $semuaSiswa[2] ?? null;
             color: var(--gold) !important;
         }
 
-        /* BANNER RINGKASAN PERINGKAT SAYA */
+        /* BANNER RINGKASAN */
         .my-rank-banner {
             background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
             border-radius: 16px;
@@ -158,6 +160,12 @@ $top3 = $semuaSiswa[2] ?? null;
             margin: 10px auto 36px;
             max-width: 860px;
             box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.35);
+        }
+
+        .admin-monitor-banner {
+            background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+            border: 1px solid #334155;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.35);
         }
 
         /* PODIUM 3 BESAR */
@@ -231,7 +239,7 @@ $top3 = $semuaSiswa[2] ?? null;
             color: #FFFFFF;
         }
 
-        /* TABEL PERINGKAT SEMUA SISWA */
+        /* TABEL PERINGKAT */
         .rank-card {
             background: var(--card-bg);
             border: 1px solid var(--line);
@@ -308,7 +316,11 @@ $top3 = $semuaSiswa[2] ?? null;
 
     <?php 
     $activePage = 'leaderboard';
-    require __DIR__ . '/Navbar-siswa.php'; 
+    if ($role === 'admin') {
+        require __DIR__ . '/Navbar-admin.php';
+    } else {
+        require __DIR__ . '/Navbar-siswa.php';
+    }
     ?>
 
     <main class="container" id="atas" style="flex:1; padding-top:10px; padding-bottom:50px;">
@@ -330,21 +342,35 @@ $top3 = $semuaSiswa[2] ?? null;
             </p>
         </div>
 
-        <!-- KARTU STATUS SISWA LOGIN -->
-        <div class="my-rank-banner">
-            <div>
-                <strong style="display:block; font-size:15px; margin-bottom:2px;">Status Peringkat Kamu</strong>
-                <small style="opacity:0.9; font-size:12px;">Total <?= $bacaSaya; ?> buku telah diselesaikan</small>
-            </div>
-            <div style="text-align:right;">
-                <span style="display:inline-block; background:rgba(255,255,255,0.22); padding:5px 14px; border-radius:99px; font-weight:800; font-size:13px;">
-                    Rank #<?= $posisiSaya; ?>
-                </span>
-                <div style="font-weight:700; font-size:13px; margin-top:4px;">
-                    <?= $poinSaya; ?> Poin
+        <!-- STATUS PERINGKAT (SISWA) / MONITORING (ADMIN) -->
+        <?php if ($role === 'siswa'): ?>
+            <div class="my-rank-banner">
+                <div>
+                    <strong style="display:block; font-size:15px; margin-bottom:2px;">Status Peringkat Kamu</strong>
+                    <small style="opacity:0.9; font-size:12px;">Total <?= $bacaSaya; ?> buku telah diselesaikan</small>
+                </div>
+                <div style="text-align:right;">
+                    <span style="display:inline-block; background:rgba(255,255,255,0.22); padding:5px 14px; border-radius:99px; font-weight:800; font-size:13px;">
+                        Rank #<?= $posisiSaya; ?>
+                    </span>
+                    <div style="font-weight:700; font-size:13px; margin-top:4px;">
+                        <?= $poinSaya; ?> Poin
+                    </div>
                 </div>
             </div>
-        </div>
+        <?php else: ?>
+            <div class="my-rank-banner admin-monitor-banner">
+                <div>
+                    <strong style="display:block; font-size:15px; margin-bottom:2px;">Panel Pemantau Literasi</strong>
+                    <small style="opacity:0.9; font-size:12px;">Mode Administrator: Memantau keaktifan dan capaian seluruh siswa SMK Negeri 7 Batam.</small>
+                </div>
+                <div style="text-align:right;">
+                    <span style="display:inline-block; background:rgba(56, 189, 248, 0.2); color:#38bdf8; padding:5px 14px; border-radius:99px; font-weight:800; font-size:12px;">
+                        <?= count($semuaSiswa); ?> Siswa Terdaftar
+                    </span>
+                </div>
+            </div>
+        <?php endif; ?>
 
         <!-- PODIUM 3 BESAR -->
         <?php if (!empty($semuaSiswa)): ?>
@@ -398,7 +424,7 @@ $top3 = $semuaSiswa[2] ?? null;
         </div>
         <?php endif; ?>
 
-        <!-- TABEL PERINGKAT SEMUA SISWA -->
+        <!-- TABEL KLASEMEN -->
         <div class="rank-card">
             <h3 style="margin:0 0 16px; font-size:16px; font-weight:800;">Klasemen Seluruh Siswa</h3>
             <div style="overflow-x:auto;">
@@ -421,7 +447,7 @@ $top3 = $semuaSiswa[2] ?? null;
                             </tr>
                         <?php else: ?>
                             <?php foreach ($semuaSiswa as $idx => $s): ?>
-                                <?php $isMe = ((int)$s['UserID'] === $userID); ?>
+                                <?php $isMe = ($role === 'siswa' && (int)$s['UserID'] === $userID); ?>
                                 <tr style="<?= $isMe ? 'background:rgba(37,99,235,0.08); font-weight:700;' : ''; ?>">
                                     <td>
                                         <span class="rank-pill">#<?= $idx + 1; ?></span>
@@ -449,10 +475,10 @@ $top3 = $semuaSiswa[2] ?? null;
 
     </main>
 
-    <!-- FOOTER NAVY LENGKAP 3 KOLOM SESUAI FOTO -->
+    <!-- FOOTER NAVY LENGKAP 3 KOLOM SESUAI DESAIN -->
     <footer class="site-footer site-footer-navy">
         <div class="container footer-navy-grid">
-            <!-- Kolom 1: Profil Sekolah & Jam Buka -->
+            <!-- Kolom 1: Profil Sekolah & Jam Operasional -->
             <div>
                 <a href="#atas" class="footer-navy-brand">
                     <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
@@ -517,7 +543,7 @@ $top3 = $semuaSiswa[2] ?? null;
             </nav>
         </div>
 
-        <!-- Bagian Bottom Copyright & Tombol Kembali ke Atas -->
+        <!-- Baris Bawah Copyright & Tombol Kembali ke Atas -->
         <div class="container footer-navy-bottom">
             <div>
                 <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
