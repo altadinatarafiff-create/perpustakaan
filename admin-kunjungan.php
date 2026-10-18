@@ -184,11 +184,17 @@ $hasilAksi = $_GET['hasil'] ?? '';
     <link rel="stylesheet" href="style-skaju-murni.css">
 
     <script>
-        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark-mode');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark-mode');
+            }
+        })();
     </script>
 
     <style>
@@ -199,9 +205,11 @@ $hasilAksi = $_GET['hasil'] ?? '';
             --muted: #64748b;
             --line: #dbeafe;
             --yellow-accent: #facc15;
+            --font-body: 'Inter', sans-serif;
+            --font-display: 'Plus Jakarta Sans', sans-serif;
         }
 
-        .dark {
+        html.dark, html.dark-mode {
             --bg-body: #0f172a;
             --card-bg: #1e293b;
             --ink: #f1f5f9;
@@ -225,7 +233,8 @@ $hasilAksi = $_GET['hasil'] ?? '';
             border-bottom: 1px solid var(--line) !important;
         }
 
-        .dark .site-header {
+        html.dark .site-header,
+        html.dark-mode .site-header {
             background: rgba(30, 41, 59, 0.9) !important;
         }
 
@@ -240,7 +249,8 @@ $hasilAksi = $_GET['hasil'] ?? '';
             background: rgba(250, 204, 21, 0.15);
         }
 
-        .dark .main-nav a:hover {
+        html.dark .main-nav a:hover,
+        html.dark-mode .main-nav a:hover {
             color: var(--yellow-accent) !important;
             background: rgba(250, 204, 21, 0.1) !important;
         }
@@ -252,16 +262,24 @@ $hasilAksi = $_GET['hasil'] ?? '';
             font-weight: 700;
         }
 
-        .dark .main-nav a.active,
-        .dark .main-nav a[aria-current="page"] {
+        html.dark .main-nav a.active,
+        html.dark-mode .main-nav a.active,
+        html.dark .main-nav a[aria-current="page"],
+        html.dark-mode .main-nav a[aria-current="page"] {
             color: var(--yellow-accent) !important;
             background: rgba(250, 204, 21, 0.15) !important;
         }
 
-        .dark h1,
-        .dark h3,
-        .dark .card-table-title,
-        .dark table.data th {
+        html.dark h1,
+        html.dark-mode h1,
+        html.dark h3,
+        html.dark-mode h3,
+        html.dark .card-table-title,
+        html.dark-mode .card-table-title,
+        html.dark table.data th,
+        html.dark-mode table.data th,
+        html.dark .footer-navy-heading,
+        html.dark-mode .footer-navy-heading {
             color: var(--yellow-accent) !important;
         }
 
@@ -281,7 +299,8 @@ $hasilAksi = $_GET['hasil'] ?? '';
             letter-spacing: .5px;
         }
 
-        .dark table.data th {
+        html.dark table.data th,
+        html.dark-mode table.data th {
             background: #111827 !important;
             border-bottom: 1px solid #334155 !important;
         }
@@ -291,13 +310,15 @@ $hasilAksi = $_GET['hasil'] ?? '';
             color: var(--ink) !important;
         }
 
-        .dark table.data td {
+        html.dark table.data td,
+        html.dark-mode table.data td {
             background: #1e293b !important;
             color: #f1f5f9 !important;
             border-bottom: 1px solid #334155 !important;
         }
 
-        .dark table.data tr:hover td {
+        html.dark table.data tr:hover td,
+        html.dark-mode table.data tr:hover td {
             background: #273548 !important;
         }
 
@@ -314,7 +335,8 @@ $hasilAksi = $_GET['hasil'] ?? '';
             color: #b45309;
         }
 
-        .dark .badge-menunggu {
+        html.dark .badge-menunggu,
+        html.dark-mode .badge-menunggu {
             background: rgba(180, 83, 9, 0.3);
             color: #fcd34d;
         }
@@ -324,7 +346,8 @@ $hasilAksi = $_GET['hasil'] ?? '';
             color: #166534;
         }
 
-        .dark .badge-disetujui {
+        html.dark .badge-disetujui,
+        html.dark-mode .badge-disetujui {
             background: rgba(22, 101, 52, 0.3);
             color: #4ade80;
         }
@@ -334,7 +357,8 @@ $hasilAksi = $_GET['hasil'] ?? '';
             color: #b91c1c;
         }
 
-        .dark .badge-ditolak {
+        html.dark .badge-ditolak,
+        html.dark-mode .badge-ditolak {
             background: rgba(153, 27, 27, 0.3);
             color: #fca5a5;
         }
@@ -377,7 +401,8 @@ $hasilAksi = $_GET['hasil'] ?? '';
             color: #ffffff;
         }
 
-        .dark .filter-tab.active {
+        html.dark .filter-tab.active,
+        html.dark-mode .filter-tab.active {
             background: var(--yellow-accent);
             border-color: var(--yellow-accent);
             color: #0f172a;
@@ -430,7 +455,8 @@ $hasilAksi = $_GET['hasil'] ?? '';
             color: #166534;
         }
 
-        .dark .btn-setuju {
+        html.dark .btn-setuju,
+        html.dark-mode .btn-setuju {
             background: rgba(22, 101, 52, 0.35);
             color: #4ade80;
         }
@@ -440,7 +466,8 @@ $hasilAksi = $_GET['hasil'] ?? '';
             color: #b91c1c;
         }
 
-        .dark .btn-tolak {
+        html.dark .btn-tolak,
+        html.dark-mode .btn-tolak {
             background: rgba(153, 27, 27, 0.35);
             color: #fca5a5;
         }
@@ -471,7 +498,8 @@ $hasilAksi = $_GET['hasil'] ?? '';
             font-weight: 700;
         }
 
-        .dark .chip-hariini {
+        html.dark .chip-hariini,
+        html.dark-mode .chip-hariini {
             background: rgba(250, 204, 21, 0.15);
             color: var(--yellow-accent);
         }
@@ -484,7 +512,8 @@ $hasilAksi = $_GET['hasil'] ?? '';
             margin-top: 3px;
         }
 
-        .dark .teks-lewat {
+        html.dark .teks-lewat,
+        html.dark-mode .teks-lewat {
             color: #fcd34d;
         }
 
@@ -717,7 +746,7 @@ $hasilAksi = $_GET['hasil'] ?? '';
                         <a href="admin-transaksi.php" class="footer-navy-link">Kelola transaksi</a>
                     </li>
                     <li>
-                        <a href="admin-anggota.php" class="footer-navy-link">Data anggota</a>
+                        <a href="admin-pengguna.php" class="footer-navy-link">Data Siswa</a>
                     </li>
                 </ul>
             </nav>
@@ -750,5 +779,33 @@ $hasilAksi = $_GET['hasil'] ?? '';
         </div>
     </footer>
 
+    <!-- SCRIPT TEMA: FUNGSI TOGGLE DAN SINKRONISASI -->
+    <script>
+        function updateThemeIcons(isDark) {
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+            if (sunIcon) sunIcon.style.display = isDark ? 'block' : 'none';
+            if (moonIcon) moonIcon.style.display = isDark ? 'none' : 'block';
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.contains('dark') || html.classList.contains('dark-mode');
+            if (isDark) {
+                html.classList.remove('dark', 'dark-mode');
+                localStorage.setItem('theme', 'light');
+                updateThemeIcons(false);
+            } else {
+                html.classList.add('dark', 'dark-mode');
+                localStorage.setItem('theme', 'dark');
+                updateThemeIcons(true);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const isDark = document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('dark-mode');
+            updateThemeIcons(isDark);
+        });
+    </script>
 </body>
 </html>
