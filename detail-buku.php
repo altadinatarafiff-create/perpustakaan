@@ -90,6 +90,17 @@ if ($stmt) {
     mysqli_stmt_close($stmt);
 }
 
+// Riwayat pinjam valid untuk gerbang rating (disetujui, selesai, atau hilang)
+$pernahPinjam = false;
+$stmt = mysqli_prepare($conn, "SELECT COUNT(*) AS total FROM peminjaman WHERE UserID = ? AND BukuID = ? AND status_peminjaman IN ('dipinjam','kembali','hilang')");
+if ($stmt) {
+    mysqli_stmt_bind_param($stmt, "ii", $userID, $bukuID);
+    mysqli_stmt_execute($stmt);
+    $res = mysqli_stmt_get_result($stmt);
+    if ($res && ($row = mysqli_fetch_assoc($res))) $pernahPinjam = ((int)$row['total']) > 0;
+    mysqli_stmt_close($stmt);
+}
+
 // Daftar ulasan, yang disematkan paling atas
 $daftarUlasan = [];
 $stmt = mysqli_prepare($conn, "SELECT u.UlasanID, u.rating, u.komentar, u.is_pinned, u.created_at, us.nama, us.kelas FROM ulasan u JOIN user us ON us.UserID = u.UserID WHERE u.BukuID = ? ORDER BY u.is_pinned DESC, u.created_at DESC LIMIT 50");
@@ -307,6 +318,7 @@ html.dark-mode .mini-btn{background:#0f172a !important;color:#e2e8f0 !important;
 
 <div>
 <?php if (!$isAdmin): ?>
+<?php if ($pernahPinjam): ?>
 <div class="form-card" aria-label="Form ulasan">
 <h3><?= $ulasanSaya ? 'Ulasan kamu (bisa diubah)' : 'Beri rating untuk buku ini'; ?></h3>
 <form method="POST" action="aksi_ulasan.php" id="formUlasan">
@@ -336,6 +348,12 @@ html.dark-mode .mini-btn{background:#0f172a !important;color:#e2e8f0 !important;
 </form>
 <?php endif; ?>
 </div>
+<?php else: ?>
+<div class="form-card" aria-label="Info rating">
+<h3><?= $ulasanSaya ? 'Ulasan kamu' : 'Beri rating untuk buku ini'; ?></h3>
+<p class="form-hint" style="margin:0;"><?php if ($ulasanSaya): ?>Ulasanmu sudah tersimpan, tapi kamu belum pernah meminjam buku ini sehingga belum bisa mengubahnya. Setelah meminjam, ulasan ini bisa kamu ubah lagi.<?php else: ?>Rating hanya bisa diberikan setelah kamu meminjam buku ini. Ajukan peminjaman lewat tombol di atas, ya.<?php endif; ?></p>
+</div>
+<?php endif; ?>
 <?php endif; ?>
 
 <?php if (empty($daftarUlasan)): ?>

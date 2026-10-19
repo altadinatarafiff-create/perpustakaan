@@ -72,6 +72,18 @@ if ($action === 'hapus') {
 // --- Siswa: simpan ulasan baru atau ubah yang sudah ada ---
 if ($isAdmin) balikKeBuku($bukuID, 'Hanya siswa yang bisa memberi ulasan.', 'gagal');
 
+// Gerbang: rating hanya untuk siswa yang pernah meminjam buku ini (disetujui, selesai, atau dilaporkan hilang)
+$pernahPinjam = 0;
+$stmtPinjam = $conn->prepare("SELECT COUNT(*) AS total FROM peminjaman WHERE UserID = ? AND BukuID = ? AND status_peminjaman IN ('dipinjam', 'kembali', 'hilang')");
+if ($stmtPinjam) {
+    $stmtPinjam->bind_param("ii", $userID, $bukuID);
+    $stmtPinjam->execute();
+    $resPinjam = $stmtPinjam->get_result();
+    if ($rowPinjam = $resPinjam->fetch_assoc()) $pernahPinjam = (int)$rowPinjam['total'];
+    $stmtPinjam->close();
+}
+if ($pernahPinjam === 0) balikKeBuku($bukuID, 'Rating hanya bisa diberikan setelah kamu meminjam buku ini.', 'gagal');
+
 $rating = (int)($_POST['rating'] ?? 0);
 $komentar = trim((string)($_POST['komentar'] ?? ''));
 if (mb_strlen($komentar) > 1000) $komentar = mb_substr($komentar, 0, 1000);
