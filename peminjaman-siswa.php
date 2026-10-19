@@ -35,6 +35,7 @@ $stmt = mysqli_prepare(
         b.judul,
         p.tgl_pinjam,
         p.tgl_jatuh_tempo,
+        (SELECT COUNT(*) FROM permintaan_pengembalian rp WHERE rp.PeminjamanID = p.PeminjamanID AND rp.status = 'pending') AS ajuan_kembali,
         p.status_peminjaman
      FROM peminjaman p
      INNER JOIN buku b ON p.BukuID = b.BukuID
@@ -82,6 +83,8 @@ function e($nilai) {
 }
 $flashPerpanjangan = $_SESSION['flash_perpanjangan'] ?? null;
 unset($_SESSION['flash_perpanjangan']);
+$flashPengembalian = $_SESSION['flash_pengembalian'] ?? null;
+unset($_SESSION['flash_pengembalian']);
 ?>
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -460,6 +463,30 @@ unset($_SESSION['flash_perpanjangan']);
             background: #1d4ed8;
         }
 
+        .return-btn {
+            border: 0;
+            border-radius: 8px;
+            padding: 7px 12px;
+            background: #16845b;
+            color: #fff;
+            font: 600 11px var(--font-body);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+
+        .return-btn:hover {
+            background: #116b49;
+        }
+
+        .loan-wait {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #b45309;
+            white-space: nowrap;
+        }
+
         .empty-state {
             text-align: center;
             padding: 48px 20px !important;
@@ -552,6 +579,12 @@ unset($_SESSION['flash_perpanjangan']);
             </div>
         <?php endif; ?>
 
+        <?php if ($flashPengembalian): ?>
+            <div style="margin-bottom:18px;padding:13px 16px;border-radius:10px;background:<?= !empty($flashPengembalian['berhasil']) ? '#dcfce7' : '#fee2e2' ?>;color:<?= !empty($flashPengembalian['berhasil']) ? '#166534' : '#991b1b' ?>;">
+                <?= e($flashPengembalian['pesan'] ?? ''); ?>
+            </div>
+        <?php endif; ?>
+
         <!-- INTRO CARD -->
         <section class="intro-card">
             <h2>Halo, <?= e($username); ?>!</h2>
@@ -623,6 +656,7 @@ unset($_SESSION['flash_perpanjangan']);
                                 <th>Batas Pengembalian</th>
                                 <th>Status</th>
                                 <th>Perpanjangan</th>
+                                <th>Pengembalian</th>
                             </tr>
                         </thead>
 
@@ -677,6 +711,20 @@ unset($_SESSION['flash_perpanjangan']);
                                                 <input type="hidden" name="peminjaman_id" value="<?= (int)$pinjam['PeminjamanID']; ?>">
                                                 <button type="submit" class="extension-btn">Ajukan perpanjangan</button>
                                             </form>
+                                        <?php else: ?>
+                                            <span style="color:var(--muted); font-size:12px;">-</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td>
+                                        <?php if ($statusAsli === 'dipinjam'): ?>
+                                            <?php if ((int)($pinjam['ajuan_kembali'] ?? 0) > 0): ?>
+                                                <span class="loan-wait">Menunggu konfirmasi admin</span>
+                                            <?php else: ?>
+                                                <form action="minta-pengembalian.php" method="post" onsubmit="return confirm('Ajukan pengembalian buku ini? Serahkan buku fisiknya ke perpustakaan supaya admin bisa konfirmasi.');">
+                                                    <input type="hidden" name="peminjaman_id" value="<?= (int)$pinjam['PeminjamanID']; ?>">
+                                                    <button type="submit" class="return-btn">Ajukan pengembalian</button>
+                                                </form>
+                                            <?php endif; ?>
                                         <?php else: ?>
                                             <span style="color:var(--muted); font-size:12px;">-</span>
                                         <?php endif; ?>

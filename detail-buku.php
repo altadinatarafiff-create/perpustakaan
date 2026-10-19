@@ -290,11 +290,11 @@ html.dark-mode .mini-btn{background:#0f172a !important;color:#e2e8f0 !important;
 <?php endif; ?>
 </div>
 <?php if ($statusPinjam === 'pending'): ?>
-<p class="loan-note">Pengajuan kamu sedang menunggu persetujuan admin. Batas peminjaman 3 hari dihitung sejak admin menyetujui.</p>
+<p class="loan-note">Pengajuan kamu sedang menunggu persetujuan admin. Batas peminjaman 7 hari dihitung sejak admin menyetujui.</p>
 <?php elseif ($statusPinjam === 'dipinjam'): ?>
-<p class="loan-note">Buku ini sedang kamu pinjam. Maksimal 3 hari, kembalikan tepat waktu.</p>
+<p class="loan-note">Buku ini sedang kamu pinjam. Maksimal 7 hari, kembalikan tepat waktu.</p>
 <?php else: ?>
-<p class="tenor-note">Maks. pinjam 3 hari sejak disetujui admin</p>
+<p class="tenor-note">Maks. pinjam 7 hari sejak disetujui admin</p>
 <?php endif; ?>
 </div>
 </div>

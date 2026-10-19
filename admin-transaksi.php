@@ -74,6 +74,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     $conn->query("UPDATE buku SET stok = stok + 1 WHERE BukuID = " . $bukuID);
 
+                    // Tutup pengajuan pengembalian siswa yang masih menggantung.
+                    $conn->query("UPDATE permintaan_pengembalian SET status = 'diterima', tanggal_keputusan = NOW() WHERE PeminjamanID = " . $peminjamanID . " AND status = 'pending'");
+
                     // Sistem Otomatis Poin & Log: Tepat Waktu (+2) / Telat (-3)
                     if ($tglHariIni <= $tglJatuhTempo) {
                         kelolaPoinSiswa($conn, $userIDPeminjam, 2, "Pengembalian buku tepat waktu");
@@ -90,6 +93,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     // Penalti poin siswa (-5 poin) & notifikasi penggantian
                     kelolaPoinSiswa($conn, $userIDPeminjam, -5, "Laporan buku hilang atau rusak (Silakan konfirmasi ke ruang perpustakaan untuk penggantian)");
+
+                    // Tutup pengajuan pengembalian siswa yang masih menggantung.
+                    $conn->query("UPDATE permintaan_pengembalian SET status = 'ditolak', catatan_admin = 'Ditutup otomatis: buku dilaporkan hilang atau rusak.', tanggal_keputusan = NOW() WHERE PeminjamanID = " . $peminjamanID . " AND status = 'pending'");
 
                 } else {
                     throw new Exception('Aksi tidak valid untuk status ini.');

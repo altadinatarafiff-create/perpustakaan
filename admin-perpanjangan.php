@@ -13,6 +13,8 @@ if (($_SESSION['login'] ?? false) !== true || $role !== 'admin') {
     exit;
 }
 
+$activePage = 'perpanjangan';
+
 // ========================================
 // FUNGSI PENGAMAN HTML
 // ========================================
