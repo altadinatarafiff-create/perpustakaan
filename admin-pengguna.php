@@ -1,0 +1,871 @@
+<?php
+session_start();
+require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/helper_notif.php';
+
+/* ==================================================
+   CEK LOGIN ADMIN
+================================================== */
+$roleAdmin = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
+
+if (
+    !isset($_SESSION['login']) ||
+    $_SESSION['login'] !== true ||
+    $roleAdmin !== 'admin'
+) {
+    header("Location: login.php");
+    exit;
+}
+
+/* ==================================================
+   PROSES AKSI: ACC / STATUS / HAPUS AKUN SISWA
+================================================== */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'siswa') {
+    $userIDSiswa = (int)($_POST['user_id'] ?? 0);
+    $aksiSiswa = $_POST['aksi'] ?? '';
+
+    $filterStatus = $_POST['filter_status'] ?? 'semua';
+    $filterQ = trim($_POST['filter_q'] ?? '');
+
+    $hasil = 'gagal';
+
+    if ($userIDSiswa > 0 && in_array($aksiSiswa, ['setujui', 'tolak', 'nonaktifkan', 'aktifkan', 'hapus'], true)) {
+        $stmtLama = $conn->prepare("SELECT UserID, nama, status, foto FROM user WHERE UserID = ? AND LOWER(role) = 'siswa' LIMIT 1");
+        if ($stmtLama) {
+            $stmtLama->bind_param("i", $userIDSiswa);
+            $stmtLama->execute();
+            $siswaData = $stmtLama->get_result()->fetch_assoc();
+            $stmtLama->close();
+
+            if ($siswaData) {
+                $statusLama = strtolower((string)($siswaData['status'] ?? ''));
+
+                if ($aksiSiswa === 'setujui' && $statusLama === 'pending') {
+                    $stmtU = $conn->prepare("UPDATE user SET status = 'aktif' WHERE UserID = ?");
+                    if ($stmtU) {
+                        $stmtU->bind_param("i", $userIDSiswa);
+                        if ($stmtU->execute()) {
+                            kirimNotifSiswa($conn, $userIDSiswa, 'Akun Disetujui', 'Akun perpustakaan kamu sudah diverifikasi oleh admin. Sekarang kamu bisa masuk dan meminjam buku.', 'sukses');
+                            $hasil = 'disetujui';
+                        }
+                        $stmtU->close();
+                    }
+                } elseif ($aksiSiswa === 'tolak' && $statusLama === 'pending') {
+                    $stmtU = $conn->prepare("UPDATE user SET status = 'nonaktif' WHERE UserID = ?");
+                    if ($stmtU) {
+                        $stmtU->bind_param("i", $userIDSiswa);
+                        if ($stmtU->execute()) {
+                            kirimNotifSiswa($conn, $userIDSiswa, 'Pendaftaran Ditolak', 'Mohon maaf, pendaftaran akun perpustakaan kamu belum dapat disetujui oleh admin.', 'peringatan');
+                            $hasil = 'ditolak';
+                        }
+                        $stmtU->close();
+                    }
+                } elseif ($aksiSiswa === 'nonaktifkan' && $statusLama === 'aktif') {
+                    $stmtU = $conn->prepare("UPDATE user SET status = 'nonaktif' WHERE UserID = ?");
+                    if ($stmtU) {
+                        $stmtU->bind_param("i", $userIDSiswa);
+                        if ($stmtU->execute()) {
+                            $hasil = 'dinonaktifkan';
+                        }
+                        $stmtU->close();
+                    }
+                } elseif ($aksiSiswa === 'aktifkan' && $statusLama === 'nonaktif') {
+                    $stmtU = $conn->prepare("UPDATE user SET status = 'aktif' WHERE UserID = ?");
+                    if ($stmtU) {
+                        $stmtU->bind_param("i", $userIDSiswa);
+                        if ($stmtU->execute()) {
+                            $hasil = 'diaktifkan';
+                        }
+                        $stmtU->close();
+                    }
+                } elseif ($aksiSiswa === 'hapus') {
+                    $punyaPinjam = 0;
+                    $punyaKunjungan = 0;
+
+                    $rP = $conn->query("SELECT COUNT(*) AS c FROM peminjaman WHERE UserID = " . $userIDSiswa);
+                    if ($rP) {
+                        $punyaPinjam = (int)$rP->fetch_assoc()['c'];
+                    }
+                    $rK = $conn->query("SELECT COUNT(*) AS c FROM kunjungan WHERE UserID = " . $userIDSiswa);
+                    if ($rK) {
+                        $punyaKunjungan = (int)$rK->fetch_assoc()['c'];
+                    }
+
+                    if ($punyaPinjam > 0 || $punyaKunjungan > 0) {
+                        $hasil = 'hapus_riwayat';
+                    } else {
+                        $stmtN = $conn->prepare("DELETE FROM notifikasi WHERE UserID = ?");
+                        if ($stmtN) {
+                            $stmtN->bind_param("i", $userIDSiswa);
+                            $stmtN->execute();
+                            $stmtN->close();
+                        }
+
+                        $stmtD = $conn->prepare("DELETE FROM user WHERE UserID = ? AND LOWER(role) = 'siswa'");
+                        if ($stmtD) {
+                            $stmtD->bind_param("i", $userIDSiswa);
+                            $stmtD->execute();
+                            $terhapus = $stmtD->affected_rows;
+                            $stmtD->close();
+
+                            if ($terhapus > 0) {
+                                $hasil = 'dihapus';
+
+                                $fotoHapus = trim((string)($siswaData['foto'] ?? ''));
+                                if ($fotoHapus !== '' && strpos($fotoHapus, 'uploads/avatar/') === 0) {
+                                    $pathHapus = __DIR__ . '/' . $fotoHapus;
+                                    if (file_exists($pathHapus)) {
+                                        @unlink($pathHapus);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    $paramsRedir = [];
+    if ($filterStatus !== 'semua' && $filterStatus !== '') $paramsRedir['status'] = $filterStatus;
+    if ($filterQ !== '') $paramsRedir['q'] = $filterQ;
+    $paramsRedir['hasil'] = $hasil;
+
+    header("Location: admin-pengguna.php?" . http_build_query($paramsRedir));
+    exit;
+}
+
+$username = $_SESSION['username'] ?? 'Admin Skaju';
+
+/* ==================================================
+   FILTER DAFTAR SISWA
+================================================== */
+$statusFilter = $_GET['status'] ?? 'semua';
+if (!in_array($statusFilter, ['semua', 'pending', 'aktif', 'nonaktif'], true)) {
+    $statusFilter = 'semua';
+}
+
+$cariQ = trim($_GET['q'] ?? '');
+
+$where = ["LOWER(u.role) = 'siswa'"];
+$params = [];
+$types = '';
+
+if ($statusFilter !== 'semua') {
+    $where[] = "u.status = ?";
+    $params[] = $statusFilter;
+    $types .= 's';
+}
+if ($cariQ !== '') {
+    $where[] = "(u.nama LIKE ? OR u.nis LIKE ? OR u.email LIKE ? OR u.kelas LIKE ?)";
+    $like = '%' . $cariQ . '%';
+    $params[] = $like;
+    $params[] = $like;
+    $params[] = $like;
+    $params[] = $like;
+    $types .= 'ssss';
+}
+
+$sqlSiswa = "SELECT u.UserID, u.nama, u.nis, u.email, u.kelas, u.status, u.poin, u.foto,
+    (SELECT COUNT(*) FROM peminjaman p WHERE p.UserID = u.UserID AND p.status_peminjaman = 'dipinjam') AS dipinjam,
+    (SELECT COUNT(*) FROM peminjaman p WHERE p.UserID = u.UserID) AS total_pinjam,
+    (SELECT COUNT(*) FROM kunjungan k WHERE k.UserID = u.UserID) AS total_kunjungan
+    FROM user u WHERE " . implode(" AND ", $where) . "
+    ORDER BY (u.status = 'pending') DESC, u.nama ASC";
+
+$daftarSiswa = [];
+$stmtS = $conn->prepare($sqlSiswa);
+if ($stmtS) {
+    if ($params) {
+        $stmtS->bind_param($types, ...$params);
+    }
+    $stmtS->execute();
+    $resS = $stmtS->get_result();
+    while ($row = $resS->fetch_assoc()) {
+        $daftarSiswa[] = $row;
+    }
+    $stmtS->close();
+}
+
+/* ==================================================
+   STATISTIK SISWA
+================================================== */
+$statSiswa = ['pending' => 0, 'aktif' => 0, 'nonaktif' => 0];
+$resStat = $conn->query("SELECT status, COUNT(*) AS c FROM user WHERE LOWER(role) = 'siswa' GROUP BY status");
+if ($resStat) {
+    while ($row = $resStat->fetch_assoc()) {
+        $kunci = strtolower((string)$row['status']);
+        if (isset($statSiswa[$kunci])) {
+            $statSiswa[$kunci] = (int)$row['c'];
+        }
+    }
+}
+$totalSiswa = array_sum($statSiswa);
+
+$sedangPinjam = 0;
+$resPinjam = $conn->query("SELECT COUNT(*) AS c FROM peminjaman p JOIN user u ON p.UserID = u.UserID WHERE LOWER(u.role) = 'siswa' AND p.status_peminjaman = 'dipinjam'");
+if ($resPinjam) {
+    $sedangPinjam = (int)$resPinjam->fetch_assoc()['c'];
+}
+
+$labelStatus = [
+    'pending' => 'Menunggu ACC',
+    'aktif' => 'Aktif',
+    'nonaktif' => 'Nonaktif',
+];
+
+/* Pesan hasil aksi setelah redirect */
+$hasilAksi = $_GET['hasil'] ?? '';
+?>
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Siswa | Admin Perpustakaan Skaju</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style-skaju-murni.css">
+
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark-mode');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark-mode');
+            }
+        })();
+    </script>
+
+    <style>
+        :root {
+            --bg-body: #f0f6ff;
+            --card-bg: #ffffff;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --line: #dbeafe;
+            --yellow-accent: #facc15;
+            --font-body: 'Inter', sans-serif;
+            --font-display: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        html.dark, html.dark-mode {
+            --bg-body: #0f172a;
+            --card-bg: #1e293b;
+            --ink: #f1f5f9;
+            --muted: #94a3b8;
+            --line: #334155;
+            --yellow-accent: #facc15;
+        }
+
+        body {
+            background: var(--bg-body) !important;
+            color: var(--ink) !important;
+            font-family: var(--font-body);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .site-header {
+            background: rgba(255, 255, 255, 0.9) !important;
+            border-bottom: 1px solid var(--line) !important;
+        }
+
+        html.dark .site-header,
+        html.dark-mode .site-header {
+            background: rgba(30, 41, 59, 0.9) !important;
+        }
+
+        .main-nav a {
+            padding: 6px 12px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .main-nav a:hover {
+            color: #B45309;
+            background: rgba(250, 204, 21, 0.15);
+        }
+
+        html.dark .main-nav a:hover,
+        html.dark-mode .main-nav a:hover {
+            color: var(--yellow-accent) !important;
+            background: rgba(250, 204, 21, 0.1) !important;
+        }
+
+        .main-nav a.active,
+        .main-nav a[aria-current="page"] {
+            color: #2563eb;
+            background: rgba(37, 99, 235, 0.1);
+            font-weight: 700;
+        }
+
+        html.dark .main-nav a.active,
+        html.dark-mode .main-nav a.active,
+        html.dark .main-nav a[aria-current="page"],
+        html.dark-mode .main-nav a[aria-current="page"] {
+            color: var(--yellow-accent) !important;
+            background: rgba(250, 204, 21, 0.15) !important;
+        }
+
+        html.dark h1,
+        html.dark-mode h1,
+        html.dark h3,
+        html.dark-mode h3,
+        html.dark .card-table-title,
+        html.dark-mode .card-table-title,
+        html.dark table.data th,
+        html.dark-mode table.data th,
+        html.dark .footer-navy-heading,
+        html.dark-mode .footer-navy-heading {
+            color: var(--yellow-accent) !important;
+        }
+
+        .card-table,
+        .stat-card {
+            background: var(--card-bg) !important;
+            border-color: var(--line) !important;
+            color: var(--ink) !important;
+        }
+
+        table.data th {
+            background: rgba(0,0,0,0.02);
+            color: var(--muted);
+            border-bottom: 1px solid var(--line);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: .5px;
+        }
+
+        html.dark table.data th,
+        html.dark-mode table.data th {
+            background: #111827 !important;
+            border-bottom: 1px solid #334155 !important;
+        }
+
+        table.data td {
+            border-bottom: 1px solid var(--line);
+            color: var(--ink) !important;
+        }
+
+        html.dark table.data td,
+        html.dark-mode table.data td {
+            background: #1e293b !important;
+            color: #f1f5f9 !important;
+            border-bottom: 1px solid #334155 !important;
+        }
+
+        html.dark table.data tr:hover td,
+        html.dark-mode table.data tr:hover td {
+            background: #273548 !important;
+        }
+
+        .badge-status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        html.dark .badge-pending,
+        html.dark-mode .badge-pending {
+            background: rgba(180, 83, 9, 0.3);
+            color: #fcd34d;
+        }
+
+        .badge-aktif {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        html.dark .badge-aktif,
+        html.dark-mode .badge-aktif {
+            background: rgba(22, 101, 52, 0.3);
+            color: #4ade80;
+        }
+
+        .badge-nonaktif {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        html.dark .badge-nonaktif,
+        html.dark-mode .badge-nonaktif {
+            background: rgba(153, 27, 27, 0.3);
+            color: #fca5a5;
+        }
+
+        .filter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--card-bg);
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .filter-tab:hover {
+            border-color: #93c5fd;
+            color: #2563eb;
+        }
+
+        .filter-tab.active {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+
+        html.dark .filter-tab.active,
+        html.dark-mode .filter-tab.active {
+            background: var(--yellow-accent);
+            border-color: var(--yellow-accent);
+            color: #0f172a;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .input-ctrl {
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--card-bg);
+            color: var(--ink);
+            font-size: 13px;
+            font-family: var(--font-body);
+        }
+
+        .input-ctrl:focus {
+            outline: 2px solid rgba(37, 99, 235, 0.35);
+            outline-offset: 1px;
+        }
+
+        .btn-aksi {
+            padding: 7px 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 12px;
+            font-family: var(--font-body);
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+
+        .btn-aksi:hover {
+            opacity: 0.85;
+        }
+
+        .btn-aksi:focus {
+            outline: 2px solid rgba(37, 99, 235, 0.45);
+            outline-offset: 1px;
+        }
+
+        .btn-setuju {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        html.dark .btn-setuju,
+        html.dark-mode .btn-setuju {
+            background: rgba(22, 101, 52, 0.35);
+            color: #4ade80;
+        }
+
+        .btn-tolak {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        html.dark .btn-tolak,
+        html.dark-mode .btn-tolak {
+            background: rgba(153, 27, 27, 0.35);
+            color: #fca5a5;
+        }
+
+        .btn-netral {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        html.dark .btn-netral,
+        html.dark-mode .btn-netral {
+            background: rgba(3, 105, 161, 0.3);
+            color: #7dd3fc;
+        }
+
+        .btn-hapus {
+            background: transparent;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+
+        html.dark .btn-hapus,
+        html.dark-mode .btn-hapus {
+            color: #fca5a5;
+            border-color: rgba(252, 165, 165, 0.4);
+        }
+
+        .avatar-siswa {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            display: block;
+        }
+
+        .avatar-huruf {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #2563eb;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .alert-box {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .alert-box.sukses { background: rgba(34, 197, 94, 0.15); color: #16A34A; }
+        .alert-box.error { background: rgba(239, 68, 68, 0.15); color: #DC2626; }
+        .alert-box.peringatan { background: rgba(245, 158, 11, 0.15); color: #B45309; }
+        .alert-box.info { background: rgba(37, 99, 235, 0.12); color: #2563eb; }
+    </style>
+</head>
+<body>
+
+    <?php
+    $adminNama = $username;
+    $activePage = 'pengguna';
+    require __DIR__ . '/Navbar-admin.php';
+    ?>
+
+    <main id="atas" class="container" style="flex:1; padding: 36px 0;">
+
+        <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+            <div>
+                <h1 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">Data Siswa</h1>
+                <p style="color: var(--muted); font-size: 13px; margin-top: 4px;">Setujui pendaftar baru, atur status akun, dan pantau poin serta peminjaman siswa.</p>
+            </div>
+            <div style="background: var(--card-bg); border: 1px solid var(--line); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #2563eb;">
+                Sedang meminjam: <?= $sedangPinjam; ?> buku
+            </div>
+        </div>
+
+        <?php if ($hasilAksi === 'disetujui'): ?>
+            <div class="alert-box sukses">Pendaftar disetujui. Akun siswa aktif dan notifikasi sudah dikirim.</div>
+        <?php elseif ($hasilAksi === 'ditolak'): ?>
+            <div class="alert-box peringatan">Pendaftar ditolak. Akun dinonaktifkan dan siswa sudah diberi notifikasi.</div>
+        <?php elseif ($hasilAksi === 'dinonaktifkan'): ?>
+            <div class="alert-box info">Akun siswa dinonaktifkan. Siswa tidak bisa login sampai diaktifkan lagi.</div>
+        <?php elseif ($hasilAksi === 'diaktifkan'): ?>
+            <div class="alert-box info">Akun siswa diaktifkan kembali. Siswa sudah bisa login.</div>
+        <?php elseif ($hasilAksi === 'dihapus'): ?>
+            <div class="alert-box sukses">Akun siswa dihapus permanen dari database.</div>
+        <?php elseif ($hasilAksi === 'hapus_riwayat'): ?>
+            <div class="alert-box error">Akun tidak dihapus karena siswa ini masih punya riwayat peminjaman atau kunjungan.</div>
+        <?php elseif ($hasilAksi === 'gagal'): ?>
+            <div class="alert-box error">Aksi gagal diproses. Data siswa tidak ditemukan atau statusnya sudah sesuai.</div>
+        <?php endif; ?>
+
+        <?php if ($statSiswa['pending'] > 0): ?>
+            <div class="alert-box peringatan">Ada <?= $statSiswa['pending']; ?> pendaftar yang menunggu persetujuan (ACC). Pilih tab Menunggu ACC lalu tekan Setujui atau Tolak.</div>
+        <?php endif; ?>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 24px;">
+            <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); position: relative; overflow: hidden;">
+                <div style="position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: #2563eb;"></div>
+                <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Total Siswa</div>
+                <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 10px; color: #2563eb;"><?= $totalSiswa; ?></div>
+                <div style="font-size: 12px; color: var(--muted); margin-top: 6px;">Semua akun siswa terdaftar</div>
+            </div>
+
+            <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); position: relative; overflow: hidden;">
+                <div style="position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: #d97706;"></div>
+                <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Menunggu ACC</div>
+                <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 10px; color: #d97706;"><?= $statSiswa['pending']; ?></div>
+                <div style="font-size: 12px; color: var(--muted); margin-top: 6px;">Pendaftar belum diverifikasi</div>
+            </div>
+
+            <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); position: relative; overflow: hidden;">
+                <div style="position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: #16a34a;"></div>
+                <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Aktif</div>
+                <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 10px; color: #16a34a;"><?= $statSiswa['aktif']; ?></div>
+                <div style="font-size: 12px; color: var(--muted); margin-top: 6px;">Bisa masuk dan meminjam</div>
+            </div>
+
+            <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); position: relative; overflow: hidden;">
+                <div style="position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: #dc2626;"></div>
+                <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Nonaktif</div>
+                <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 10px; color: #dc2626;"><?= $statSiswa['nonaktif']; ?></div>
+                <div style="font-size: 12px; color: var(--muted); margin-top: 6px;">Akun dikunci sementara</div>
+            </div>
+        </div>
+
+        <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
+            <div class="filter-bar">
+                <div class="filter-tabs">
+                    <?php
+                    $tabDaftar = [
+                        'semua' => 'Semua (' . $totalSiswa . ')',
+                        'pending' => 'Menunggu ACC (' . $statSiswa['pending'] . ')',
+                        'aktif' => 'Aktif (' . $statSiswa['aktif'] . ')',
+                        'nonaktif' => 'Nonaktif (' . $statSiswa['nonaktif'] . ')',
+                    ];
+                    foreach ($tabDaftar as $nilai => $label):
+                        $p = [];
+                        if ($nilai !== 'semua') $p['status'] = $nilai;
+                        if ($cariQ !== '') $p['q'] = $cariQ;
+                        $tautan = 'admin-pengguna.php' . (!empty($p) ? '?' . http_build_query($p) : '');
+                    ?>
+                        <a href="<?= htmlspecialchars($tautan); ?>" class="filter-tab <?= $statusFilter === $nilai ? 'active' : ''; ?>"><?= $label; ?></a>
+                    <?php endforeach; ?>
+                </div>
+
+                <form action="admin-pengguna.php" method="GET" class="search-form">
+                    <?php if ($statusFilter !== 'semua'): ?>
+                        <input type="hidden" name="status" value="<?= htmlspecialchars($statusFilter); ?>">
+                    <?php endif; ?>
+                    <input type="text" name="q" class="input-ctrl" placeholder="Cari nama, NIS, email, atau kelas..." value="<?= htmlspecialchars($cariQ); ?>" aria-label="Cari siswa" style="min-width: 260px;">
+                    <button type="submit" class="btn-aksi" style="background: #2563eb; color: #ffffff; padding: 9px 16px;">Terapkan</button>
+                    <?php if ($cariQ !== ''): ?>
+                        <a href="admin-pengguna.php<?= $statusFilter !== 'semua' ? '?status=' . htmlspecialchars($statusFilter) : ''; ?>" class="btn-aksi" style="background: var(--line); color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; padding: 9px 16px; box-sizing: border-box;">Reset</a>
+                    <?php endif; ?>
+                </form>
+            </div>
+
+            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nama</th>
+                            <th>NIS</th>
+                            <th>Kelas</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th style="text-align: center;">Poin</th>
+                            <th style="text-align: center;">Dipinjam</th>
+                            <th style="text-align: center;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($daftarSiswa)): ?>
+                            <tr>
+                                <td colspan="9" style="text-align: center; padding: 28px; color: var(--muted);">
+                                    <?php if ($cariQ !== '' || $statusFilter !== 'semua'): ?>
+                                        Tidak ada siswa yang cocok dengan filter ini.
+                                    <?php else: ?>
+                                        Belum ada akun siswa yang terdaftar.
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php else: ?>
+                            <?php foreach ($daftarSiswa as $siswa): ?>
+                                <?php
+                                $statusS = strtolower(trim((string)($siswa['status'] ?? '')));
+                                $fotoS = trim((string)($siswa['foto'] ?? ''));
+                                $punyaFotoS = $fotoS !== '' && file_exists(__DIR__ . '/' . $fotoS);
+                                $namaS = (string)$siswa['nama'];
+                                ?>
+                                <tr>
+                                    <td><strong>USR-<?= str_pad((string)$siswa['UserID'], 5, '0', STR_PAD_LEFT); ?></strong></td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <?php if ($punyaFotoS): ?>
+                                                <img class="avatar-siswa" src="<?= htmlspecialchars($fotoS, ENT_QUOTES); ?>" alt="">
+                                            <?php else: ?>
+                                                <span class="avatar-huruf" aria-hidden="true"><?= htmlspecialchars(strtoupper(substr($namaS, 0, 1))); ?></span>
+                                            <?php endif; ?>
+                                            <strong><?= htmlspecialchars($namaS); ?></strong>
+                                        </div>
+                                    </td>
+                                    <td><?= htmlspecialchars((string)$siswa['nis']); ?></td>
+                                    <td><?= htmlspecialchars((string)$siswa['kelas']); ?></td>
+                                    <td><?= htmlspecialchars((string)$siswa['email']); ?></td>
+                                    <td>
+                                        <span class="badge-status badge-<?= htmlspecialchars($statusS); ?>">
+                                            <?= htmlspecialchars($labelStatus[$statusS] ?? ucfirst($statusS)); ?>
+                                        </span>
+                                    </td>
+                                    <td style="text-align: center;"><?= (int)$siswa['poin']; ?></td>
+                                    <td style="text-align: center;" title="Total peminjaman: <?= (int)$siswa['total_pinjam']; ?>">
+                                        <?= (int)$siswa['dipinjam']; ?>
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <form action="admin-pengguna.php" method="POST" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;">
+                                            <input type="hidden" name="action" value="siswa">
+                                            <input type="hidden" name="user_id" value="<?= (int)$siswa['UserID']; ?>">
+                                            <input type="hidden" name="filter_status" value="<?= htmlspecialchars($statusFilter); ?>">
+                                            <input type="hidden" name="filter_q" value="<?= htmlspecialchars($cariQ); ?>">
+
+                                            <?php if ($statusS === 'pending'): ?>
+                                                <button type="submit" name="aksi" value="setujui" class="btn-aksi btn-setuju">Setujui</button>
+                                                <button type="submit" name="aksi" value="tolak" class="btn-aksi btn-tolak" onclick="return confirm('Tolak pendaftaran ini? Akun dinonaktifkan dan siswa diberi notifikasi.');">Tolak</button>
+                                            <?php elseif ($statusS === 'aktif'): ?>
+                                                <button type="submit" name="aksi" value="nonaktifkan" class="btn-aksi btn-netral" onclick="return confirm('Nonaktifkan akun siswa ini? Siswa tidak bisa login sampai diaktifkan lagi.');">Nonaktifkan</button>
+                                            <?php else: ?>
+                                                <button type="submit" name="aksi" value="aktifkan" class="btn-aksi btn-setuju">Aktifkan</button>
+                                            <?php endif; ?>
+
+                                            <button type="submit" name="aksi" value="hapus" class="btn-aksi btn-hapus" onclick="return confirm('Hapus akun siswa ini permanen? Tindakan ini tidak bisa dibatalkan.');">Hapus</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer site-footer-navy">
+        <div class="container footer-navy-grid">
+            <div>
+                <a href="#atas" class="footer-navy-brand">
+                    <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
+                    <span>
+                        <span class="footer-navy-name">Perpustakaan Skaju</span>
+                        <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
+                    </span>
+                </a>
+                <p class="footer-navy-desc">
+                    Perpustakaan digital sekolah untuk menemukan koleksi buku, informasi, dan kegiatan literasi.
+                </p>
+                <ul class="footer-navy-list">
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
+                    </li>
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
+                    </li>
+                </ul>
+            </div>
+
+            <nav aria-label="Layanan perpustakaan">
+                <h2 class="footer-navy-heading">Layanan</h2>
+                <ul class="footer-navy-list">
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span>Maksimal 3 buku selama 7 hari</span>
+                    </li>
+                    <li class="footer-navy-row">
+                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span>Verifikasi dengan kartu pelajar</span>
+                    </li>
+                    <li>
+                        <a href="admin-transaksi.php" class="footer-navy-link">Kelola transaksi</a>
+                    </li>
+                    <li>
+                        <a href="admin-pengguna.php" class="footer-navy-link">Data Siswa</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <nav aria-label="Tautan cepat">
+                <h2 class="footer-navy-heading">Tautan</h2>
+                <ul class="footer-navy-list">
+                    <li>
+                        <a href="dashboard_admin.php" class="footer-navy-link">Dashboard</a>
+                    </li>
+                    <li>
+                        <a href="admin-buku.php" class="footer-navy-link">Kelola buku</a>
+                    </li>
+                    <li>
+                        <a href="katalog.php" class="footer-navy-link">Katalog buku</a>
+                    </li>
+                    <li>
+                        <a href="index.php" class="footer-navy-link">Beranda</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="container footer-navy-bottom">
+            <div>
+                <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+                <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
+            </div>
+            <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
+        </div>
+    </footer>
+
+    <script>
+        function updateThemeIcons(isDark) {
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+            if (sunIcon) sunIcon.style.display = isDark ? 'block' : 'none';
+            if (moonIcon) moonIcon.style.display = isDark ? 'none' : 'block';
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.contains('dark') || html.classList.contains('dark-mode');
+            if (isDark) {
+                html.classList.remove('dark', 'dark-mode');
+                localStorage.setItem('theme', 'light');
+                updateThemeIcons(false);
+            } else {
+                html.classList.add('dark', 'dark-mode');
+                localStorage.setItem('theme', 'dark');
+                updateThemeIcons(true);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const isDark = document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('dark-mode');
+            updateThemeIcons(isDark);
+        });
+    </script>
+</body>
+</html>

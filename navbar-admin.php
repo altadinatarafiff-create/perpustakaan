@@ -17,6 +17,11 @@ $adminNama = $adminNama ?? $_SESSION['username'] ?? 'Admin';
 $adminHuruf = strtoupper(substr((string)$adminNama, 0, 1));
 $activePage = $activePage ?? 'dashboard';
 
+// Foto profil admin (fallback ke huruf depan)
+$adminUserID = (int)($_SESSION['UserID'] ?? 0);
+$fotoProfilAdmin = ambilFotoProfil($conn, $adminUserID);
+$punyaFotoAdmin = $fotoProfilAdmin !== '' && file_exists(__DIR__ . '/' . $fotoProfilAdmin);
+
 // Format nama panggilan untuk tombol profil
 $pecahNamaAdmin = explode(' ', trim($adminNama));
 $namaPanggilanAdmin = $pecahNamaAdmin[0];
@@ -101,9 +106,13 @@ function skaju_admin_aktif($nama, $aktif)
                     aria-haspopup="true"
                     style="display: flex; align-items: center; gap: 8px; background: transparent; border: 0; cursor: pointer; padding: 0;"
                 >
-                    <span class="profile-letter" style="width: 38px; height: 38px; border-radius: 50%; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;">
-                        <?= skaju_admin_aman($adminHuruf); ?>
-                    </span>
+                    <?php if ($punyaFotoAdmin): ?>
+                        <img class="profile-letter" src="<?= skaju_admin_aman($fotoProfilAdmin); ?>" alt="Foto profil" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; display: block; flex-shrink: 0;">
+                    <?php else: ?>
+                        <span class="profile-letter" style="width: 38px; height: 38px; border-radius: 50%; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;">
+                            <?= skaju_admin_aman($adminHuruf); ?>
+                        </span>
+                    <?php endif; ?>
                     <span class="profile-name" style="font-size: 13px; font-weight: 600; color: #2563eb; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                         <?= skaju_admin_aman($namaTampilAdmin); ?>
                     </span>
@@ -116,9 +125,13 @@ function skaju_admin_aktif($nama, $aktif)
                     
                     <div class="profile-menu-inner" style="padding: 10px; border-bottom: 1px solid #dbe5f0;">
                         <div class="profile-menu-header" style="display: flex; align-items: center; gap: 10px;">
-                            <span class="profile-letter" style="width: 36px; height: 36px; font-size: 14px; display: flex; align-items: center; justify-content: center; background: #2563eb; color: white; border-radius: 50%; font-weight: bold; flex-shrink: 0;">
-                                <?= skaju_admin_aman($adminHuruf); ?>
-                            </span>
+                            <?php if ($punyaFotoAdmin): ?>
+                                <img class="profile-letter" src="<?= skaju_admin_aman($fotoProfilAdmin); ?>" alt="Foto profil" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; display: block; flex-shrink: 0;">
+                            <?php else: ?>
+                                <span class="profile-letter" style="width: 36px; height: 36px; font-size: 14px; display: flex; align-items: center; justify-content: center; background: #2563eb; color: white; border-radius: 50%; font-weight: bold; flex-shrink: 0;">
+                                    <?= skaju_admin_aman($adminHuruf); ?>
+                                </span>
+                            <?php endif; ?>
                             <div style="overflow: hidden;">
                                 <span class="profile-name1" style="font-size: 13px; font-weight: bold; color: #2563eb; display: block; overflow-wrap: break-word; line-height: 1.3;">
                                     <?= skaju_admin_aman($adminNama); ?>
