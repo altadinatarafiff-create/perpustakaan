@@ -76,8 +76,8 @@ CREATE TABLE `peminjaman` (
   `BukuID` int(11) NOT NULL,
   `tgl_pinjam` date NOT NULL,
   `tgl_jatuh_tempo` date NOT NULL,
-  `tgl_kembali` date NOT NULL,
-  `status_peminjaman` enum('dipinjam','kembali') NOT NULL
+  `tgl_kembali` date DEFAULT NULL,
+  `status_peminjaman` enum('pending','dipinjam','kembali','ditolak','hilang') NOT NULL DEFAULT 'pending'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------

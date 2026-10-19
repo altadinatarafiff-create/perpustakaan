@@ -759,7 +759,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap:12px; flex-wrap:wrap;">
                 <div>
                     <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 800; margin: 0;">Pilihan Pustakawan</h3>
-                    <p style="font-size: 12px; color: var(--muted); margin: 4px 0 0;"><?= count($pilihanList); ?>/3 buku tampil di beranda (index.php).</p>
+                    <p style="font-size: 12px; color: var(--muted); margin: 4px 0 0;"><?= count($pilihanList); ?>/3 slot sematan. Beranda utamakan buku berating tertinggi, sisanya diisi sematan ini.</p>
                 </div>
             </div>
 
@@ -791,7 +791,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
                     <thead><tr><th>Buku</th><th>Penulis</th><th>Rating</th><th>Stok</th><th>Aksi</th></tr></thead>
                     <tbody>
                         <?php if (empty($pilihanList)): ?>
-                        <tr><td colspan="5" style="text-align:center; padding:20px; color:var(--muted);">Belum ada buku pilihan khusus yang disematkan.</td></tr>
+                        <tr><td colspan="5" style="text-align:center; padding:20px; color:var(--muted);">Belum ada buku sematan. Beranda otomatis diisi buku dengan rating tertinggi.</td></tr>
                         <?php else: ?>
                             <?php foreach ($pilihanList as $pb): ?>
                             <?php $pbRata = $pb['rata'] !== null ? (float)$pb['rata'] : null; $pbTotal = (int)($pb['total_ulasan'] ?? 0); ?>

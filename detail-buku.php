@@ -175,7 +175,7 @@ function bintang($nilai, $maks = 5) {
 .form-card h3{margin:0 0 10px;font-size:15px;font-weight:800;color:#101828;}
 .star-input{display:flex;gap:8px;margin-bottom:12px;}
 .star-btn{width:46px;height:46px;border-radius:10px;border:1px solid #d8e3ef;background:#fff;font-size:22px;cursor:pointer;color:#9aa9bd;line-height:1;}
-.star-btn[aria-checked="true"]{border-color:#e8a100;background:#fff8e1;color:#e8a100;}
+.star-btn.on{border-color:#e8a100;background:#fff8e1;color:#e8a100;}
 .star-btn:focus-visible{outline:3px solid rgba(36,84,220,.35);outline-offset:2px;}
 .form-card textarea{width:100%;min-height:96px;resize:vertical;border:1px solid #d8e3ef;border-radius:10px;padding:12px;font-family:inherit;font-size:14px;color:#172033;background:#fff;}
 .form-card textarea:focus{border-color:#2454dc;box-shadow:0 0 0 3px rgba(36,84,220,.08);outline:none;}
@@ -306,6 +306,7 @@ html.dark-mode .mini-btn{background:#0f172a !important;color:#e2e8f0 !important;
 </div>
 
 <div>
+<?php if (!$isAdmin): ?>
 <div class="form-card" aria-label="Form ulasan">
 <h3><?= $ulasanSaya ? 'Ulasan kamu (bisa diubah)' : 'Beri rating untuk buku ini'; ?></h3>
 <form method="POST" action="aksi_ulasan.php" id="formUlasan">
@@ -314,7 +315,7 @@ html.dark-mode .mini-btn{background:#0f172a !important;color:#e2e8f0 !important;
 <div class="star-input" role="radiogroup" aria-label="Pilih bintang 1 sampai 5">
 <?php $nilaiAwal = (int)($ulasanSaya['rating'] ?? 0); ?>
 <?php for ($i = 1; $i <= 5; $i++): ?>
-<button type="button" class="star-btn" data-nilai="<?= $i; ?>" role="radio" aria-checked="<?= $nilaiAwal === $i ? 'true' : 'false'; ?>" aria-label="<?= $i; ?> bintang"><?= $nilaiAwal >= $i ? '★' : '☆'; ?></button>
+<button type="button" class="star-btn<?= $nilaiAwal >= $i ? ' on' : ''; ?>" data-nilai="<?= $i; ?>" role="radio" aria-checked="<?= $nilaiAwal === $i ? 'true' : 'false'; ?>" aria-label="<?= $i; ?> bintang"><?= $nilaiAwal >= $i ? '★' : '☆'; ?></button>
 <?php endfor; ?>
 </div>
 <input type="hidden" name="rating" id="inputRating" value="<?= $nilaiAwal; ?>" required>
@@ -335,6 +336,7 @@ html.dark-mode .mini-btn{background:#0f172a !important;color:#e2e8f0 !important;
 </form>
 <?php endif; ?>
 </div>
+<?php endif; ?>
 
 <?php if (empty($daftarUlasan)): ?>
 <div class="empty-ulasan">Belum ada ulasan untuk buku ini. Jadilah yang pertama memberi bintang dan komentar.</div>
@@ -365,7 +367,7 @@ html.dark-mode .mini-btn{background:#0f172a !important;color:#e2e8f0 !important;
 <?php endif; ?>
 </form>
 <form method="POST" action="aksi_ulasan.php" style="display:inline;" onsubmit="return confirm('Hapus ulasan ini?')">
-<input type="hidden" name="action" value="hapus">
+<input type="hidden" name="action" value="hapus_ulasan">
 <input type="hidden" name="buku_id" value="<?= (int)$buku['BukuID']; ?>">
 <input type="hidden" name="ulasan_id" value="<?= (int)$u['UlasanID']; ?>">
 <button type="submit" class="mini-btn danger">Hapus</button>
@@ -397,27 +399,32 @@ html.dark-mode .mini-btn{background:#0f172a !important;color:#e2e8f0 !important;
 
 <script>
 (function(){
-var nilai = parseInt(document.getElementById('inputRating').value || '0', 10);
+var inputRating = document.getElementById('inputRating');
+var nilai = inputRating ? parseInt(inputRating.value || '0', 10) : 0;
 var btns = Array.prototype.slice.call(document.querySelectorAll('.star-btn'));
 function gambar(){
 btns.forEach(function(b){
 var v = parseInt(b.getAttribute('data-nilai'), 10);
 var aktif = v <= nilai;
 b.textContent = aktif ? '★' : '☆';
+b.classList.toggle('on', aktif);
 b.setAttribute('aria-checked', v === nilai ? 'true' : 'false');
 });
 }
 btns.forEach(function(b){
-b.addEventListener('click', function(){ nilai = parseInt(b.getAttribute('data-nilai'), 10); document.getElementById('inputRating').value = String(nilai); gambar(); });
+b.addEventListener('click', function(){ nilai = parseInt(b.getAttribute('data-nilai'), 10); inputRating.value = String(nilai); gambar(); });
 b.addEventListener('keydown', function(e){
-if(e.key === 'ArrowRight' && nilai < 5){ nilai++; document.getElementById('inputRating').value = String(nilai); gambar(); }
-if(e.key === 'ArrowLeft' && nilai > 1){ nilai--; document.getElementById('inputRating').value = String(nilai); gambar(); }
+if(e.key === 'ArrowRight' && nilai < 5){ nilai++; inputRating.value = String(nilai); gambar(); }
+if(e.key === 'ArrowLeft' && nilai > 1){ nilai--; inputRating.value = String(nilai); gambar(); }
 });
 });
 gambar();
-document.getElementById('formUlasan').addEventListener('submit', function(e){
+var formUlasan = document.getElementById('formUlasan');
+if(formUlasan){
+formUlasan.addEventListener('submit', function(e){
 if(!nilai || nilai < 1 || nilai > 5){ e.preventDefault(); alert('Pilih rating bintang 1 sampai 5 dulu.'); }
 });
+}
 var pinjamBtn = document.querySelector('[data-pinjam]');
 if(pinjamBtn){
 pinjamBtn.addEventListener('click', function(){

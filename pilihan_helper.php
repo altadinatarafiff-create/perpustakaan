@@ -1,8 +1,8 @@
 <?php
-// Sumber tunggal ranking Pilihan Pustakawan (mode hybrid).
-// - Buku yang disematkan admin (is_pilihan = 1) selalu kebagian slot.
-// - Sisa slot diisi otomatis dari rating tertinggi (rata-rata, lalu jumlah ulasan, lalu terbaru).
-// - Bila rating belum cukup, slot diisi buku stok tersedia terbaru.
+// Sumber tunggal ranking Pilihan Pustakawan.
+// - Rating jadi penentu utama: buku berating rata-rata tertinggi (minimal 1 ulasan) mengisi slot lebih dulu.
+// - Sisa slot diisi buku sematan admin (is_pilihan = 1), supaya pustakawan tetap bisa mengubah tampilan.
+// - Bila masih kurang, slot diisi buku stok tersedia terbaru.
 // Kembalian per buku: BukuID, judul, penulis, cover_path, stok, is_pilihan,
 // rata (float atau null bila belum ada ulasan), total_ulasan (int),
 // sumber ('manual', 'rating', atau 'terbaru').
@@ -41,27 +41,27 @@ function pilihan_pustakawan($conn, $limit = 3) {
     $terpilih = [];
     $terpakai = [];
 
-    // 1. Sematan manual admin dijamin masuk, diurutkan rating tertinggi.
-    $manual = array_values(array_filter($semua, function ($x) { return $x['is_pilihan'] === 1; }));
-    usort($manual, $bandingRating);
-    foreach ($manual as $m) {
+    // 1. Rating utama: buku berating tertinggi (minimal 1 ulasan) mengisi slot lebih dulu.
+    $berating = array_values(array_filter($semua, function ($x) { return $x['total_ulasan'] > 0; }));
+    usort($berating, $bandingRating);
+    foreach ($berating as $k) {
         if (count($terpilih) >= $limit) break;
-        $m['sumber'] = 'manual';
-        $terpilih[] = $m;
-        $terpakai[$m['BukuID']] = true;
+        $k['sumber'] = 'rating';
+        $terpilih[] = $k;
+        $terpakai[$k['BukuID']] = true;
     }
 
-    // 2. Sisa slot diisi rating tertinggi (minimal 1 ulasan).
+    // 2. Admin tetap bisa mengubah: sisa slot diisi buku sematan (is_pilihan = 1).
     if (count($terpilih) < $limit) {
-        $kandidat = array_values(array_filter($semua, function ($x) use ($terpakai) {
-            return !isset($terpakai[$x['BukuID']]) && $x['total_ulasan'] > 0;
+        $manual = array_values(array_filter($semua, function ($x) use ($terpakai) {
+            return !isset($terpakai[$x['BukuID']]) && $x['is_pilihan'] === 1;
         }));
-        usort($kandidat, $bandingRating);
-        foreach ($kandidat as $k) {
+        usort($manual, $bandingRating);
+        foreach ($manual as $m) {
             if (count($terpilih) >= $limit) break;
-            $k['sumber'] = 'rating';
-            $terpilih[] = $k;
-            $terpakai[$k['BukuID']] = true;
+            $m['sumber'] = 'manual';
+            $terpilih[] = $m;
+            $terpakai[$m['BukuID']] = true;
         }
     }
 

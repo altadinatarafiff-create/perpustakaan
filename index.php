@@ -975,12 +975,12 @@ function teksRatingPilihan(b) {
 }
 const picksHasil = [];
 const picksTerpakai = new Set();
-books.filter(b => Number(b.pilihan) === 1).sort(bandingPilihan).forEach(b => {
-    if (picksHasil.length < 3) { b.sumber = 'manual'; picksHasil.push(b); picksTerpakai.add(b.id); }
+books.filter(b => Number(b.totalUlasan || 0) > 0).sort(bandingPilihan).forEach(b => {
+    if (picksHasil.length < 3) { b.sumber = 'rating'; picksHasil.push(b); picksTerpakai.add(b.id); }
 });
 if (picksHasil.length < 3) {
-    books.filter(b => !picksTerpakai.has(b.id) && Number(b.totalUlasan || 0) > 0).sort(bandingPilihan).forEach(b => {
-        if (picksHasil.length < 3) { b.sumber = 'rating'; picksHasil.push(b); picksTerpakai.add(b.id); }
+    books.filter(b => !picksTerpakai.has(b.id) && Number(b.pilihan) === 1).sort(bandingPilihan).forEach(b => {
+        if (picksHasil.length < 3) { b.sumber = 'manual'; picksHasil.push(b); picksTerpakai.add(b.id); }
     });
 }
 if (picksHasil.length < 3) {
