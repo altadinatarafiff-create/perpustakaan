@@ -58,31 +58,33 @@ function skaju_siswa_aktif($nama, $aktif)
 <!-- NAVBAR SISWA -->
 <header class="site-header">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <div class="container header-inner">
+    <div class="container header-inner" style="display: flex; align-items: center; justify-content: space-between;">
 
-        <!-- BACK BUTTON (sebelum logo) -->
-        <a href="index.php" class="back-btn" aria-label="Kembali ke Beranda" style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;border:1px solid #dbeafe;background:#fff;color:#1e293b;text-decoration:none;margin-right:8px;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        </a>
+        <!-- WRAPPER KIRI: TOMBOL BACK & BRAND LOGO -->
+        <div style="display: inline-flex; align-items: center; gap: 10px;">
+            <!-- BACK BUTTON -->
+            <a href="index.php" class="back-btn" aria-label="Kembali ke Beranda" style="display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; min-width: 38px; border-radius: 10px; border: 1px solid #dbeafe; background: #fff; color: #1e293b; text-decoration: none; margin: 0;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </a>
 
-        <!-- BRAND -->
-        <a href="dashboard_siswa.php" class="brand" aria-label="Dashboard siswa">
-            <img
-                src="pic/logobuk.jpg"
-                alt="Logo Perpustakaan Skaju"
-                class="brand-logo-img"
-                width="40"
-                height="40"
-            >
-            <span class="brand-text">
-                <span class="brand-title">Perpustakaan Skaju</span>
-                <span class="brand-sub">PERPUSTAKAAN DIGITAL</span>
-            </span>
-        </a>
+            <!-- BRAND TANPA KOTAK PUTIH, LOGO BESAR & TEKS MERAPAT -->
+            <a href="dashboard_siswa.php" class="brand" aria-label="Dashboard siswa" style="display: inline-flex; align-items: center; gap: 5px; background: transparent !important; padding: 0 !important; margin: 0 !important; border: none !important; box-shadow: none !important; text-decoration: none;">
+                <img
+                    src="pic/logo-skaju.png"
+                    alt="Logo Skaju Pustaka"
+                    class="brand-logo-img"
+                    style="width: 54px; height: 54px; max-height: 54px; object-fit: contain; background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; display: block;"
+                    onerror="this.src='logo-skaju.png'"
+                >
+                <span class="brand-text" style="display: flex; flex-direction: column; justify-content: center; margin-left: -2px;">
+                    <span class="brand-title" style="font-size: 17px; font-weight: 800; line-height: 1.15; letter-spacing: -0.3px;">Skaju Pustaka</span>
+                    <span class="brand-sub" style="font-size: 10px; font-weight: 700; letter-spacing: 0.5px; opacity: 0.85;">PERPUSTAKAAN DIGITAL</span>
+                </span>
+            </a>
+        </div>
 
-        <!-- MENU UTAMA SISWA -->
+        <!-- MENU UTAMA SISWA (BERANDA SUDAH DIHAPUS KARENA ADA TOMBOL BACK) -->
         <nav class="main-nav" aria-label="Navigasi siswa">
-            <a href="index.php"<?= skaju_siswa_aktif('beranda', $activePage); ?>>Beranda</a>
             <a href="dashboard_siswa.php"<?= skaju_siswa_aktif('dashboard', $activePage); ?>>Dashboard</a>
             <a href="katalog.php"<?= skaju_siswa_aktif('katalog', $activePage); ?>>Katalog</a>
             <a href="peminjaman-siswa.php"<?= skaju_siswa_aktif('peminjaman', $activePage); ?>>Peminjaman</a>
@@ -261,10 +263,9 @@ function skaju_siswa_aktif($nama, $aktif)
 
     </div>
 
-    <!-- MENU MOBILE -->
+    <!-- MENU MOBILE (BERANDA SUDAH DIHAPUS) -->
     <div id="menu-mobile" class="mobile-menu">
         <nav class="mobile-nav" aria-label="Navigasi seluler">
-            <a href="index.php">Beranda</a>
             <a href="dashboard_siswa.php">Dashboard</a>
             <a href="leaderboard.php">Leaderboard</a>
             <a href="katalog.php">Katalog</a>
@@ -280,6 +281,21 @@ function skaju_siswa_aktif($nama, $aktif)
 </header>
 
 <style>
+/* Reset class brand bawaan css agar tidak membuat kotak putih */
+.site-header .brand {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+.site-header .brand-logo-img {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+
 /* SAAT DARK MODE AKTIF */
 html.dark .site-header,
 html.dark-mode .site-header {
