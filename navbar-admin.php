@@ -1,4 +1,3 @@
-navbar-admin.php
 <?php
 require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/helper_notif.php';
@@ -65,27 +64,30 @@ if (!function_exists('skaju_admin_sub_aktif')) {
 <!-- NAVBAR ADMIN -->
 <header class="site-header">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <div class="container header-inner">
+    <div class="container header-inner" style="display: flex; align-items: center; justify-content: space-between;">
         
-        <!-- BACK BUTTON (sebelum logo) -->
-        <a href="index.php" class="back-btn" aria-label="Kembali ke Beranda" style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;border:1px solid #dbeafe;background:#fff;color:#1e293b;text-decoration:none;margin-right:8px;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        </a>
+        <!-- WRAPPER KIRI: TOMBOL BACK & BRAND LOGO -->
+        <div style="display: inline-flex; align-items: center; gap: 10px;">
+            <!-- BACK BUTTON -->
+            <a href="index.php" class="back-btn" aria-label="Kembali ke Beranda" style="display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; min-width: 38px; border-radius: 10px; border: 1px solid #dbeafe; background: #fff; color: #1e293b; text-decoration: none; margin: 0;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </a>
 
-        <!-- BRAND -->
-        <a href="dashboard_admin.php" class="brand" aria-label="Dashboard Admin">
-            <img
-                src="pic/logobuk.jpg"
-                alt="Logo Perpustakaan Skaju"
-                class="brand-logo-img"
-                width="40"
-                height="40"
-            >
-            <span class="brand-text">
-                <span class="brand-title">Perpustakaan Skaju</span>
-                <span class="brand-sub">PANEL ADMINISTRATOR</span>
-            </span>
-        </a>
+            <!-- BRAND LOGO DAN TEKS SEJAJAR TANPA KOTAK PUTIH -->
+            <a href="dashboard_admin.php" class="brand" aria-label="Dashboard Admin" style="display: inline-flex; align-items: center; gap: 5px; background: transparent !important; padding: 0 !important; margin: 0 !important; border: none !important; box-shadow: none !important; text-decoration: none;">
+                <img
+                    src="pic/logo-skaju.png"
+                    alt="Logo Skaju Pustaka"
+                    class="brand-logo-img"
+                    style="width: 54px; height: 54px; max-height: 54px; object-fit: contain; background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; display: block;"
+                    onerror="this.src='logo-skaju.png'"
+                >
+                <span class="brand-text" style="display: flex; flex-direction: column; justify-content: center; margin-left: -2px;">
+                    <span class="brand-title" style="font-size: 17px; font-weight: 800; line-height: 1.15; letter-spacing: -0.3px;">Skaju Pustaka</span>
+                    <span class="brand-sub" style="font-size: 10px; font-weight: 700; letter-spacing: 0.5px; opacity: 0.85;">PANEL ADMINISTRATOR</span>
+                </span>
+            </a>
+        </div>
 
         <!-- MENU UTAMA ADMIN: 3 GRUP DROPDOWN -->
         <nav class="main-nav" aria-label="Navigasi admin">
@@ -98,7 +100,6 @@ if (!function_exists('skaju_admin_sub_aktif')) {
                 </button>
                 <div class="nav-dropdown-menu" id="menuDashboard">
                     <a href="dashboard_admin.php"<?= skaju_admin_sub_aktif('dashboard', $activePage); ?>>Ringkasan</a>
-                    <!-- <a href="index.php">Perpustakaan</a> -->
                     <a href="laporan-admin.php"<?= skaju_admin_sub_aktif('laporan', $activePage); ?>>Statistik Peminjaman Buku</a>
                     <a href="dashboard_admin.php#pilihan-pustakawan"<?= skaju_admin_sub_aktif('pilihan', $activePage); ?>>Pilihan Pustakawan</a>
                     <a href="admin-transaksi.php"<?= skaju_admin_sub_aktif('transaksi-dashboard', $activePage); ?>>Transaksi Peminjaman Buku</a>
@@ -128,9 +129,6 @@ if (!function_exists('skaju_admin_sub_aktif')) {
                     </svg>
                 </button>
                 <div class="nav-dropdown-menu" id="menuPengajuan">
-                    <!-- <a href="admin-transaksi.php#statistik-peminjaman"<?= skaju_admin_sub_aktif('statistik-peminjaman', $activePage); ?>>Statistik Peminjaman</a>
-                    <a href="admin-perpanjangan.php#statistik-perpanjangan"<?= skaju_admin_sub_aktif('statistik-perpanjangan', $activePage); ?>>Statistik Perpanjangan</a>
-                    <a href="admin-pengembalian.php#statistik-pengembalian"<?= skaju_admin_sub_aktif('statistik-pengembalian', $activePage); ?>>Statistik Pengembalian</a> -->
                     <a href="admin-transaksi.php"<?= skaju_admin_sub_aktif('transaksi', $activePage); ?>>Data Peminjaman</a>
                     <a href="admin-perpanjangan.php"<?= skaju_admin_sub_aktif('perpanjangan', $activePage); ?>>Data Perpanjangan</a>
                     <a href="admin-pengembalian.php"<?= skaju_admin_sub_aktif('pengembalian', $activePage); ?>>Data Pengembalian</a>
@@ -232,9 +230,9 @@ if (!function_exists('skaju_admin_sub_aktif')) {
 
                         <!-- PENGATURAN -->
                         <a href="pengaturan.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="12" cy="12" r="3"></circle>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"></path>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                             </svg>
                             <span>Pengaturan</span>
                         </a>
@@ -295,7 +293,6 @@ if (!function_exists('skaju_admin_sub_aktif')) {
                 </summary>
                 <div class="mobile-sub">
                     <a href="dashboard_admin.php">Ringkasan</a>
-                    <!-- <a href="index.php">Perpustakaan</a> -->
                     <a href="laporan-admin.php">Statistik Peminjaman Buku</a>
                     <a href="dashboard_admin.php#pilihan-pustakawan">Pilihan Pustakawan</a>
                     <a href="admin-transaksi.php">Transaksi Peminjaman Buku</a>
@@ -325,9 +322,6 @@ if (!function_exists('skaju_admin_sub_aktif')) {
                     </svg>
                 </summary>
                 <div class="mobile-sub">
-                    <a href="admin-transaksi.php#statistik-peminjaman">Statistik Peminjaman</a>
-                    <a href="admin-perpanjangan.php#statistik-perpanjangan">Statistik Perpanjangan</a>
-                    <a href="admin-pengembalian.php#statistik-pengembalian">Statistik Pengembalian</a>
                     <a href="admin-transaksi.php">Data Peminjaman</a>
                     <a href="admin-perpanjangan.php">Data Perpanjangan</a>
                     <a href="admin-pengembalian.php">Data Pengembalian</a>
@@ -344,6 +338,21 @@ if (!function_exists('skaju_admin_sub_aktif')) {
 </header>
 
 <style>
+/* Reset class brand bawaan css agar tidak membuat kotak putih */
+.site-header .brand {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+.site-header .brand-logo-img {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+
 /* DROPDOWN NAVIGASI ADMIN */
 .main-nav {
     gap: 2px;
