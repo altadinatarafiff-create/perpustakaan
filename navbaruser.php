@@ -66,22 +66,22 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
     <div class="container header-inner" style="display: flex; align-items: center; justify-content: space-between;">
 
         <!-- WRAPPER KIRI: TOMBOL BACK & BRAND LOGO -->
-        <div style="display: inline-flex; align-items: center; gap: 12px;">
+        <div style="display: inline-flex; align-items: center; gap: 10px;">
             <!-- BACK BUTTON -->
             <a href="index.php" class="back-btn" aria-label="Kembali ke Beranda" style="display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; min-width: 38px; border-radius: 10px; border: 1px solid #dbeafe; background: #fff; color: #1e293b; text-decoration: none; margin: 0;">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </a>
 
-            <!-- BRAND DENGAN LOGO SEDIKIT LEBIH BESAR & JARAK TEKS PROPORSIONAL -->
-            <a href="#atas" class="brand" aria-label="Perpustakaan beranda" style="display: inline-flex; align-items: center; gap: 8px; background: transparent !important; padding: 0 !important; margin: 0 !important; border: none !important; box-shadow: none !important; text-decoration: none;">
+            <!-- BRAND DENGAN LOGO BESAR & TEKS LEBIH MERAPAT KE KIRI -->
+            <a href="#atas" class="brand" aria-label="Perpustakaan beranda" style="display: inline-flex; align-items: center; gap: 5px; background: transparent !important; padding: 0 !important; margin: 0 !important; border: none !important; box-shadow: none !important; text-decoration: none;">
                 <img
                     src="pic/logo-skaju.png"
                     alt="Logo Skaju Pustaka"
                     class="brand-logo-img"
-                    style="width: 46px; height: 46px; object-fit: contain; background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; display: block;"
+                    style="width: 54px; height: 54px; max-height: 54px; object-fit: contain; background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; display: block;"
                     onerror="this.src='logo-skaju.png'"
                 >
-                <span class="brand-text" style="display: flex; flex-direction: column; justify-content: center;">
+                <span class="brand-text" style="display: flex; flex-direction: column; justify-content: center; margin-left: -2px;">
                     <span class="brand-title" style="font-size: 17px; font-weight: 800; line-height: 1.15; letter-spacing: -0.3px;">Skaju Pustaka</span>
                     <span class="brand-sub" style="font-size: 10px; font-weight: 700; letter-spacing: 0.5px; opacity: 0.85;">PERPUSTAKAAN DIGITAL</span>
                 </span>
@@ -438,3 +438,5 @@ document.addEventListener('DOMContentLoaded', function () {
             mobileMenu.classList.toggle('open', !isOpen);
         });
     }
+});
+</script>
