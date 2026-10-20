@@ -223,10 +223,9 @@ function aman($data) {
 </head>
 <body>
 
-    <?php 
+    <?php
     $adminNama = $username;
-    $activePage = 'notifikasi';
-    require __DIR__ . '/Navbar-admin.php'; 
+    require __DIR__ . '/navbar-notif-admin.php';
     ?>
 
     <main class="notif-container" id="atas">
