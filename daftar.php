@@ -87,8 +87,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $conn,
                     "Pendaftaran Anggota Baru",
                     "Siswa baru bernama " . $nama . " (" . $kelas_lengkap . ") mendaftar dan menunggu verifikasi.",
-                    "admin-anggota.php",
-                    "warning"
+                    "peringatan"
                 );
 
                 $pesan = "Pendaftaran berhasil dikirim. Akun Anda sedang menunggu persetujuan admin sebelum bisa masuk.";

@@ -923,7 +923,7 @@ function bookCard(book) {
                     ${book.stok > 0 ? `Tersedia · Stok ${book.stok}` : 'Stok habis'}
                 </div>
                 ${statusHTML(status)}
-                <div class="book-tenor">Maks. pinjam 3 hari</div>
+                <div class="book-tenor">Maks. pinjam 7 hari</div>
                 <span class="book-detail-hint">Klik kartu untuk detail dan rating</span>
                 ${button}
             </div>

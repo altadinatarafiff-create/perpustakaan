@@ -7,7 +7,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 /*
  * Endpoint AJAX pengajuan peminjaman.
- * Status baru selalu "pending". Batas pengembalian awal 3 hari setelah tanggal pinjam.
+ * Status baru selalu "pending". Jatuh tempo sementara +3 hari, ditetapkan ulang 7 hari oleh admin saat disetujui.
  * Stok TIDAK dikurangi saat pengajuan; stok diproses ketika admin menerima.
  */
 
