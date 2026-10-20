@@ -72,14 +72,15 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
 
         <a href="#atas" class="brand" aria-label="Perpustakaan beranda">
             <img
-                src="pic/logobuk.jpg"
-                alt="Logo Perpustakaan Skaju"
+                src="pic/logo-skaju.png"
+                alt="Logo Skaju Pustaka"
                 class="brand-logo-img"
                 width="40"
                 height="40"
+                onerror="this.src='logo-skaju.png'"
             >
             <span class="brand-text">
-                <span class="brand-title">Perpustakaan Skaju</span>
+                <span class="brand-title">Skaju Pustaka</span>
                 <span class="brand-sub">PERPUSTAKAAN DIGITAL</span>
             </span>
         </a>
