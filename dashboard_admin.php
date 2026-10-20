@@ -684,7 +684,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
         </div>
 
         <!-- DAFTAR ADMIN (LEBAR SEJAJAR PERSIS DENGAN KOTAK DI ATASNYA) -->
-        <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 24px;">
+        <div id="daftar-admin" class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 24px; scroll-margin-top: 120px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap:12px; flex-wrap:wrap;">
                 <div>
                     <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 800; margin: 0;">Daftar Admin</h3>
@@ -755,7 +755,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
         </div>
 
         <!-- PILIHAN PUSTAKAWAN (LEBAR SEJAJAR PERSIS DENGAN KOTAK DI ATASNYA) -->
-        <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 24px;">
+        <div id="pilihan-pustakawan" class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 24px; scroll-margin-top: 120px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap:12px; flex-wrap:wrap;">
                 <div>
                     <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 800; margin: 0;">Pilihan Pustakawan</h3>

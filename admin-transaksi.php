@@ -407,7 +407,7 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 24px;">
+        <div id="statistik-peminjaman" style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 24px; scroll-margin-top: 120px;">
             <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
                     <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 800; margin: 0;">Statistik Peminjaman Buku</h3>

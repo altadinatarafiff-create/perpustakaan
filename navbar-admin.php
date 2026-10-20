@@ -30,9 +30,22 @@ $namaTampilAdmin = (count($pecahNamaAdmin) > 1) ? $namaPanggilanAdmin . '...' : 
 // Hitung notifikasi belum dibaca untuk admin (UserID = 0)
 $jmlNotifAdmin = hitungNotifBelumDibaca($conn, 0, 'admin');
 
-function skaju_admin_aktif($nama, $aktif)
-{
-    return $nama === $aktif ? ' class="active" aria-current="page"' : '';
+if (!function_exists('skaju_admin_grup_aktif')) {
+    function skaju_admin_grup_aktif($halaman, $aktif)
+    {
+        return in_array($aktif, $halaman, true) ? ' current' : '';
+    }
+}
+
+if (!function_exists('skaju_admin_sub_aktif')) {
+    function skaju_admin_sub_aktif($nama, $aktif)
+    {
+        if ($nama !== $aktif) {
+            return ' class="admin-dropdown-link"';
+        }
+
+        return ' class="admin-dropdown-link active" aria-current="page"';
+    }
 }
 ?>
 
@@ -73,15 +86,55 @@ function skaju_admin_aktif($nama, $aktif)
             </span>
         </a>
 
-        <!-- MENU UTAMA ADMIN SESUAI KATA BARU -->
+        <!-- MENU UTAMA ADMIN: 3 GRUP DROPDOWN -->
         <nav class="main-nav" aria-label="Navigasi admin">
-            <a href="dashboard_admin.php"<?= skaju_admin_aktif('dashboard', $activePage); ?>>Dashboard</a>
-            <a href="admin-buku.php"<?= skaju_admin_aktif('buku', $activePage); ?>>Kelola Buku</a>
-            <a href="admin-transaksi.php"<?= skaju_admin_aktif('transaksi', $activePage); ?>>Sirkulasi</a>
-            <a href="admin-kunjungan.php"<?= skaju_admin_aktif('kunjungan', $activePage); ?>>Kunjungan</a>
-            <a href="admin-pengguna.php"<?= skaju_admin_aktif('pengguna', $activePage); ?>>Data Siswa</a>
-            <a href="admin-perpanjangan.php"<?= skaju_admin_aktif('perpanjangan', $activePage); ?>>Perpanjangan</a>
-            <a href="admin-pengembalian.php"<?= skaju_admin_aktif('pengembalian', $activePage); ?>>Pengembalian</a>
+            <div class="nav-dropdown<?= skaju_admin_grup_aktif(['dashboard', 'laporan'], $activePage); ?>">
+                <button type="button" class="nav-dropdown-btn" aria-expanded="false" aria-controls="menuDashboard">
+                    Dashboard
+                    <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"></path>
+                    </svg>
+                </button>
+                <div class="nav-dropdown-menu" id="menuDashboard">
+                    <a href="dashboard_admin.php"<?= skaju_admin_sub_aktif('dashboard', $activePage); ?>>Ringkasan</a>
+                    <!-- <a href="index.php">Perpustakaan</a> -->
+                    <a href="laporan-admin.php"<?= skaju_admin_sub_aktif('laporan', $activePage); ?>>Statistik Peminjaman Buku</a>
+                    <a href="dashboard_admin.php#pilihan-pustakawan"<?= skaju_admin_sub_aktif('pilihan', $activePage); ?>>Pilihan Pustakawan</a>
+                    <a href="admin-transaksi.php"<?= skaju_admin_sub_aktif('transaksi-dashboard', $activePage); ?>>Transaksi Peminjaman Buku</a>
+                </div>
+            </div>
+
+            <div class="nav-dropdown<?= skaju_admin_grup_aktif(['pengguna', 'buku', 'kunjungan'], $activePage); ?>">
+                <button type="button" class="nav-dropdown-btn" aria-expanded="false" aria-controls="menuData">
+                    Data
+                    <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"></path>
+                    </svg>
+                </button>
+                <div class="nav-dropdown-menu" id="menuData">
+                    <a href="admin-pengguna.php"<?= skaju_admin_sub_aktif('pengguna', $activePage); ?>>Data Siswa</a>
+                    <a href="dashboard_admin.php#daftar-admin"<?= skaju_admin_sub_aktif('data-admin', $activePage); ?>>Data Admin</a>
+                    <a href="admin-buku.php"<?= skaju_admin_sub_aktif('buku', $activePage); ?>>Data Buku</a>
+                    <a href="admin-kunjungan.php"<?= skaju_admin_sub_aktif('kunjungan', $activePage); ?>>Data Kunjungan</a>
+                </div>
+            </div>
+
+            <div class="nav-dropdown<?= skaju_admin_grup_aktif(['transaksi', 'perpanjangan', 'pengembalian'], $activePage); ?>">
+                <button type="button" class="nav-dropdown-btn" aria-expanded="false" aria-controls="menuPengajuan">
+                    Pengajuan
+                    <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"></path>
+                    </svg>
+                </button>
+                <div class="nav-dropdown-menu" id="menuPengajuan">
+                    <!-- <a href="admin-transaksi.php#statistik-peminjaman"<?= skaju_admin_sub_aktif('statistik-peminjaman', $activePage); ?>>Statistik Peminjaman</a>
+                    <a href="admin-perpanjangan.php#statistik-perpanjangan"<?= skaju_admin_sub_aktif('statistik-perpanjangan', $activePage); ?>>Statistik Perpanjangan</a>
+                    <a href="admin-pengembalian.php#statistik-pengembalian"<?= skaju_admin_sub_aktif('statistik-pengembalian', $activePage); ?>>Statistik Pengembalian</a> -->
+                    <a href="admin-transaksi.php"<?= skaju_admin_sub_aktif('transaksi', $activePage); ?>>Data Peminjaman</a>
+                    <a href="admin-perpanjangan.php"<?= skaju_admin_sub_aktif('perpanjangan', $activePage); ?>>Data Perpanjangan</a>
+                    <a href="admin-pengembalian.php"<?= skaju_admin_sub_aktif('pengembalian', $activePage); ?>>Data Pengembalian</a>
+                </div>
+            </div>
         </nav>
 
         <div class="header-actions" style="display: flex; align-items: center; gap: 10px;">
@@ -232,11 +285,54 @@ function skaju_admin_aktif($nama, $aktif)
     <!-- MENU MOBILE -->
     <div id="menu-mobile" class="mobile-menu">
         <nav class="mobile-nav" aria-label="Navigasi seluler admin">
-            <a href="dashboard_admin.php">Dashboard</a>
-            <a href="admin-buku.php">Kelola Buku</a>
-            <a href="admin-transaksi.php">Sirkulasi</a>
-            <a href="admin-kunjungan.php">Kunjungan</a>
-            <a href="admin-pengguna.php">Data Siswa</a>
+            <details class="mobile-group">
+                <summary>
+                    Dashboard
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"></path>
+                    </svg>
+                </summary>
+                <div class="mobile-sub">
+                    <a href="dashboard_admin.php">Ringkasan</a>
+                    <!-- <a href="index.php">Perpustakaan</a> -->
+                    <a href="laporan-admin.php">Statistik Peminjaman Buku</a>
+                    <a href="dashboard_admin.php#pilihan-pustakawan">Pilihan Pustakawan</a>
+                    <a href="admin-transaksi.php">Transaksi Peminjaman Buku</a>
+                </div>
+            </details>
+
+            <details class="mobile-group">
+                <summary>
+                    Data
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"></path>
+                    </svg>
+                </summary>
+                <div class="mobile-sub">
+                    <a href="admin-pengguna.php">Data Siswa</a>
+                    <a href="dashboard_admin.php#daftar-admin">Data Admin</a>
+                    <a href="admin-buku.php">Data Buku</a>
+                    <a href="admin-kunjungan.php">Data Kunjungan</a>
+                </div>
+            </details>
+
+            <details class="mobile-group">
+                <summary>
+                    Pengajuan
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"></path>
+                    </svg>
+                </summary>
+                <div class="mobile-sub">
+                    <a href="admin-transaksi.php#statistik-peminjaman">Statistik Peminjaman</a>
+                    <a href="admin-perpanjangan.php#statistik-perpanjangan">Statistik Perpanjangan</a>
+                    <a href="admin-pengembalian.php#statistik-pengembalian">Statistik Pengembalian</a>
+                    <a href="admin-transaksi.php">Data Peminjaman</a>
+                    <a href="admin-perpanjangan.php">Data Perpanjangan</a>
+                    <a href="admin-pengembalian.php">Data Pengembalian</a>
+                </div>
+            </details>
+
             <a href="leaderboard.php">Leaderboard</a>
             <a href="notifikasi-admin.php">Notifikasi (<?= $jmlNotifAdmin; ?>)</a>
             <a href="profil.php">Profile</a>
@@ -247,6 +343,181 @@ function skaju_admin_aktif($nama, $aktif)
 </header>
 
 <style>
+/* DROPDOWN NAVIGASI ADMIN */
+.main-nav {
+    gap: 2px;
+}
+
+.nav-dropdown {
+    position: relative;
+}
+
+.nav-dropdown-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.nav-dropdown-btn:hover,
+.nav-dropdown.open > .nav-dropdown-btn,
+.nav-dropdown.current > .nav-dropdown-btn {
+    color: #1d4ed8;
+    background: #eff6ff;
+}
+
+.nav-chevron {
+    transition: transform 0.18s ease;
+}
+
+.nav-dropdown.open .nav-chevron {
+    transform: rotate(180deg);
+}
+
+.nav-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 60;
+    display: none;
+    min-width: 250px;
+    padding: 8px;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+}
+
+.nav-dropdown.open .nav-dropdown-menu {
+    display: block;
+}
+
+.main-nav .admin-dropdown-link {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.main-nav .admin-dropdown-link:hover {
+    color: #1d4ed8;
+    background: #eff6ff;
+}
+
+.main-nav .admin-dropdown-link.active {
+    color: #1d4ed8;
+    background: #dbeafe;
+    font-weight: 700;
+}
+
+/* GRUP MENU MOBILE */
+.mobile-nav > a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+}
+
+.mobile-group {
+    border-radius: 8px;
+}
+
+.mobile-group summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+}
+
+.mobile-group summary::-webkit-details-marker {
+    display: none;
+}
+
+.mobile-group summary::marker {
+    content: "";
+}
+
+.mobile-group summary:hover {
+    background: var(--cream);
+}
+
+.mobile-group[open] summary {
+    color: #1d4ed8;
+    background: #eff6ff;
+}
+
+.mobile-group summary svg {
+    flex-shrink: 0;
+    transition: transform 0.18s ease;
+}
+
+.mobile-group[open] summary svg {
+    transform: rotate(180deg);
+}
+
+.mobile-sub {
+    display: grid;
+    gap: 2px;
+    padding: 4px 0 6px 10px;
+}
+
+.mobile-sub a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.mobile-sub a:hover {
+    background: var(--cream);
+}
+
+@media (max-width: 1023px) {
+    .header-inner {
+        gap: 8px;
+    }
+
+    .header-actions {
+        gap: 8px !important;
+    }
+
+    .profile-name,
+    .profile-arrow {
+        display: none;
+    }
+}
+
+@media (max-width: 520px) {
+    .brand-text {
+        display: none;
+    }
+
+    .back-btn {
+        margin-right: 0 !important;
+    }
+}
+
 /* SAAT DARK MODE AKTIF */
 html.dark .site-header,
 html.dark-mode .site-header {
@@ -345,6 +616,86 @@ html.dark-mode .profile-menu-inner,
 .dark .profile-menu-inner {
     border-bottom-color: #334155 !important;
 }
+
+/* DROPDOWN SAAT DARK MODE */
+html.dark .nav-dropdown-btn,
+html.dark-mode .nav-dropdown-btn,
+.dark .nav-dropdown-btn {
+    color: #CBD5E1 !important;
+}
+
+html.dark .nav-dropdown-btn:hover,
+html.dark-mode .nav-dropdown-btn:hover,
+.dark .nav-dropdown-btn:hover,
+html.dark .nav-dropdown.open > .nav-dropdown-btn,
+html.dark-mode .nav-dropdown.open > .nav-dropdown-btn,
+.dark .nav-dropdown.open > .nav-dropdown-btn,
+html.dark .nav-dropdown.current > .nav-dropdown-btn,
+html.dark-mode .nav-dropdown.current > .nav-dropdown-btn,
+.dark .nav-dropdown.current > .nav-dropdown-btn {
+    color: #38BDF8 !important;
+    background: rgba(56, 189, 248, 0.12) !important;
+}
+
+html.dark .nav-dropdown-menu,
+html.dark-mode .nav-dropdown-menu,
+.dark .nav-dropdown-menu {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45) !important;
+}
+
+html.dark .main-nav .admin-dropdown-link,
+html.dark-mode .main-nav .admin-dropdown-link,
+.dark .main-nav .admin-dropdown-link {
+    color: #F1F5F9 !important;
+}
+
+html.dark .main-nav .admin-dropdown-link:hover,
+html.dark-mode .main-nav .admin-dropdown-link:hover,
+.dark .main-nav .admin-dropdown-link:hover {
+    color: #7DD3FC !important;
+    background: #263449 !important;
+}
+
+html.dark .main-nav .admin-dropdown-link.active,
+html.dark-mode .main-nav .admin-dropdown-link.active,
+.dark .main-nav .admin-dropdown-link.active {
+    color: #38BDF8 !important;
+    background: rgba(56, 189, 248, 0.15) !important;
+}
+
+html.dark .mobile-menu,
+html.dark-mode .mobile-menu,
+.dark .mobile-menu {
+    background: #0f172a !important;
+    border-top-color: #334155 !important;
+}
+
+html.dark .mobile-nav > a,
+html.dark-mode .mobile-nav > a,
+.dark .mobile-nav > a,
+html.dark .mobile-sub a,
+html.dark-mode .mobile-sub a,
+.dark .mobile-sub a {
+    color: #CBD5E1 !important;
+}
+
+html.dark .mobile-group summary:hover,
+html.dark-mode .mobile-group summary:hover,
+.dark .mobile-group summary:hover,
+html.dark .mobile-sub a:hover,
+html.dark-mode .mobile-sub a:hover,
+.dark .mobile-sub a:hover {
+    background: #1e293b !important;
+}
+
+html.dark .mobile-group[open] summary,
+html.dark-mode .mobile-group[open] summary,
+.dark .mobile-group[open] summary {
+    color: #38BDF8 !important;
+    background: rgba(56, 189, 248, 0.12) !important;
+}
 </style>
 
 <script>
@@ -379,5 +730,67 @@ document.addEventListener('DOMContentLoaded', function () {
             mobileMenu.classList.toggle('open', !isOpen);
         });
     }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    const dropdowns = Array.from(document.querySelectorAll('.main-nav .nav-dropdown'));
+    if (!dropdowns.length) return;
+
+    function tutupDropdown(kecuali) {
+        dropdowns.forEach(function (drop) {
+            if (drop === kecuali) return;
+            drop.classList.remove('open');
+            const tombol = drop.querySelector('.nav-dropdown-btn');
+            if (tombol) tombol.setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    dropdowns.forEach(function (drop) {
+        const tombol = drop.querySelector('.nav-dropdown-btn');
+        const menu = drop.querySelector('.nav-dropdown-menu');
+        if (!tombol || !menu) return;
+
+        tombol.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            const akanBuka = !drop.classList.contains('open');
+            tutupDropdown(drop);
+            drop.classList.toggle('open', akanBuka);
+            tombol.setAttribute('aria-expanded', akanBuka ? 'true' : 'false');
+
+            if (akanBuka) {
+                const tautanPertama = menu.querySelector('a');
+                if (tautanPertama) tautanPertama.focus();
+            } else {
+                tombol.focus();
+            }
+        });
+
+        drop.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                drop.classList.remove('open');
+                tombol.setAttribute('aria-expanded', 'false');
+                tombol.focus();
+            }
+        });
+    });
+
+    document.addEventListener('pointerdown', function (event) {
+        if (!event.target.closest('.main-nav .nav-dropdown')) {
+            tutupDropdown(null);
+        }
+    }, true);
+
+    document.addEventListener('click', function (event) {
+        if (!event.target.closest('.main-nav .nav-dropdown')) {
+            tutupDropdown(null);
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            tutupDropdown(null);
+        }
+    });
 });
 </script>
