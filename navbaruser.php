@@ -63,27 +63,30 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
 
 <header class="site-header">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <div class="container header-inner">
+    <div class="container header-inner" style="display: flex; align-items: center; justify-content: space-between;">
 
-        <!-- BACK BUTTON (sebelum logo) -->
-        <a href="index.php" class="back-btn" aria-label="Kembali ke Beranda" style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;border:1px solid #dbeafe;background:#fff;color:#1e293b;text-decoration:none;margin-right:8px;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        </a>
+        <!-- WRAPPER KIRI: TOMBOL BACK & BRAND LOGO -->
+        <div style="display: inline-flex; align-items: center; gap: 12px;">
+            <!-- BACK BUTTON -->
+            <a href="index.php" class="back-btn" aria-label="Kembali ke Beranda" style="display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; min-width: 38px; border-radius: 10px; border: 1px solid #dbeafe; background: #fff; color: #1e293b; text-decoration: none; margin: 0;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </a>
 
-        <a href="#atas" class="brand" aria-label="Perpustakaan beranda">
-            <img
-                src="pic/logo-skaju.png"
-                alt="Logo Skaju Pustaka"
-                class="brand-logo-img"
-                width="40"
-                height="40"
-                onerror="this.src='logo-skaju.png'"
-            >
-            <span class="brand-text">
-                <span class="brand-title">Skaju Pustaka</span>
-                <span class="brand-sub">PERPUSTAKAAN DIGITAL</span>
-            </span>
-        </a>
+            <!-- BRAND TANPA KOTAK PUTIH -->
+            <a href="#atas" class="brand" aria-label="Perpustakaan beranda" style="display: inline-flex; align-items: center; gap: 10px; background: transparent !important; padding: 0 !important; margin: 0 !important; border: none !important; box-shadow: none !important; text-decoration: none;">
+                <img
+                    src="pic/logo-skaju.png"
+                    alt="Logo Skaju Pustaka"
+                    class="brand-logo-img"
+                    style="width: 38px; height: 38px; object-fit: contain; background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; display: block;"
+                    onerror="this.src='logo-skaju.png'"
+                >
+                <span class="brand-text" style="display: flex; flex-direction: column; justify-content: center;">
+                    <span class="brand-title" style="font-size: 17px; font-weight: 800; line-height: 1.2; letter-spacing: -0.3px;">Skaju Pustaka</span>
+                    <span class="brand-sub" style="font-size: 10px; font-weight: 700; letter-spacing: 0.5px; opacity: 0.85;">PERPUSTAKAAN DIGITAL</span>
+                </span>
+            </a>
+        </div>
 
         <!-- MENU NAVIGASI UTAMA -->
         <nav class="main-nav" aria-label="Navigasi utama">
@@ -295,6 +298,21 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
 </header>
 
 <style>
+/* Reset class brand bawaan css agar tidak membuat kotak putih */
+.site-header .brand {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+.site-header .brand-logo-img {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+
 /* SAAT DARK MODE AKTIF */
 html.dark .site-header,
 html.dark-mode .site-header {
