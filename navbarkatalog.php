@@ -62,6 +62,11 @@ $currentPage = $halamanAktifKatalog ?? basename($_SERVER['PHP_SELF'], ".php");
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <div class="container header-inner">
 
+        <!-- BACK BUTTON (sebelum logo) -->
+        <a href="index.php" class="back-btn" aria-label="Kembali ke Beranda" style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;border:1px solid #dbeafe;background:#fff;color:#1e293b;text-decoration:none;margin-right:8px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </a>
+
         <a href="index.php" class="brand" aria-label="Perpustakaan beranda">
             <img
                 src="pic/logobuk.jpg"
@@ -342,6 +347,13 @@ html.dark-mode #moonIcon,
 
 html.dark-mode .notif-btn,
 .dark .notif-btn {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #7dd3fc !important;
+}
+
+html.dark-mode .back-btn,
+.dark .back-btn {
     background: #1e293b !important;
     border-color: #334155 !important;
     color: #7dd3fc !important;

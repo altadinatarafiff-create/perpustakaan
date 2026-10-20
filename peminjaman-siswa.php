@@ -454,10 +454,150 @@ unset($_SESSION['flash_perpanjangan']);
             cursor: pointer;
             white-space: nowrap;
             transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
         }
 
         .extension-btn:hover {
             background: #1d4ed8;
+        }
+
+        /* Extension Dropdown Styles */
+        .extension-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .extension-trigger {
+            min-width: 160px;
+        }
+
+        .extension-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 6px;
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            z-index: 50;
+            display: none;
+            flex-direction: column;
+        }
+
+        .extension-options.open {
+            display: flex;
+        }
+
+        html.dark .extension-options,
+        html.dark-mode .extension-options {
+            background: #14233C !important;
+            border-color: #1E3A5F !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4) !important;
+        }
+
+        .extension-option {
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink);
+            cursor: pointer;
+            transition: background 0.15s;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .extension-option:last-child {
+            border-bottom: none;
+        }
+
+        .extension-option:hover,
+        .extension-option:focus {
+            background: rgba(37, 99, 235, 0.1);
+            outline: none;
+        }
+
+        html.dark .extension-option,
+        html.dark-mode .extension-option {
+            color: #E2E8F0 !important;
+            border-bottom-color: rgba(30, 58, 95, 0.6) !important;
+        }
+
+        html.dark .extension-option:hover,
+        html.dark-mode .extension-option:hover {
+            background: rgba(56, 189, 248, 0.15) !important;
+        }
+
+        .extension-form {
+            display: none;
+        }
+
+        .extension-trigger.ready-to-submit {
+            background: #16a34a !important; /* Green color for submit state */
+        }
+
+        .extension-trigger.ready-to-submit:hover {
+            background: #15803d !important;
+        }
+
+        html.dark .extension-trigger.ready-to-submit,
+        html.dark-mode .extension-trigger.ready-to-submit {
+            background: #22c55e !important;
+        }
+
+        html.dark .extension-trigger.ready-to-submit:hover,
+        html.dark-mode .extension-trigger.ready-to-submit:hover {
+            background: #16a34a !important;
+        }
+
+        .extension-trigger.selected {
+            background: var(--card-bg) !important;
+            color: var(--ink) !important;
+            border: 1px solid var(--primary) !important;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15) !important;
+        }
+
+        .extension-trigger.selected:hover {
+            background: var(--card-bg) !important;
+            border-color: #1d4ed8 !important;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2) !important;
+        }
+
+        html.dark .extension-trigger.selected,
+        html.dark-mode .extension-trigger.selected {
+            background: #1E2A4A !important;
+            border-color: #38BDF8 !important;
+            box-shadow: 0 2px 8px rgba(56, 189, 248, 0.2) !important;
+        }
+
+        html.dark .extension-trigger.selected:hover,
+        html.dark-mode .extension-trigger.selected:hover {
+            background: #253055 !important;
+            border-color: #60a5fa !important;
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3) !important;
+        }
+
+        .extension-submit-btn {
+            transition: background 0.2s;
+            background: #2563eb !important; /* Blue like original button */
+        }
+
+        .extension-submit-btn:hover {
+            background: #1d4ed8 !important;
+        }
+
+        html.dark .extension-submit-btn,
+        html.dark-mode .extension-submit-btn {
+            background: #38BDF8 !important; /* Light blue for dark mode */
+        }
+
+        html.dark .extension-submit-btn:hover,
+        html.dark-mode .extension-submit-btn:hover {
+            background: #60a5fa !important;
         }
 
         .empty-state {
@@ -673,10 +813,26 @@ unset($_SESSION['flash_perpanjangan']);
                                     </td>
                                     <td>
                                         <?php if ($statusAsli === 'dipinjam'): ?>
-                                            <form action="minta-perpanjangan.php" method="post" onsubmit="return confirm('Ajukan perpanjangan waktu pengembalian buku ini?');">
-                                                <input type="hidden" name="peminjaman_id" value="<?= (int)$pinjam['PeminjamanID']; ?>">
-                                                <button type="submit" class="extension-btn">Ajukan perpanjangan</button>
-                                            </form>
+                                            <div class="extension-dropdown" data-peminjaman-id="<?= (int)$pinjam['PeminjamanID']; ?>">
+                                                <div class="extension-wrapper" style="display:flex;align-items:center;gap:6px;">
+                                                    <button type="button" class="extension-btn extension-trigger" aria-expanded="false" aria-haspopup="listbox">
+                                                        <span class="btn-text">Ajukan perpanjangan</span>
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left:6px;vertical-align:middle;"><path d="M6 9l6 6 6-6"/></svg>
+                                                    </button>
+                                                    <button type="button" class="extension-submit-btn" style="display:none;padding:7px 10px;background:#16a34a;color:#fff;border:none;border-radius:8px;font:600 11px var(--font-body);cursor:pointer;white-space:nowrap;" title="Kirim permintaan">Kirim</button>
+                                                </div>
+                                                <div class="extension-options" role="listbox" aria-label="Pilih durasi perpanjangan" hidden>
+                                                    <div class="extension-option" data-hari="1" role="option">1 hari</div>
+                                                    <div class="extension-option" data-hari="2" role="option">2 hari</div>
+                                                    <div class="extension-option" data-hari="3" role="option">3 hari</div>
+                                                    <div class="extension-option" data-hari="4" role="option">4 hari</div>
+                                                    <div class="extension-option" data-hari="5" role="option">5 hari</div>
+                                                </div>
+                                                <form action="minta-perpanjangan.php" method="post" class="extension-form">
+                                                    <input type="hidden" name="peminjaman_id" value="<?= (int)$pinjam['PeminjamanID']; ?>">
+                                                    <input type="hidden" name="durasi_hari" id="durasi_hari_<?= (int)$pinjam['PeminjamanID']; ?>" value="">
+                                                </form>
+                                            </div>
                                         <?php else: ?>
                                             <span style="color:var(--muted); font-size:12px;">-</span>
                                         <?php endif; ?>
@@ -790,9 +946,145 @@ unset($_SESSION['flash_perpanjangan']);
             }
         }
 
+        // Extension Dropdown Logic - New Flow:
+        // 1. Click "Ajukan perpanjangan" → open dropdown
+        // 2. Select option → close dropdown, button text becomes "Minta X hari", show "Kirim" button
+        // 3. Click "Kirim" → confirm → submit form
+        // 4. Click dropdown button again → reopen dropdown to change selection
+        // 5. Escape → reset to initial
+        function initExtensionDropdowns() {
+            document.querySelectorAll('.extension-dropdown').forEach(function(dropdown) {
+                const trigger = dropdown.querySelector('.extension-trigger');
+                const submitBtn = dropdown.querySelector('.extension-submit-btn');
+                const options = dropdown.querySelector('.extension-options');
+                const form = dropdown.querySelector('.extension-form');
+                const hiddenInput = form.querySelector('input[name="durasi_hari"]');
+                const btnText = trigger.querySelector('.btn-text');
+                const peminjamanId = dropdown.dataset.peminjamanId;
+
+                let isOpen = false;
+                let hasSelection = false; // Track if user has selected a duration
+
+                function openDropdown() {
+                    isOpen = true;
+                    options.classList.add('open');
+                    trigger.setAttribute('aria-expanded', 'true');
+                    // Close other dropdowns
+                    document.querySelectorAll('.extension-dropdown').forEach(function(other) {
+                        if (other !== dropdown) {
+                            other.querySelector('.extension-options').classList.remove('open');
+                            other.querySelector('.extension-trigger').setAttribute('aria-expanded', 'false');
+                        }
+                    });
+                }
+
+                function closeDropdown() {
+                    isOpen = false;
+                    options.classList.remove('open');
+                    trigger.setAttribute('aria-expanded', 'false');
+                }
+
+                function showSubmitButton() {
+                    if (submitBtn) submitBtn.style.display = 'inline-flex';
+                }
+
+                function hideSubmitButton() {
+                    if (submitBtn) submitBtn.style.display = 'none';
+                }
+
+                function resetToInitial() {
+                    hasSelection = false;
+                    hiddenInput.value = '';
+                    btnText.textContent = 'Ajukan perpanjangan';
+                    trigger.classList.remove('selected', 'ready-to-submit');
+                    hideSubmitButton();
+                    closeDropdown();
+                }
+
+                function onOptionSelect(hari) {
+                    hasSelection = true;
+                    hiddenInput.value = hari;
+                    btnText.textContent = 'Minta ' + hari + ' hari';
+                    trigger.classList.add('selected', 'ready-to-submit');
+                    showSubmitButton();
+                    closeDropdown();
+                }
+
+                trigger.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    
+                    if (hasSelection) {
+                        // If already has selection, reopen dropdown to allow changing
+                        if (isOpen) {
+                            closeDropdown();
+                        } else {
+                            openDropdown();
+                        }
+                    } else {
+                        // First click: toggle dropdown
+                        if (isOpen) {
+                            closeDropdown();
+                        } else {
+                            openDropdown();
+                        }
+                    }
+                });
+
+                // Submit button click handler
+                if (submitBtn) {
+                    submitBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        if (hasSelection && hiddenInput.value) {
+                            if (confirm('Kirim permintaan perpanjangan ' + hiddenInput.value + ' hari ke admin?')) {
+                                form.submit();
+                            }
+                        }
+                    });
+                }
+
+                options.querySelectorAll('.extension-option').forEach(function(option) {
+                    option.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const hari = this.dataset.hari;
+                        onOptionSelect(hari);
+                    });
+
+                    // Keyboard support
+                    option.addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            this.click();
+                        } else if (e.key === 'Escape') {
+                            closeDropdown();
+                            trigger.focus();
+                        }
+                    });
+                });
+
+                // Close on outside click
+                document.addEventListener('click', function(e) {
+                    if (!dropdown.contains(e.target)) {
+                        closeDropdown();
+                    }
+                });
+
+                // Close on Escape key
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        if (hasSelection) {
+                            resetToInitial();
+                        } else {
+                            closeDropdown();
+                        }
+                    }
+                });
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
             const isDark = document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('dark-mode');
             updateThemeIcons(isDark);
+            initExtensionDropdowns();
         });
     </script>
 </body>

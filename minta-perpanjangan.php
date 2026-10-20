@@ -65,6 +65,11 @@ $idPeminjaman = (int) (
     $_POST['peminjaman_id'] ?? 0
 );
 
+// Ambil durasi hari (default 3 jika tidak dikirim)
+$durasiHari = isset($_POST['durasi_hari']) ? (int)$_POST['durasi_hari'] : 3;
+if ($durasiHari < 1) $durasiHari = 1;
+if ($durasiHari > 5) $durasiHari = 5;
+
 
 // ========================================
 // VALIDASI ID
@@ -189,19 +194,20 @@ try {
 
 
     // ------------------------------------
-    // SIMPAN PERMINTAAN KE DATABASE
+    // SIMPAN PERMINTAAN KE DATABASE (dengan durasi_hari)
     // ------------------------------------
 
     $stmt = $conn->prepare(
         "INSERT INTO permintaan_perpanjangan
-            (PeminjamanID, UserID)
-         VALUES (?, ?)"
+            (PeminjamanID, UserID, durasi_hari)
+         VALUES (?, ?, ?)"
     );
 
     $stmt->bind_param(
-        'ii',
+        'iii',
         $idPeminjaman,
-        $userID
+        $userID,
+        $durasiHari
     );
 
     $stmt->execute();
@@ -214,7 +220,7 @@ try {
     // ------------------------------------
 
     selesai_perpanjangan(
-        'Permintaan perpanjangan berhasil dikirim ke admin.',
+        'Permintaan perpanjangan ' . $durasiHari . ' hari berhasil dikirim ke admin.',
         true
     );
 

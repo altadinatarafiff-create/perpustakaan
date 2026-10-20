@@ -114,10 +114,27 @@ $stmt->close();
                     $pesan = 'Peminjaman tidak ditemukan atau statusnya bukan dipinjam.';
                     $jenisPesan = 'error';
                 } else {
-                    // Tambah masa peminjaman 3 hari.
+                    // Ambil durasi_hari dari permintaan_perpanjangan
+                    $durasiHari = 0; // inisialisasi awal
+                    $stmt = $conn->prepare("
+                        SELECT durasi_hari FROM permintaan_perpanjangan
+                        WHERE PerpanjanganID = ?
+                    ");
+                    if (!$stmt) {
+                        throw new Exception('Gagal menyiapkan query durasi: ' . $conn->error);
+                    }
+                    $stmt->bind_param('i', $idPerpanjangan);
+                    $stmt->execute();
+                    $stmt->bind_result($durasiHari);
+                    $stmt->fetch();
+                    $stmt->close();
+                    
+                    if ($durasiHari < 1) $durasiHari = 3; // fallback
+
+                    // Tambah masa peminjaman sesuai durasi yang diminta.
                     $stmt = $conn->prepare("
                         UPDATE peminjaman
-                        SET tgl_jatuh_tempo = DATE_ADD(tgl_jatuh_tempo, INTERVAL 3 DAY)
+                        SET tgl_jatuh_tempo = DATE_ADD(tgl_jatuh_tempo, INTERVAL ? DAY)
                         WHERE PeminjamanID = ?
                           AND LOWER(status_peminjaman) = 'dipinjam'
                           AND tgl_jatuh_tempo IS NOT NULL
@@ -127,7 +144,7 @@ $stmt->close();
                         throw new Exception('Gagal menyiapkan perpanjangan: ' . $conn->error);
                     }
 
-                    $stmt->bind_param('i', $idPeminjaman);
+                    $stmt->bind_param('ii', $durasiHari, $idPeminjaman);
 
                     if (!$stmt->execute()) {
                         $error = $stmt->error;
@@ -312,6 +329,24 @@ foreach ($dataPerpanjangan as $item) {
             --pp-orange: #b7791f;
             --pp-orange-light: #fff5df;
             --pp-shadow: 0 8px 30px rgba(31, 41, 55, .045);
+        }
+
+        /* Dark mode variables - Even darker Navy background with Gold/White text */
+        html.dark-mode {
+            --pp-bg: #080d1a;       /* Even darker navy - almost black */
+            --pp-card: #0c1526;     /* Very dark navy card */
+            --pp-text: #f1f5f9;     /* White text */
+            --pp-muted: #fbbf24;    /* Gold for muted text */
+            --pp-border: #152540;   /* Dark navy border */
+            --pp-primary: #fbbf24;  /* Gold primary */
+            --pp-primary-light: #152540;  /* Dark navy for primary light */
+            --pp-green: #4ade80;
+            --pp-green-light: #052e1f;
+            --pp-red: #f87171;
+            --pp-red-light: #450a0a;
+            --pp-orange: #fbbf24;   /* Gold for orange */
+            --pp-orange-light: #152540;   /* Dark navy for orange light */
+            --pp-shadow: 0 8px 30px rgba(0, 0, 0, .7);
         }
 
         * {
@@ -772,6 +807,160 @@ foreach ($dataPerpanjangan as $item) {
                 transition: none !important;
             }
         }
+
+        /* Dark mode overrides - Even Darker Navy/Gold/White theme */
+        html.dark-mode .notice.info {
+            background: #0f1a35;
+            border-color: #fbbf24;
+            color: #f1f5f9;
+        }
+
+        html.dark-mode .notice.success {
+            background: #052e1f;
+            border-color: #fbbf24;
+            color: #4ade80;
+        }
+
+        html.dark-mode .notice.error {
+            background: #450a0a;
+            border-color: #fbbf24;
+            color: #f87171;
+        }
+
+        html.dark-mode .panel-total {
+            background: #0f1a35;
+            color: #fbbf24;
+        }
+
+        html.dark-mode th {
+            background: #0c1526;
+            color: #fbbf24;
+            border-bottom-color: #152540;
+        }
+
+        html.dark-mode td {
+            background: #0c1526;
+            color: #f1f5f9;
+            border-bottom-color: #152540;
+        }
+
+        html.dark-mode tbody tr:hover td {
+            background: #101d33;
+        }
+
+        html.dark-mode tbody tr {
+            background: transparent;
+        }
+
+        html.dark-mode .finished {
+            color: #f1f5f9;
+        }
+
+        html.dark-mode .empty-icon {
+            background: #0f1a35;
+            color: #fbbf24;
+        }
+
+        html.dark-mode .heading-count {
+            border-color: var(--pp-border);
+            background: var(--pp-card);
+            color: #fbbf24;
+        }
+
+        html.dark-mode .heading-count i {
+            color: #fbbf24;
+        }
+
+        html.dark-mode .summary-card {
+            border-color: var(--pp-border);
+            background: var(--pp-card);
+        }
+
+        html.dark-mode .summary-label {
+            color: #fbbf24;
+        }
+
+        html.dark-mode .summary-value {
+            color: #f1f5f9;
+        }
+
+        html.dark-mode .student-name {
+            color: #f1f5f9;
+        }
+
+        html.dark-mode .book-name {
+            color: #f1f5f9;
+        }
+
+        html.dark-mode .date-text {
+            color: #f1f5f9;
+        }
+
+        html.dark-mode .date-due {
+            color: #f1f5f9;
+        }
+
+        html.dark-mode .finished {
+            color: #f1f5f9;
+        }
+
+        html.dark-mode .table-wrap {
+            background: var(--pp-card);
+            border-radius: 0 0 17px 17px;
+        }
+
+        html.dark-mode .panel {
+            background: var(--pp-card);
+            border-color: var(--pp-border);
+        }
+
+        html.dark-mode .panel-header {
+            border-bottom-color: var(--pp-border);
+            background: var(--pp-card);
+        }
+
+        html.dark-mode .status.pending {
+            background: var(--pp-orange-light);
+            color: var(--pp-orange);
+        }
+
+        html.dark-mode .status.diterima {
+            background: var(--pp-green-light);
+            color: var(--pp-green);
+        }
+
+        html.dark-mode .status.ditolak {
+            background: var(--pp-red-light);
+            color: var(--pp-red);
+        }
+
+        html.dark-mode .heading-icon {
+            background: var(--pp-primary-light);
+            color: var(--pp-primary);
+        }
+
+        html.dark-mode .student-avatar {
+            background: var(--pp-primary-light);
+            color: var(--pp-primary);
+        }
+
+        html.dark-mode .panel {
+            border-color: var(--pp-border);
+            background: var(--pp-card);
+        }
+
+        html.dark-mode .panel-header {
+            border-bottom-color: var(--pp-border);
+        }
+
+        html.dark-mode .panel-title {
+            color: #f1f5f9;
+        }
+
+        html.dark-mode .panel-description {
+            color: #fbbf24;
+        }
+
     </style>
 </head>
 
@@ -1022,5 +1211,43 @@ if (is_file(__DIR__ . '/Navbar-admin.php')) {
     </section>
 </main>
 
+<script>
+function updateThemeIcon() {
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    if (!sunIcon || !moonIcon) return;
+
+    if (document.documentElement.classList.contains('dark-mode')) {
+        sunIcon.style.display = 'block';
+        moonIcon.style.display = 'none';
+    } else {
+        sunIcon.style.display = 'none';
+        moonIcon.style.display = 'block';
+    }
+}
+
+function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.classList.contains('dark-mode');
+
+    if (isDark) {
+        html.classList.remove('dark-mode');
+        localStorage.setItem('theme', 'light');
+    } else {
+        html.classList.add('dark-mode');
+        localStorage.setItem('theme', 'dark');
+    }
+    updateThemeIcon();
+}
+
+// Initialize theme on page load
+(function() {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark-mode');
+    }
+    updateThemeIcon();
+})();
+</script>
 </body>
 </html>
