@@ -2,8 +2,8 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 
-if (!isset($_SESSION['login']) ||$_SESSION['login'] !== true) {
-    header("Location: login.php");
+if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
+    header("Location: landing.php");
     exit;
 }
 
@@ -61,8 +61,7 @@ if ($query) {
             'stok' => (int)$row['stok'],
             'popular' => (int)$row['jumlah_dipinjam'],
             'rating' => $row['rata_rating'] !== null ? round((float)$row['rata_rating'], 1) : 0,
-            'totalUlasan' => (int)($row['total_ulasan'] ?? 0),
-            'img' => !empty($row['cover_path'])
+            'totalUlasan' => (int)($row['total_ulasan'] ?? 0), 'img' => !empty($row['cover_path'])
                 ? $row['cover_path']
                 : 'perpus-images/no-cover.jpg'
         ];
@@ -102,7 +101,7 @@ if ($userID > 0) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Katalog Buku - Perpus Skaju</title>
+<title>Katalog Buku - Skaju Pustaka</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -186,7 +185,6 @@ if ($userID > 0) {
     box-shadow: 0 0 0 3px rgba(36, 84, 220, 0.08);
 }
 
-/* REVISI: TOMBOL PENCARIAN DENGAN ICON KACA PEMBESAR + TEKS BUKU */
 .catalog-search-btn {
     height: 52px;
     padding: 0 22px;
@@ -484,7 +482,6 @@ html.dark body {
     color: #F1F5F9 !important;
 }
 
-/* JUDUL "CARI BUKU" BERWARNA KUNING SAAT DARK MODE */
 html.dark-mode .catalog-header h1,
 html.dark .catalog-header h1 {
     color: #FBBF24 !important;
@@ -500,7 +497,6 @@ html.dark .catalog-info {
     color: #94A3B8 !important;
 }
 
-/* INPUT SEARCH DARK MODE */
 html.dark-mode .catalog-search input,
 html.dark .catalog-search input {
     background: #1E293B !important;
@@ -513,7 +509,6 @@ html.dark .catalog-search input::placeholder {
     color: #94A3B8 !important;
 }
 
-/* REVISI DARK MODE TOMBOL SEARCH */
 html.dark-mode .catalog-search-btn,
 html.dark .catalog-search-btn {
     border-color: #38bdf8 !important;
@@ -528,7 +523,6 @@ html.dark .catalog-search-btn:hover {
     color: #7dd3fc !important;
 }
 
-/* TOMBOL FILTER / GENRE WARNA KUNING */
 html.dark-mode .genre-btn,
 html.dark .genre-btn {
     background: rgba(251, 191, 36, 0.08) !important;
@@ -551,7 +545,6 @@ html.dark .genre-btn.active {
     font-weight: 700;
 }
 
-/* KARTU BUKU DARK MODE */
 html.dark-mode .book-item,
 html.dark .book-item {
     background: #1E293B !important;
@@ -631,7 +624,6 @@ html.dark .book-item .borrow-btn.cancel {
     border-color: #D97706 !important;
 }
 
-/* FOOTER NAVY TEMA GELAP */
 html.dark-mode .site-footer-navy,
 html.dark .site-footer-navy {
     background: #14233C !important;
@@ -744,10 +736,15 @@ html.dark .site-footer-navy {
 <footer class="site-footer site-footer-navy">
     <div class="container footer-navy-grid">
         <div>
-            <a href="#atas" class="footer-navy-brand">
-                <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
+            <a href="#atas" class="footer-navy-brand" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                <img 
+                    src="pic/logo-skaju.png" 
+                    alt="Logo Skaju Pustaka" 
+                    style="width: 46px; height: 46px; object-fit: contain; display: block; border: 0; outline: none;" 
+                    onerror="this.src='logo-skaju.png'"
+                >
                 <span>
-                    <span class="footer-navy-name">Perpustakaan Skaju</span>
+                    <span class="footer-navy-name">Skaju Pustaka</span>
                     <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
                 </span>
             </a>
@@ -807,7 +804,7 @@ html.dark .site-footer-navy {
 
     <div class="container footer-navy-bottom" style="margin-top:35px; padding:20px 0;">
         <div>
-            <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+            <p class="footer-navy-title">Skaju Pustaka, Platform Digital SMK Negeri 7 Batam</p>
             <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
         </div>
         <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
