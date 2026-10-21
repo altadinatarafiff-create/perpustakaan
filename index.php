@@ -2,7 +2,7 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 
-if (!isset($_SESSION['login']) \vert{}\vert{}$_SESSION['login'] !== true) {
+if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     header("Location: landing.php");
     exit;
 }
@@ -49,6 +49,7 @@ if ($userID > 0 &&$role === 'siswa') {
     }
 
     // 2. Hitung ulasan minimal 150 kata (Pakai tabel 'ulasan')
+    // Cek kolom yang tersedia pada tabel ulasan secara fleksibel
     $resU = @mysqli_query($conn, "SELECT * FROM ulasan WHERE UserID = $userID");
     if ($resU) {
         while ($rowU = mysqli_fetch_assoc($resU)) {$teksUlasan = $rowU['ulasan'] ?? $rowU['Ulasan'] ?? $rowU['komentar'] ?? $rowU['isi'] ?? '';
@@ -121,7 +122,7 @@ $pesanKunjungan = '';$jenisPesan = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kirim_kunjungan'])) {$nama = trim($_POST['nama'] ?? '');$kelas = trim($_POST['kelas'] ?? '');$tanggal = $_POST['tanggal'] ?? '';$keperluan = trim($_POST['keperluan'] ?? '');$catatan = null;
 
-    if ($nama === '' \vert{}\vert{}$kelas === '' || $tanggal === '' \vert{}\vert{}$keperluan === '') {
+    if ($nama === '' || $kelas === '' || $tanggal === '' || $keperluan === '') {
         $pesanKunjungan = 'Semua data kunjungan harus diisi.';$jenisPesan = 'error';
     } elseif (strtotime($tanggal) < strtotime(date('Y-m-d'))) {
         $pesanKunjungan = 'Tanggal kunjungan tidak boleh sebelum hari ini.';$jenisPesan = 'error';
@@ -165,7 +166,7 @@ if ($userID > 0) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Skaju Pustaka - SMK Negeri 7 Batam</title>
+<title>Perpustakaan SKaju</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -725,21 +726,14 @@ html.dark-mode .challenge-progress-bar {
 
 </main>
 
-<!-- FOOTER NAVY LENGKAP -->
 <footer class="site-footer site-footer-navy" style="margin-top: 50px; padding-top: 50px;">
     <div class="container footer-navy-grid">
         <div>
-            <a href="#atas" class="footer-navy-brand" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
-                <img 
-                    src="pic/logo-skaju.png" 
-                    alt="Logo Skaju Pustaka" 
-                    class="footer-navy-logo" 
-                    style="width: 46px; height: 46px; object-fit: contain; background: transparent !important; border: none !important; border-radius: 0 !important; box-shadow: none !important;"
-                    onerror="this.src='logo-skaju.png'"
-                >
+            <a href="#atas" class="footer-navy-brand">
+                <img src="pic/logo-skaju.png" alt="Logo Skaju Pustaka" class="footer-navy-logo" style="width: 46px; height: 46px; object-fit: contain; background: transparent !important; border: none !important; border-radius: 0 !important; box-shadow: none !important;" onerror="this.src='logo-skaju.png'">
                 <span>
-                    <span class="footer-navy-name" style="font-weight: 800; font-size: 16px;">Skaju Pustaka</span>
-                    <span class="footer-navy-sub" style="font-size: 10px; opacity: 0.85;">SMK NEGERI 7 BATAM</span>
+                    <span class="footer-navy-name">Skaju Pustaka</span>
+                    <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
                 </span>
             </a>
             <p class="footer-navy-desc">Perpustakaan digital sekolah untuk menemukan koleksi buku, informasi, dan kegiatan literasi.</p>
@@ -787,7 +781,7 @@ html.dark-mode .challenge-progress-bar {
             <p class="footer-navy-title">Skaju Pustaka, Platform Digital SMK Negeri 7 Batam</p>
             <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
         </div>
-        <a href="#atas" class="footer-navy-top" style="background: #ffffff; color: #1E3A5F; border: 1px solid #dbeafe; padding: 10px 16px; border-radius: 8px; font-weight: 600; text-decoration: none;">Kembali ke atas &uarr;</a>
+        <a href="#atas" class="footer-navy-top" style="background: #ffffff; color: #1E3A5F; border: 1px solid #dbeafe; padding: 10px 16px; border-radius: 8px; font-weight: 600;">Kembali ke atas &uarr;</a>
     </div>
 </footer>
 
