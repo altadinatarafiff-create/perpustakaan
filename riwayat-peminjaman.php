@@ -167,7 +167,7 @@ function infoStatus($status)
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Riwayat Peminjaman | Perpustakaan Skaju</title>
+    <title>Riwayat Peminjaman | Skaju Pustaka</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -852,11 +852,16 @@ function infoStatus($status)
     <footer class="site-footer site-footer-navy">
         <div class="container footer-navy-grid">
             <div>
-                <a href="#atas" class="footer-navy-brand">
-                    <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
+                <a href="#atas" class="footer-navy-brand" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                    <img 
+                        src="pic/logo-skaju.png" 
+                        alt="Logo Skaju Pustaka" 
+                        style="width: 46px; height: 46px; object-fit: contain; display: block; border: 0; outline: none;" 
+                        onerror="this.src='logo-skaju.png'"
+                    >
                     <span>
-                        <span class="footer-navy-name">Perpustakaan Skaju</span>
-                        <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
+                        <span class="footer-navy-name">Skaju Pustaka</span>
+                        <span class="footer-navy-sub">SMK NEGERI 7 BATAM</span>
                     </span>
                 </a>
 
@@ -915,9 +920,9 @@ function infoStatus($status)
             </nav>
         </div>
 
-        <div class="container footer-navy-bottom">
+        <div class="container footer-navy-bottom" style="margin-top:35px; padding:20px 0;">
             <div>
-                <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+                <p class="footer-navy-title">Skaju Pustaka, Platform Digital SMK Negeri 7 Batam</p>
                 <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
             </div>
             <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
