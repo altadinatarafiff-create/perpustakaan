@@ -2,7 +2,7 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 
-if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
+if (!isset($_SESSION['login']) \vert{}\vert{}$_SESSION['login'] !== true) {
     header("Location: landing.php");
     exit;
 }
@@ -10,9 +10,9 @@ if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
 global $conn;
 
 $userID = (int)($_SESSION['UserID'] ?? 0);
-$username = $_SESSION['username'] ?? 'Pengunjung';
-$role = $_SESSION['level'] ?? 'siswa';
-$kelasUser = $_SESSION['kelas'] ?? '';
+$username =$_SESSION['username'] ?? 'Pengunjung';
+$role =$_SESSION['level'] ?? 'siswa';
+$kelasUser =$_SESSION['kelas'] ?? '';
 $hurufProfil = strtoupper(substr($username, 0, 1));
 
 $linkProfile = ($role === 'admin')
@@ -35,7 +35,7 @@ $totalBukuSelesai = 0;
 $totalUlasanValid = 0;
 $sudahKlaimTantangan = false;
 
-if ($userID > 0 && $role === 'siswa') {
+if ($userID > 0 &&$role === 'siswa') {
     // 1. Hitung buku selesai dibaca
     $stmtBuku = mysqli_prepare($conn, "SELECT COUNT(*) AS total FROM peminjaman WHERE UserID = ? AND status_peminjaman = 'kembali'");
     if ($stmtBuku) {
@@ -49,13 +49,10 @@ if ($userID > 0 && $role === 'siswa') {
     }
 
     // 2. Hitung ulasan minimal 150 kata (Pakai tabel 'ulasan')
-    // Cek kolom yang tersedia pada tabel ulasan secara fleksibel
     $resU = @mysqli_query($conn, "SELECT * FROM ulasan WHERE UserID = $userID");
     if ($resU) {
-        while ($rowU = mysqli_fetch_assoc($resU)) {
-            $teksUlasan = $rowU['ulasan'] ?? $rowU['Ulasan'] ?? $rowU['komentar'] ?? $rowU['isi'] ?? '';
-            if (str_word_count($teksUlasan) >= 150) {
-                $totalUlasanValid++;
+        while ($rowU = mysqli_fetch_assoc($resU)) {$teksUlasan = $rowU['ulasan'] ?? $rowU['Ulasan'] ?? $rowU['komentar'] ?? $rowU['isi'] ?? '';
+            if (str_word_count($teksUlasan) >= 150) {$totalUlasanValid++;
             }
         }
     }
@@ -86,14 +83,11 @@ $books = [];
 if ($queryBuku) {
     while ($row = mysqli_fetch_assoc($queryBuku)) {
         $kategoriAsli = strtolower(trim((string)($row['kategori'] ?? '')));
-        if (strpos($kategoriAsli, 'fiksi') !== false) {
-            $kategori = 'fiksi';
-        } elseif (strpos($kategoriAsli, 'klasik') !== false || strpos($kategoriAsli, 'tugas') !== false) {
-            $kategori = 'klasik';
-        } elseif (strpos($kategoriAsli, 'anak') !== false) {
-            $kategori = 'anak';
+        if (strpos($kategoriAsli, 'fiksi') !== false) {$kategori = 'fiksi';
+        } elseif (strpos($kategoriAsli, 'klasik') !== false || strpos($kategoriAsli, 'tugas') !== false) {$kategori = 'klasik';
+        } elseif (strpos($kategoriAsli, 'anak') !== false) {$kategori = 'anak';
         } else {
-            $kategori = $kategoriAsli;
+            $kategori =$kategoriAsli;
         }
 
         $books[] = [
@@ -104,9 +98,8 @@ if ($queryBuku) {
             'stok' => (int)$row['stok'],
             'pilihan' => (int)($row['is_pilihan'] ?? 0),
             'rating' => $row['rata_rating'] !== null ? round((float)$row['rata_rating'], 1) : 0,
-            'totalUlasan' => (int)($row['total_ulasan'] ?? 0),
-            'status' => (int)$row['stok'] > 0 ? 'Tersedia' : 'Stok habis',
-            'img' => !empty($row['cover_path']) ? $row['cover_path'] : 'perpus-images/no-cover.jpg'
+            'totalUlasan' => (int)($row['total_ulasan'] ?? 0), 'status' => (int)$row['stok'] > 0 ? 'Tersedia' : 'Stok habis',
+            'img' => !empty($row['cover_path']) ?$row['cover_path'] : 'perpus-images/no-cover.jpg'
         ];
     }
 }
@@ -118,44 +111,33 @@ $pilihanConfig = [
 ];
 $rCfgPil = @mysqli_query($conn, "SELECT eyebrow, title, description FROM pilihan_config WHERE id = 1 LIMIT 1");
 if ($rCfgPil && ($cPil = mysqli_fetch_assoc($rCfgPil))) {
-    if (!empty($cPil['eyebrow'])) $pilihanConfig['eyebrow'] = $cPil['eyebrow'];
-    if (!empty($cPil['title'])) $pilihanConfig['title'] = $cPil['title'];
-    if (!empty($cPil['description'])) $pilihanConfig['description'] = $cPil['description'];
+    if (!empty($cPil['eyebrow'])) $pilihanConfig['eyebrow'] =$cPil['eyebrow'];
+    if (!empty($cPil['title'])) $pilihanConfig['title'] =$cPil['title'];
+    if (!empty($cPil['description'])) $pilihanConfig['description'] =$cPil['description'];
 }
 if ($rCfgPil) mysqli_free_result($rCfgPil);
 
-$pesanKunjungan = '';
-$jenisPesan = '';
+$pesanKunjungan = '';$jenisPesan = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kirim_kunjungan'])) {
-    $nama = trim($_POST['nama'] ?? '');
-    $kelas = trim($_POST['kelas'] ?? '');
-    $tanggal = $_POST['tanggal'] ?? '';
-    $keperluan = trim($_POST['keperluan'] ?? '');
-    $catatan = null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kirim_kunjungan'])) {$nama = trim($_POST['nama'] ?? '');$kelas = trim($_POST['kelas'] ?? '');$tanggal = $_POST['tanggal'] ?? '';$keperluan = trim($_POST['keperluan'] ?? '');$catatan = null;
 
-    if ($nama === '' || $kelas === '' || $tanggal === '' || $keperluan === '') {
-        $pesanKunjungan = 'Semua data kunjungan harus diisi.';
-        $jenisPesan = 'error';
+    if ($nama === '' \vert{}\vert{}$kelas === '' || $tanggal === '' \vert{}\vert{}$keperluan === '') {
+        $pesanKunjungan = 'Semua data kunjungan harus diisi.';$jenisPesan = 'error';
     } elseif (strtotime($tanggal) < strtotime(date('Y-m-d'))) {
-        $pesanKunjungan = 'Tanggal kunjungan tidak boleh sebelum hari ini.';
-        $jenisPesan = 'error';
+        $pesanKunjungan = 'Tanggal kunjungan tidak boleh sebelum hari ini.';$jenisPesan = 'error';
     } else {
         $statusKunjungan = 'Menunggu';
         $stmt = mysqli_prepare($conn, "INSERT INTO kunjungan (UserID, nama, kelas, tgl_rencana, keperluan, status, catatan) VALUES (?, ?, ?, ?, ?, ?, ?)");
         if ($stmt) {
-            mysqli_stmt_bind_param($stmt, "issssss", $userID, $nama, $kelas, $tanggal, $keperluan, $statusKunjungan, $catatan);
-            if (mysqli_stmt_execute($stmt)) {
-                $pesanKunjungan = 'Pendaftaran kunjungan berhasil dikirim. Silakan menunggu persetujuan admin.';
+            mysqli_stmt_bind_param($stmt, "issssss", $userID, $nama,$kelas, $tanggal,$keperluan, $statusKunjungan,$catatan);
+            if (mysqli_stmt_execute($stmt)) {$pesanKunjungan = 'Pendaftaran kunjungan berhasil dikirim. Silakan menunggu persetujuan admin.';
                 $jenisPesan = 'ok';
             } else {
-                $pesanKunjungan = 'Pendaftaran gagal disimpan.';
-                $jenisPesan = 'error';
+                $pesanKunjungan = 'Pendaftaran gagal disimpan.';$jenisPesan = 'error';
             }
             mysqli_stmt_close($stmt);
         } else {
-            $pesanKunjungan = 'Gagal menyiapkan proses kunjungan.';
-            $jenisPesan = 'error';
+            $pesanKunjungan = 'Gagal menyiapkan proses kunjungan.';$jenisPesan = 'error';
         }
     }
 }
@@ -166,11 +148,10 @@ if ($userID > 0) {
     if ($stmtStatus) {
         mysqli_stmt_bind_param($stmtStatus, "i", $userID);
         if (mysqli_stmt_execute($stmtStatus)) {
-            mysqli_stmt_bind_result($stmtStatus, $statusBukuID, $statusPeminjaman);
+            mysqli_stmt_bind_result($stmtStatus, $statusBukuID,$statusPeminjaman);
             while (mysqli_stmt_fetch($stmtStatus)) {
                 $statusBukuID = (int)$statusBukuID;
-                if (!array_key_exists($statusBukuID, $loanStatusByBook)) {
-                    $loanStatusByBook[$statusBukuID] = $statusPeminjaman;
+                if (!array_key_exists($statusBukuID, $loanStatusByBook)) {$loanStatusByBook[$statusBukuID] =$statusPeminjaman;
                 }
             }
         }
@@ -184,7 +165,7 @@ if ($userID > 0) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Perpustakaan SKaju</title>
+<title>Skaju Pustaka - SMK Negeri 7 Batam</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -744,14 +725,21 @@ html.dark-mode .challenge-progress-bar {
 
 </main>
 
+<!-- FOOTER NAVY LENGKAP -->
 <footer class="site-footer site-footer-navy" style="margin-top: 50px; padding-top: 50px;">
     <div class="container footer-navy-grid">
         <div>
-            <a href="#atas" class="footer-navy-brand">
-                <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
+            <a href="#atas" class="footer-navy-brand" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                <img 
+                    src="pic/logo-skaju.png" 
+                    alt="Logo Skaju Pustaka" 
+                    class="footer-navy-logo" 
+                    style="width: 46px; height: 46px; object-fit: contain; background: transparent !important; border: none !important; border-radius: 0 !important; box-shadow: none !important;"
+                    onerror="this.src='logo-skaju.png'"
+                >
                 <span>
-                    <span class="footer-navy-name">Perpustakaan Skaju</span>
-                    <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
+                    <span class="footer-navy-name" style="font-weight: 800; font-size: 16px;">Skaju Pustaka</span>
+                    <span class="footer-navy-sub" style="font-size: 10px; opacity: 0.85;">SMK NEGERI 7 BATAM</span>
                 </span>
             </a>
             <p class="footer-navy-desc">Perpustakaan digital sekolah untuk menemukan koleksi buku, informasi, dan kegiatan literasi.</p>
@@ -796,10 +784,10 @@ html.dark-mode .challenge-progress-bar {
 
     <div class="container footer-navy-bottom" style="margin-top: 40px; padding-top: 20px;">
         <div>
-            <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+            <p class="footer-navy-title">Skaju Pustaka, Platform Digital SMK Negeri 7 Batam</p>
             <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
         </div>
-        <a href="#atas" class="footer-navy-top" style="background: #ffffff; color: #1E3A5F; border: 1px solid #dbeafe; padding: 10px 16px; border-radius: 8px; font-weight: 600;">Kembali ke atas &uarr;</a>
+        <a href="#atas" class="footer-navy-top" style="background: #ffffff; color: #1E3A5F; border: 1px solid #dbeafe; padding: 10px 16px; border-radius: 8px; font-weight: 600; text-decoration: none;">Kembali ke atas &uarr;</a>
     </div>
 </footer>
 
