@@ -30,7 +30,7 @@ $picks = pilihan_pustakawan($conn, 3);
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pilihan Pustakawan - Perpus Skaju</title>
+<title>Pilihan Pustakawan - Skaju Pustaka</title>
 <link rel="stylesheet" href="style-skaju-murni.css?v=20261002-status">
 
 <script>
@@ -67,7 +67,7 @@ $picks = pilihan_pustakawan($conn, 3);
 }
 
 /* =========================================================
-   DARK MODE PILIHAN PUSTAKAWAN (PERSIS FOTO 2)
+   DARK MODE PILIHAN PUSTAKAWAN
 ========================================================= */
 html.dark-mode,
 html.dark {
@@ -80,7 +80,7 @@ html.dark body {
     color: #F1F5F9 !important;
 }
 
-/* WADAH UTAMA & SISI KANAN KARTU BUKU (HILANGKAN PUTIH) */
+/* WADAH UTAMA & SISI KANAN KARTU BUKU */
 html.dark-mode .picks,
 html.dark .picks {
     background: #14233C !important;
@@ -89,7 +89,7 @@ html.dark .picks {
 
 html.dark-mode .picks-grid-wrap,
 html.dark .picks-grid-wrap {
-    background: #14233C !important; /* Menyamakan warna kotak pembungkus kartu */
+    background: #14233C !important;
     border-color: #1E3A5F !important;
 }
 
@@ -179,10 +179,15 @@ require __DIR__ . '/Navbarkatalog.php';
 <footer class="site-footer site-footer-navy">
     <div class="container footer-navy-grid">
         <div>
-            <a href="#atas" class="footer-navy-brand">
-                <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
+            <a href="#atas" class="footer-navy-brand" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                <img 
+                    src="pic/logo-skaju.png" 
+                    alt="Logo Skaju Pustaka" 
+                    style="width: 46px; height: 46px; object-fit: contain; display: block; border: 0; outline: none;" 
+                    onerror="this.src='logo-skaju.png'"
+                >
                 <span>
-                    <span class="footer-navy-name">Perpustakaan Skaju</span>
+                    <span class="footer-navy-name">Skaju Pustaka</span>
                     <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
                 </span>
             </a>
@@ -240,7 +245,7 @@ require __DIR__ . '/Navbarkatalog.php';
 
     <div class="container footer-navy-bottom" style="margin-top:35px; padding:20px 0;">
         <div>
-            <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+            <p class="footer-navy-title">Skaju Pustaka, Platform Digital SMK Negeri 7 Batam</p>
             <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
         </div>
         <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
