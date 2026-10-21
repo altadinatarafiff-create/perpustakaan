@@ -730,7 +730,7 @@ html.dark-mode .challenge-progress-bar {
     <div class="container footer-navy-grid">
         <div>
             <a href="#atas" class="footer-navy-brand">
-                <img src="pic/logo-skaju.png" alt="Logo Skaju Pustaka" class="footer-navy-logo" style="width: 46px; height: 46px; object-fit: contain; background: transparent !important; border: none !important; border-radius: 0 !important; box-shadow: none !important;" onerror="this.src='logo-skaju.png'">
+                <img src="pic/logo-skaju.png" alt="Logo Skaju Pustaka" style="width: 46px; height: 46px; object-fit: contain; display: block; border: 0; outline: none;" onerror="this.src='logo-skaju.png'">
                 <span>
                     <span class="footer-navy-name">Skaju Pustaka</span>
                     <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
