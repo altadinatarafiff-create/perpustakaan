@@ -93,7 +93,7 @@ unset($_SESSION['flash_pengembalian']);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Peminjaman Saya | Perpustakaan Skaju</title>
+    <title>Peminjaman Saya | Skaju Pustaka</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -262,7 +262,6 @@ unset($_SESSION['flash_pengembalian']);
             letter-spacing: .5px;
         }
 
-        /* WARNA ANGKA DI DALAM KOTAK (BIRU) */
         .stat-box strong {
             display: block;
             font-family: var(--font-display);
@@ -467,7 +466,6 @@ unset($_SESSION['flash_pengembalian']);
             background: #1d4ed8;
         }
 
-<<<<<<< HEAD
         /* Extension Dropdown Styles */
         .extension-dropdown {
             position: relative;
@@ -541,7 +539,7 @@ unset($_SESSION['flash_pengembalian']);
         }
 
         .extension-trigger.ready-to-submit {
-            background: #16a34a !important; /* Green color for submit state */
+            background: #16a34a !important;
         }
 
         .extension-trigger.ready-to-submit:hover {
@@ -587,7 +585,7 @@ unset($_SESSION['flash_pengembalian']);
 
         .extension-submit-btn {
             transition: background 0.2s;
-            background: #2563eb !important; /* Blue like original button */
+            background: #2563eb !important;
         }
 
         .extension-submit-btn:hover {
@@ -596,13 +594,14 @@ unset($_SESSION['flash_pengembalian']);
 
         html.dark .extension-submit-btn,
         html.dark-mode .extension-submit-btn {
-            background: #38BDF8 !important; /* Light blue for dark mode */
+            background: #38BDF8 !important;
         }
 
         html.dark .extension-submit-btn:hover,
         html.dark-mode .extension-submit-btn:hover {
             background: #60a5fa !important;
-=======
+        }
+
         .return-btn {
             border: 0;
             border-radius: 8px;
@@ -625,7 +624,6 @@ unset($_SESSION['flash_pengembalian']);
             font-weight: 600;
             color: #b45309;
             white-space: nowrap;
->>>>>>> eb61490c8ad3ef6c35b5f1bd618ab5960d4be002
         }
 
         .empty-state {
@@ -898,15 +896,21 @@ unset($_SESSION['flash_pengembalian']);
 
     </main>
 
-    <!-- FOOTER NAVY LENGKAP -->
+    <!-- FOOTER NAVY LENGKAP 3 KOLOM -->
     <footer class="site-footer site-footer-navy">
         <div class="container footer-navy-grid">
+            <!-- Kolom 1: Profil Sekolah & Jam Operasional -->
             <div>
-                <a href="#atas" class="footer-navy-brand">
-                    <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
+                <a href="#atas" class="footer-navy-brand" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                    <img 
+                        src="pic/logo-skaju.png" 
+                        alt="Logo Skaju Pustaka" 
+                        style="width: 46px; height: 46px; object-fit: contain; display: block; border: 0; outline: none;" 
+                        onerror="this.src='logo-skaju.png'"
+                    >
                     <span>
-                        <span class="footer-navy-name">Perpustakaan Skaju</span>
-                        <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
+                        <span class="footer-navy-name">Skaju Pustaka</span>
+                        <span class="footer-navy-sub">SMK NEGERI 7 BATAM</span>
                     </span>
                 </a>
                 <p class="footer-navy-desc">
@@ -914,18 +918,19 @@ unset($_SESSION['flash_pengembalian']);
                 </p>
                 <ul class="footer-navy-list">
                     <li class="footer-navy-row">
-                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span class="footer-dot" aria-hidden="true" style="width:8px; height:8px; border-radius:50%; background:#F97316; display:inline-block; margin-top:6px;"></span>
                         <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
                     </li>
                     <li class="footer-navy-row">
-                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span class="footer-dot" aria-hidden="true" style="width:8px; height:8px; border-radius:50%; background:#F97316; display:inline-block; margin-top:6px;"></span>
                         <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
                     </li>
                 </ul>
             </div>
 
+            <!-- Kolom 2: Layanan -->
             <nav aria-label="Layanan perpustakaan">
-                <h2 class="footer-navy-heading">Layanan</h2>
+                <h2 class="footer-navy-heading">LAYANAN</h2>
                 <ul class="footer-navy-list">
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
@@ -944,8 +949,9 @@ unset($_SESSION['flash_pengembalian']);
                 </ul>
             </nav>
 
+            <!-- Kolom 3: Tautan -->
             <nav aria-label="Tautan cepat">
-                <h2 class="footer-navy-heading">Tautan</h2>
+                <h2 class="footer-navy-heading">TAUTAN</h2>
                 <ul class="footer-navy-list">
                     <li>
                         <a href="index.php" class="footer-navy-link">Beranda</a>
@@ -963,9 +969,9 @@ unset($_SESSION['flash_pengembalian']);
             </nav>
         </div>
 
-        <div class="container footer-navy-bottom">
+        <div class="container footer-navy-bottom" style="margin-top:35px; padding:20px 0;">
             <div>
-                <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+                <p class="footer-navy-title">Skaju Pustaka, Platform Digital SMK Negeri 7 Batam</p>
                 <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
             </div>
             <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
@@ -995,12 +1001,7 @@ unset($_SESSION['flash_pengembalian']);
             }
         }
 
-        // Extension Dropdown Logic - New Flow:
-        // 1. Click "Ajukan perpanjangan" → open dropdown
-        // 2. Select option → close dropdown, button text becomes "Minta X hari", show "Kirim" button
-        // 3. Click "Kirim" → confirm → submit form
-        // 4. Click dropdown button again → reopen dropdown to change selection
-        // 5. Escape → reset to initial
+        // Extension Dropdown Logic
         function initExtensionDropdowns() {
             document.querySelectorAll('.extension-dropdown').forEach(function(dropdown) {
                 const trigger = dropdown.querySelector('.extension-trigger');
@@ -1009,16 +1010,14 @@ unset($_SESSION['flash_pengembalian']);
                 const form = dropdown.querySelector('.extension-form');
                 const hiddenInput = form.querySelector('input[name="durasi_hari"]');
                 const btnText = trigger.querySelector('.btn-text');
-                const peminjamanId = dropdown.dataset.peminjamanId;
 
                 let isOpen = false;
-                let hasSelection = false; // Track if user has selected a duration
+                let hasSelection = false;
 
                 function openDropdown() {
                     isOpen = true;
                     options.classList.add('open');
                     trigger.setAttribute('aria-expanded', 'true');
-                    // Close other dropdowns
                     document.querySelectorAll('.extension-dropdown').forEach(function(other) {
                         if (other !== dropdown) {
                             other.querySelector('.extension-options').classList.remove('open');
@@ -1061,25 +1060,13 @@ unset($_SESSION['flash_pengembalian']);
 
                 trigger.addEventListener('click', function(e) {
                     e.stopPropagation();
-                    
-                    if (hasSelection) {
-                        // If already has selection, reopen dropdown to allow changing
-                        if (isOpen) {
-                            closeDropdown();
-                        } else {
-                            openDropdown();
-                        }
+                    if (isOpen) {
+                        closeDropdown();
                     } else {
-                        // First click: toggle dropdown
-                        if (isOpen) {
-                            closeDropdown();
-                        } else {
-                            openDropdown();
-                        }
+                        openDropdown();
                     }
                 });
 
-                // Submit button click handler
                 if (submitBtn) {
                     submitBtn.addEventListener('click', function(e) {
                         e.stopPropagation();
@@ -1098,7 +1085,6 @@ unset($_SESSION['flash_pengembalian']);
                         onOptionSelect(hari);
                     });
 
-                    // Keyboard support
                     option.addEventListener('keydown', function(e) {
                         if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
@@ -1110,14 +1096,12 @@ unset($_SESSION['flash_pengembalian']);
                     });
                 });
 
-                // Close on outside click
                 document.addEventListener('click', function(e) {
                     if (!dropdown.contains(e.target)) {
                         closeDropdown();
                     }
                 });
 
-                // Close on Escape key
                 document.addEventListener('keydown', function(e) {
                     if (e.key === 'Escape') {
                         if (hasSelection) {
