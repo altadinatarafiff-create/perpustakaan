@@ -1,10 +1,9 @@
-Landing.php
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Perpustakaan Skaju - SMK Negeri 7 Batam</title>
+    <title>Skaju Pustaka - SMK Negeri 7 Batam</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -51,10 +50,10 @@ Landing.php
     <!-- NAVBAR -->
     <header class="sticky top-0 z-40 bg-white/95 dark:bg-darkcard/95 border-b border-line dark:border-darkborder backdrop-blur-md">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-            <a href="#" class="flex items-center gap-3">
-                <img src="pic/logobuk.jpg" alt="Logo Skaju" class="w-10 h-10 rounded-xl object-cover shadow-md">
+            <a href="#" class="flex items-center gap-2">
+                <img src="pic/logo-skaju.png" alt="Logo Skaju Pustaka" class="w-12 h-12 object-contain bg-transparent" onerror="this.src='logo-skaju.png'">
                 <div class="flex flex-col">
-                    <span class="font-display font-bold text-base text-navy dark:text-white leading-tight">Perpustakaan Skaju</span>
+                    <span class="font-display font-bold text-base text-navy dark:text-white leading-tight">Skaju Pustaka</span>
                     <span class="font-display text-[10px] font-semibold text-muted dark:text-darkmuted tracking-wider uppercase">Perpustakaan Digital</span>
                 </div>
             </a>
@@ -345,10 +344,10 @@ Landing.php
         <div class="max-w-6xl mx-auto px-4 sm:px-6">
             <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
                 <div>
-                    <a href="#atas" class="inline-flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skajuyellow focus-visible:ring-offset-2 focus-visible:ring-offset-navydeep dark:focus-visible:ring-offset-darkcard">
-                        <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="w-10 h-10 rounded-xl object-cover shadow-md ring-1 ring-white/20">
+                    <a href="#atas" class="inline-flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skajuyellow focus-visible:ring-offset-2 focus-visible:ring-offset-navydeep dark:focus-visible:ring-offset-darkcard">
+                        <img src="pic/logo-skaju.png" alt="Logo Skaju Pustaka" class="w-12 h-12 object-contain bg-transparent" onerror="this.src='logo-skaju.png'">
                         <span class="flex flex-col">
-                            <span class="font-display font-bold text-base text-white leading-tight">Perpustakaan Skaju</span>
+                            <span class="font-display font-bold text-base text-white leading-tight">Skaju Pustaka</span>
                             <span class="font-display text-[10px] font-semibold text-navytint/70 tracking-wider uppercase">SMK Negeri 7 Batam</span>
                         </span>
                     </a>
@@ -400,7 +399,7 @@ Landing.php
 
             <div class="mt-10 pt-6 border-t border-white/15 dark:border-darkborder flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
                 <div class="text-sm">
-                    <p class="font-semibold text-white">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+                    <p class="font-semibold text-white">Skaju Pustaka, Platform Digital SMK Negeri 7 Batam</p>
                     <p class="text-xs text-navytint/70 mt-1">&copy; 2026 <strong class="text-skajuyellow">KK KELOMPOK 3</strong>, Pembimbing: <strong class="text-skajuyellow">Debby Fransurya, S.Kom., Gr.</strong></p>
                 </div>
                 <a href="#atas" class="inline-flex items-center min-h-[44px] px-4 py-2 text-xs font-semibold text-navydeep bg-white border border-white/30 rounded-lg hover:bg-navytint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skajuyellow focus-visible:ring-offset-2 focus-visible:ring-offset-navydeep dark:focus-visible:ring-offset-darkcard transition-colors">Kembali ke atas &uarr;</a>
