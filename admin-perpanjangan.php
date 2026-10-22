@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once __DIR__ . '/koneksi.php';
@@ -68,12 +67,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new Exception('Gagal mengambil pengajuan: ' . $error);
             }
 
-           $idPeminjaman = 0;
-$statusPermintaan = '';
+            $idPeminjaman = 0;
+            $statusPermintaan = '';
 
-$stmt->bind_result($idPeminjaman, $statusPermintaan);
-$permintaanDitemukan = $stmt->fetch();
-$stmt->close();
+            $stmt->bind_result($idPeminjaman, $statusPermintaan);
+            $permintaanDitemukan = $stmt->fetch();
+            $stmt->close();
 
             if (!$permintaanDitemukan || strtolower((string)$statusPermintaan) !== 'pending') {
                 $conn->rollback();
@@ -190,7 +189,7 @@ $stmt->close();
                         $conn->commit();
                         $transaksiAktif = false;
 
-                        $pesan = 'Pengajuan berhasil disetujui. Batas pengembalian bertambah 3 hari.';
+                        $pesan = 'Pengajuan berhasil disetujui. Batas pengembalian bertambah ' . $durasiHari . ' hari.';
                         $jenisPesan = 'success';
                     }
                 }
@@ -310,7 +309,7 @@ foreach ($dataPerpanjangan as $item) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Permintaan Perpanjangan | Admin SKaju</title>
+    <title>Permintaan Perpanjangan | Skaju Pustaka</title>
 
     <link rel="stylesheet" href="style-skaju-murni.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -409,7 +408,9 @@ foreach ($dataPerpanjangan as $item) {
         html.dark h1,
         html.dark-mode h1,
         html.dark h2,
-        html.dark-mode h2 {
+        html.dark-mode h2,
+        html.dark .footer-navy-heading,
+        html.dark-mode .footer-navy-heading {
             color: var(--yellow-accent) !important;
         }
 
@@ -596,7 +597,7 @@ if (is_file(__DIR__ . '/Navbar-admin.php')) {
         <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
             <div>
                 <h1 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">Permintaan Perpanjangan Buku</h1>
-                <p class="page-subtitle" style="font-size: 13px; margin-top: 4px;">Kelola pengajuan siswa dan perpanjang batas pengembalian buku selama 3 hari.</p>
+                <p class="page-subtitle" style="font-size: 13px; margin-top: 4px;">Kelola pengajuan siswa dan perpanjang batas pengembalian buku sesuai durasi yang diminta.</p>
             </div>
             <div class="count-pill" style="background: var(--card-bg); border: 1px solid var(--line); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;">
                 <?= $totalPengajuan ?> Total Pengajuan
@@ -678,7 +679,7 @@ if (is_file(__DIR__ . '/Navbar-admin.php')) {
                                         <?php if ($status === 'pending'): ?>
                                             <form method="post" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;">
                                                 <input type="hidden" name="perpanjangan_id" value="<?= (int)$baris['PerpanjanganID'] ?>">
-                                                <button type="submit" name="aksi" value="terima" class="btn-aksi btn-setuju" onclick="return confirm('Setujui perpanjangan buku ini selama 3 hari?')">Terima</button>
+                                                <button type="submit" name="aksi" value="terima" class="btn-aksi btn-setuju" onclick="return confirm('Setujui perpanjangan buku ini?')">Terima</button>
                                                 <button type="submit" name="aksi" value="tolak" class="btn-aksi btn-tolak" onclick="return confirm('Yakin ingin menolak pengajuan ini?')">Tolak</button>
                                             </form>
                                         <?php else: ?>
@@ -693,14 +694,22 @@ if (is_file(__DIR__ . '/Navbar-admin.php')) {
             <?php endif; ?>
         </section>
     </main>
+
+    <!-- FOOTER NAVY LENGKAP 3 KOLOM ADMIN -->
     <footer class="site-footer site-footer-navy">
         <div class="container footer-navy-grid">
+            <!-- Kolom 1: Profil Sekolah & Jam Operasional -->
             <div>
-                <a href="#atas" class="footer-navy-brand">
-                    <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
+                <a href="#atas" class="footer-navy-brand" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                    <img 
+                        src="pic/logo-skaju.png" 
+                        alt="Logo Skaju Pustaka" 
+                        style="width: 46px; height: 46px; object-fit: contain; display: block; border: 0; outline: none;" 
+                        onerror="this.src='logo-skaju.png'"
+                    >
                     <span>
-                        <span class="footer-navy-name">Perpustakaan Skaju</span>
-                        <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
+                        <span class="footer-navy-name">Skaju Pustaka</span>
+                        <span class="footer-navy-sub">SMK NEGERI 7 BATAM</span>
                     </span>
                 </a>
                 <p class="footer-navy-desc">
@@ -708,18 +717,19 @@ if (is_file(__DIR__ . '/Navbar-admin.php')) {
                 </p>
                 <ul class="footer-navy-list">
                     <li class="footer-navy-row">
-                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span class="footer-dot" aria-hidden="true" style="width:8px; height:8px; border-radius:50%; background:#F97316; display:inline-block; margin-top:6px;"></span>
                         <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
                     </li>
                     <li class="footer-navy-row">
-                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span class="footer-dot" aria-hidden="true" style="width:8px; height:8px; border-radius:50%; background:#F97316; display:inline-block; margin-top:6px;"></span>
                         <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
                     </li>
                 </ul>
             </div>
 
+            <!-- Kolom 2: Layanan -->
             <nav aria-label="Layanan perpustakaan">
-                <h2 class="footer-navy-heading">Layanan</h2>
+                <h2 class="footer-navy-heading">LAYANAN</h2>
                 <ul class="footer-navy-list">
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
@@ -738,8 +748,9 @@ if (is_file(__DIR__ . '/Navbar-admin.php')) {
                 </ul>
             </nav>
 
+            <!-- Kolom 3: Tautan -->
             <nav aria-label="Tautan cepat">
-                <h2 class="footer-navy-heading">Tautan</h2>
+                <h2 class="footer-navy-heading">TAUTAN</h2>
                 <ul class="footer-navy-list">
                     <li>
                         <a href="dashboard_admin.php" class="footer-navy-link">Dashboard</a>
@@ -757,17 +768,17 @@ if (is_file(__DIR__ . '/Navbar-admin.php')) {
             </nav>
         </div>
 
-        <div class="container footer-navy-bottom">
+        <!-- Baris Bawah Copyright & Tombol Kembali ke Atas -->
+        <div class="container footer-navy-bottom" style="margin-top:35px; padding:20px 0;">
             <div>
-                <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+                <p class="footer-navy-title">Skaju Pustaka, Platform Digital SMK Negeri 7 Batam</p>
                 <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
             </div>
             <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
         </div>
     </footer>
 
-
-<script>
+    <script>
         function updateThemeIcons(isDark) {
             const sunIcon = document.getElementById('sunIcon');
             const moonIcon = document.getElementById('moonIcon');
