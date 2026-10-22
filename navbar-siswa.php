@@ -83,12 +83,13 @@ function skaju_siswa_aktif($nama, $aktif)
             </a>
         </div>
 
-        <!-- MENU UTAMA SISWA (KATALOG SUDAH DIHAPUS) -->
+        <!-- MENU UTAMA SISWA -->
         <nav class="main-nav" aria-label="Navigasi siswa">
             <a href="dashboard_siswa.php"<?= skaju_siswa_aktif('dashboard', $activePage); ?>>Dashboard</a>
             <a href="peminjaman-siswa.php"<?= skaju_siswa_aktif('peminjaman', $activePage); ?>>Peminjaman</a>
             <a href="riwayat-peminjaman.php"<?= skaju_siswa_aktif('riwayat', $activePage); ?>>Riwayat</a>
             <a href="kunjungan-siswa.php"<?= skaju_siswa_aktif('kunjungan', $activePage); ?>>Kunjungan</a>
+            <a href="leaderboard.php"<?= skaju_siswa_aktif('leaderboard', $activePage); ?>>Leaderboard</a>
         </nav>
 
         <div class="header-actions" style="display: flex; align-items: center; gap: 10px;">
@@ -137,7 +138,7 @@ function skaju_siswa_aktif($nama, $aktif)
 
                 <div class="profile-menu" id="profileMenu" style="position: absolute; right: 0; top: calc(100% + 8px); width: 240px; background: #fff; border: 1px solid #dbeafe; border-radius: 14px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15); padding: 8px; display: none; z-index: 100;">
                     
-                    <!-- HEADER DROPDOWN DENGAN BADGE RANK & POIN SVG -->
+                    <!-- HEADER DROPDOWN DENGAN BADGE RANK & POIN -->
                     <div class="profile-menu-inner" style="padding: 10px; border-bottom: 1px solid #dbe5f0;">
                         <div class="profile-menu-header" style="display: flex; align-items: center; gap: 10px;">
                             <?php if ($punyaFotoSiswa): ?>
@@ -157,7 +158,7 @@ function skaju_siswa_aktif($nama, $aktif)
                             </div>
                         </div>
 
-                        <!-- BADGE PERINGKAT & POIN TANPA EMOJI -->
+                        <!-- BADGE PERINGKAT & POIN -->
                         <div style="display: flex; gap: 6px; margin-top: 10px;">
                             <span style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #D97706; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -180,19 +181,19 @@ function skaju_siswa_aktif($nama, $aktif)
                     </div>
 
                     <div style="padding: 6px 0 0;">
-                        <!-- ITEM PROFILE MENGARAH KE profil.php -->
+                        <!-- PROFILE -->
                         <a href="profil.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                             <span>Profile</span>
                         </a>
 
-                        <!-- ITEM DASHBOARD MENGARAH KE dashboard_siswa.php -->
+                        <!-- DASHBOARD -->
                         <a href="dashboard_siswa.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                             <span>Dashboard</span>
                         </a>
 
-                        <!-- MENU LEADERBOARD -->
+                        <!-- LEADERBOARD -->
                         <a href="leaderboard.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
@@ -205,10 +206,11 @@ function skaju_siswa_aktif($nama, $aktif)
                             <span>Leaderboard</span>
                         </a>
 
+                        <!-- PENGATURAN: IKON GERIGI 8-GIGI LENGKAP -->
                         <a href="pengaturan.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="12" cy="12" r="3"></circle>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"></path>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                             </svg>
                             <span>Pengaturan</span>
                         </a>
@@ -257,14 +259,14 @@ function skaju_siswa_aktif($nama, $aktif)
 
     </div>
 
-    <!-- MENU MOBILE (KATALOG SUDAH DIHAPUS) -->
+    <!-- MENU MOBILE -->
     <div id="menu-mobile" class="mobile-menu">
         <nav class="mobile-nav" aria-label="Navigasi seluler">
             <a href="dashboard_siswa.php">Dashboard</a>
-            <a href="leaderboard.php">Leaderboard</a>
             <a href="peminjaman-siswa.php">Peminjaman</a>
             <a href="riwayat-peminjaman.php">Riwayat</a>
             <a href="kunjungan-siswa.php">Kunjungan</a>
+            <a href="leaderboard.php">Leaderboard</a>
             <a href="notifikasi-siswa.php">Notifikasi (<?= $jmlNotifSiswa; ?>)</a>
             <a href="profil.php">Profile</a>
             <a href="pengaturan.php">Pengaturan</a>
@@ -274,7 +276,7 @@ function skaju_siswa_aktif($nama, $aktif)
 </header>
 
 <style>
-/* Reset class brand bawaan css agar tidak membuat kotak putih */
+/* Reset class brand bawaan CSS agar tidak membuat kotak putih */
 .site-header .brand {
     background: transparent !important;
     border: none !important;
