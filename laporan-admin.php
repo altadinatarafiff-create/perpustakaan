@@ -9,7 +9,6 @@ function lap_h($s) {
 }
 
 // Normalisasi "XI-RPL 2", "XI - RPL II" menjadi "XI - RPL 2".
-// Alasan: data live terbukti bervariasi (cek 13 Okt 2026), grouping harus konsisten.
 function lap_normal_kelas($k) {
     $s = strtoupper(trim((string)$k));
     if ($s === '') return '';
@@ -24,7 +23,7 @@ function lap_normal_kelas($k) {
     return $s;
 }
 
-// Jurusan = token kedua ("XI - RPL 2" -> "RPL"). Kelas admin dilewati pemanggil.
+// Jurusan = token kedua ("XI - RPL 2" -> "RPL").
 function lap_jurusan($k) {
     $n = lap_normal_kelas($k);
     if ($n === '' || $n === 'ADMIN') return 'LAINNYA';
@@ -119,7 +118,7 @@ $res = $stmt->get_result();
 while ($r = $res->fetch_assoc()) $bukuFav[] = $r;
 $stmt->close();
 
-// Kunjungan per keperluan (tambahan 1: bahan evaluasi literasi).
+// Kunjungan per keperluan.
 $kunPerlu = [];
 if ($tab === 'harian') {
     $stmt = $conn->prepare("SELECT keperluan, COUNT(*) c FROM kunjungan WHERE tgl_rencana=? GROUP BY keperluan ORDER BY c DESC LIMIT 10");
@@ -133,7 +132,7 @@ $res = $stmt->get_result();
 while ($r = $res->fetch_assoc()) $kunPerlu[] = $r;
 $stmt->close();
 
-// Tepat waktu vs telat (tambahan 2: pengembalian pada periode).
+// Tepat waktu vs telat.
 $tepatWaktu = 0;
 $telatKembali = 0;
 if ($tab === 'harian') {
@@ -144,7 +143,7 @@ if ($tab === 'harian') {
     $telatKembali = lap_count($conn, "SELECT COUNT(*) c FROM peminjaman WHERE status_peminjaman='kembali' AND tgl_kembali BETWEEN ? AND ? AND tgl_kembali > tgl_jatuh_tempo", 'ss', [$awal, $akhir]);
 }
 
-// Daftar terlambat berjalan (tambahan 3: aksi tagih).
+// Daftar terlambat berjalan.
 $terlambatList = [];
 $stmt = $conn->prepare("SELECT p.PeminjamanID, u.nama, u.kelas, b.judul, p.tgl_jatuh_tempo, DATEDIFF(?, p.tgl_jatuh_tempo) AS hari_telat FROM peminjaman p JOIN user u ON p.UserID=u.UserID JOIN buku b ON p.BukuID=b.BukuID WHERE p.status_peminjaman='dipinjam' AND p.tgl_jatuh_tempo < ? ORDER BY p.tgl_jatuh_tempo ASC LIMIT 50");
 $refTgl = $tab === 'harian' ? $today : $akhir;
@@ -154,17 +153,16 @@ $res = $stmt->get_result();
 while ($r = $res->fetch_assoc()) $terlambatList[] = $r;
 $stmt->close();
 
-// Stok kritis global (tambahan 4: pengadaan).
+// Stok kritis global.
 $stokKritis = [];
 $res = $conn->query("SELECT judul, penulis, stok FROM buku WHERE stok <= 1 ORDER BY stok ASC, judul ASC LIMIT 20");
 if ($res) while ($r = $res->fetch_assoc()) $stokKritis[] = $r;
 
-// Kelas paling jarang (tambahan 5: bawah peringkat, hanya yang ada transaksi).
+// Kelas paling jarang.
 $rankJarang = array_reverse($rankKelas, true);
 $rankJarang = array_slice($rankJarang, 0, 5, true);
 
-// Export CSV: blok-blok seksi disusun BERDAMPINGAN (menyamping) agar enak dibaca di Excel.
-// Kolom kosong jadi pemisah antar blok, baris strip (----) jadi garis bingkai atas dan bawah.
+// Export CSV
 if (($_GET['export'] ?? '') === 'csv') {
     $fname = $tab === 'harian' ? 'laporan-harian-' . $today . '.csv' : 'laporan-bulanan-' . $tahun . '-' . str_pad((string)$bulan, 2, '0', STR_PAD_LEFT) . '.csv';
     header('Content-Type: text/csv; charset=utf-8');
@@ -269,7 +267,7 @@ $topBuku = empty($bukuFav) ? '-' : $bukuFav[0]['judul'] . ' (' . $bukuFav[0]['c'
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Laporan Pemantau | Perpustakaan Skaju</title>
+<title>Laporan Pemantau | Skaju Pustaka</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -286,11 +284,7 @@ body { background:var(--bg-body) !important; color:var(--ink) !important; font-f
 main.container { min-width:0; }
 .grid-2 > *, .stat-card, .card-table { min-width:0; }
 @media (max-width:720px) {
-    /* .container pakai margin auto + body flex kolom membuat main selebar konten.
-       Di layar kecil kembalikan main selebar viewport agar tabel scroll di dalam. */
     main.container { margin-left:0; margin-right:0; width:100%; max-width:100%; }
-    /* Navbar bersama muat 386px di viewport 360. Sembunyikan nama profil di halaman
-       ini saja (avatar huruf tetap tampil) agar tidak ada scroll horizontal. */
     .header-actions .profile-name { display:none; }
 }
 .site-header { background:rgba(255,255,255,.9) !important; border-bottom:1px solid var(--line) !important; }
@@ -299,7 +293,7 @@ main.container { min-width:0; }
 .main-nav a:hover { color:#B45309; background:rgba(250,204,21,.15); }
 .main-nav a.active, .main-nav a[aria-current="page"] { color:#2563eb; background:rgba(37,99,235,.1); font-weight:700; }
 .dark .main-nav a.active { color:#facc15 !important; background:rgba(250,204,21,.15) !important; }
-.dark h1, .dark h3, .dark table.data th { color:#facc15 !important; }
+.dark h1, .dark h3, .dark table.data th, .dark .footer-navy-heading { color:#facc15 !important; }
 .stat-card, .card-table { background:var(--card-bg) !important; border-color:var(--line) !important; color:var(--ink) !important; }
 table.data th { background:rgba(0,0,0,.02); color:var(--muted); border-bottom:1px solid var(--line); text-transform:uppercase; font-size:11px; letter-spacing:.5px; }
 .dark table.data th { background:#111827 !important; }
@@ -334,7 +328,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 <?php $adminNama = $username; $activePage = 'laporan'; require __DIR__ . '/navbar-admin.php'; ?>
 <main id="atas" class="container" style="flex:1; padding:36px 0;">
     <div class="kop-cetak">
-        <div style="font-weight:800; font-size:18px;">Perpustakaan Skaju, SMK Negeri 7 Batam</div>
+        <div style="font-weight:800; font-size:18px;">Skaju Pustaka, SMK Negeri 7 Batam</div>
         <div style="font-size:12px;">Samping Lab TKJ, SMK Negeri 7 Batam. Senin sampai Jumat, 07.00 sampai 15.30 WIB.</div>
         <div style="font-size:13px; margin-top:6px;"><strong>Laporan <?= $tab === 'harian' ? 'Harian' : 'Bulanan'; ?>:</strong> <?= lap_h($labelPeriode); ?>. Dicetak <?= date('d M Y H:i'); ?> oleh <?= lap_h($username); ?>.</div>
     </div>
@@ -515,15 +509,90 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
         </div>
     </div>
 </main>
+
+<!-- FOOTER NAVY LENGKAP 3 KOLOM PERSIS SESUAI HALAMAN ADMIN LAIN -->
 <footer class="site-footer site-footer-navy no-print">
     <div class="container footer-navy-grid">
+        <!-- Kolom 1: Profil Sekolah & Jam Operasional -->
         <div>
-            <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+            <a href="#atas" class="footer-navy-brand" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                <img 
+                    src="pic/logo-skaju.png" 
+                    alt="Logo Skaju Pustaka" 
+                    style="width: 46px; height: 46px; object-fit: contain; display: block; border: 0; outline: none;" 
+                    onerror="this.src='logo-skaju.png'"
+                >
+                <span>
+                    <span class="footer-navy-name">Skaju Pustaka</span>
+                    <span class="footer-navy-sub">SMK NEGERI 7 BATAM</span>
+                </span>
+            </a>
+            <p class="footer-navy-desc">
+                Perpustakaan digital sekolah untuk menemukan koleksi buku, informasi, dan kegiatan literasi.
+            </p>
+            <ul class="footer-navy-list">
+                <li class="footer-navy-row">
+                    <span class="footer-dot" aria-hidden="true" style="width:8px; height:8px; border-radius:50%; background:#F97316; display:inline-block; margin-top:6px;"></span>
+                    <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
+                </li>
+                <li class="footer-navy-row">
+                    <span class="footer-dot" aria-hidden="true" style="width:8px; height:8px; border-radius:50%; background:#F97316; display:inline-block; margin-top:6px;"></span>
+                    <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Kolom 2: Layanan -->
+        <nav aria-label="Layanan perpustakaan">
+            <h2 class="footer-navy-heading">LAYANAN</h2>
+            <ul class="footer-navy-list">
+                <li class="footer-navy-row">
+                    <span class="footer-dot" aria-hidden="true"></span>
+                    <span>Maksimal 3 buku selama 7 hari</span>
+                </li>
+                <li class="footer-navy-row">
+                    <span class="footer-dot" aria-hidden="true"></span>
+                    <span>Verifikasi dengan kartu pelajar</span>
+                </li>
+                <li>
+                    <a href="admin-kunjungan.php" class="footer-navy-link">Jadwal kunjungan kelas</a>
+                </li>
+                <li>
+                    <a href="pilihan.php" class="footer-navy-link">Pilihan pustakawan</a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Kolom 3: Tautan -->
+        <nav aria-label="Tautan cepat">
+            <h2 class="footer-navy-heading">TAUTAN</h2>
+            <ul class="footer-navy-list">
+                <li>
+                    <a href="katalog.php#baru" class="footer-navy-link">Buku baru per rak</a>
+                </li>
+                <li>
+                    <a href="katalog.php" class="footer-navy-link">Katalog buku</a>
+                </li>
+                <li>
+                    <a href="daftar.php" class="footer-navy-link">Daftar akun</a>
+                </li>
+                <li>
+                    <a href="login.php" class="footer-navy-link">Login siswa dan admin</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Baris Bawah Copyright & Tombol Kembali ke Atas -->
+    <div class="container footer-navy-bottom" style="margin-top:35px; padding:20px 0;">
+        <div>
+            <p class="footer-navy-title">Skaju Pustaka, Platform Digital SMK Negeri 7 Batam</p>
             <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
         </div>
-        <a href="#atas" class="footer-navy-top">Kembali ke atas</a>
+        <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
     </div>
 </footer>
+
 <script>
 function toggleTheme() {
     if (document.documentElement.classList.contains('dark')) { document.documentElement.classList.remove('dark'); localStorage.theme = 'light'; }
