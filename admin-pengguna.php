@@ -222,7 +222,7 @@ $hasilAksi = $_GET['hasil'] ?? '';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Siswa | Admin Perpustakaan Skaju</title>
+    <title>Data Siswa | Skaju Pustaka</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -767,14 +767,21 @@ $hasilAksi = $_GET['hasil'] ?? '';
         </div>
     </main>
 
+    <!-- FOOTER NAVY LENGKAP 3 KOLOM ADMIN -->
     <footer class="site-footer site-footer-navy">
         <div class="container footer-navy-grid">
+            <!-- Kolom 1: Profil Sekolah & Jam Operasional -->
             <div>
-                <a href="#atas" class="footer-navy-brand">
-                    <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
+                <a href="#atas" class="footer-navy-brand" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                    <img 
+                        src="pic/logo-skaju.png" 
+                        alt="Logo Skaju Pustaka" 
+                        style="width: 46px; height: 46px; object-fit: contain; display: block; border: 0; outline: none;" 
+                        onerror="this.src='logo-skaju.png'"
+                    >
                     <span>
-                        <span class="footer-navy-name">Perpustakaan Skaju</span>
-                        <span class="footer-navy-sub">SMK Negeri 7 Batam</span>
+                        <span class="footer-navy-name">Skaju Pustaka</span>
+                        <span class="footer-navy-sub">SMK NEGERI 7 BATAM</span>
                     </span>
                 </a>
                 <p class="footer-navy-desc">
@@ -782,18 +789,19 @@ $hasilAksi = $_GET['hasil'] ?? '';
                 </p>
                 <ul class="footer-navy-list">
                     <li class="footer-navy-row">
-                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span class="footer-dot" aria-hidden="true" style="width:8px; height:8px; border-radius:50%; background:#F97316; display:inline-block; margin-top:6px;"></span>
                         <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
                     </li>
                     <li class="footer-navy-row">
-                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span class="footer-dot" aria-hidden="true" style="width:8px; height:8px; border-radius:50%; background:#F97316; display:inline-block; margin-top:6px;"></span>
                         <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
                     </li>
                 </ul>
             </div>
 
+            <!-- Kolom 2: Layanan -->
             <nav aria-label="Layanan perpustakaan">
-                <h2 class="footer-navy-heading">Layanan</h2>
+                <h2 class="footer-navy-heading">LAYANAN</h2>
                 <ul class="footer-navy-list">
                     <li class="footer-navy-row">
                         <span class="footer-dot" aria-hidden="true"></span>
@@ -812,8 +820,9 @@ $hasilAksi = $_GET['hasil'] ?? '';
                 </ul>
             </nav>
 
+            <!-- Kolom 3: Tautan -->
             <nav aria-label="Tautan cepat">
-                <h2 class="footer-navy-heading">Tautan</h2>
+                <h2 class="footer-navy-heading">TAUTAN</h2>
                 <ul class="footer-navy-list">
                     <li>
                         <a href="dashboard_admin.php" class="footer-navy-link">Dashboard</a>
@@ -831,9 +840,10 @@ $hasilAksi = $_GET['hasil'] ?? '';
             </nav>
         </div>
 
-        <div class="container footer-navy-bottom">
+        <!-- Baris Bawah Copyright & Tombol Kembali ke Atas -->
+        <div class="container footer-navy-bottom" style="margin-top:35px; padding:20px 0;">
             <div>
-                <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+                <p class="footer-navy-title">Skaju Pustaka, Platform Digital SMK Negeri 7 Batam</p>
                 <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
             </div>
             <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
