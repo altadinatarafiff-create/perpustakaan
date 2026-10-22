@@ -79,25 +79,37 @@ if (isset($_POST['login'])) {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <style>
+
+
+<style>
     * {
         margin: 0;
         padding: 0;
         box-sizing: border-box;
     }
 
+    /* ==================================================
+       COLOR PALETTE
+       ================================================== */
+
     :root {
-        --yellow: #FFD600;
-        --yellow-light: #FFF4A3;
-        --yellow-soft: #FFFBE5;
+        --yellow: #93C5FD;
+        --yellow-light: #DBEAFE;
+        --yellow-soft: #EFF6FF;
+
         --navy: #17233C;
-        --navy-light: #263653;
+        --navy-light: #334E73;
+
         --white: #FFFFFF;
-        --off-white: #FAFAF7;
+        --off-white: #F8FBFF;
         --text: #17233C;
-        --muted: #7C8491;
-        --border: #E7E8E5;
+        --muted: #7C8DA3;
+        --border: #DCE6F2;
     }
+
+    /* ==================================================
+       BODY
+       ================================================== */
 
     body {
         min-height: 100vh;
@@ -107,16 +119,34 @@ if (isset($_POST['login'])) {
         align-items: center;
         justify-content: center;
         padding: 24px;
+
         background:
-            radial-gradient(circle at 5% 10%, rgba(255, 214, 0, .32), transparent 25%),
-            radial-gradient(circle at 95% 90%, rgba(255, 214, 0, .20), transparent 28%),
-            linear-gradient(135deg, #FFFDF1 0%, #FFF9D9 45%, #FFFFFF 100%);
+            radial-gradient(
+                circle at 5% 10%,
+                rgba(147, 197, 253, .32),
+                transparent 25%
+            ),
+            radial-gradient(
+                circle at 95% 90%,
+                rgba(96, 165, 250, .20),
+                transparent 28%
+            ),
+            linear-gradient(
+                135deg,
+                #F8FBFF 0%,
+                #EFF6FF 45%,
+                #FFFFFF 100%
+            );
     }
 
     .page {
         width: 1080px;
         max-width: 100%;
     }
+
+    /* ==================================================
+       MAIN CARD
+       ================================================== */
 
     .main-card {
         position: relative;
@@ -127,9 +157,10 @@ if (isset($_POST['login'])) {
         border: 1px solid rgba(23, 35, 60, .08);
         border-radius: 28px;
         overflow: hidden;
+
         box-shadow:
             0 30px 80px rgba(23, 35, 60, .12),
-            0 10px 30px rgba(255, 214, 0, .10);
+            0 10px 30px rgba(96, 165, 250, .10);
     }
 
     /* TOP ACCENT */
@@ -144,16 +175,29 @@ if (isset($_POST['login'])) {
         z-index: 30;
     }
 
-    /* LEFT — YELLOW LIBRARY */
+    /* ==================================================
+       LEFT — BLUE LIBRARY
+       ================================================== */
 
     .library {
         width: 43%;
         min-height: 640px;
         position: relative;
         overflow: hidden;
+
         background:
-            radial-gradient(circle at 20% 15%, rgba(255, 255, 255, .48), transparent 26%),
-            linear-gradient(145deg, #FFE83B 0%, #FFD600 52%, #FFC928 100%);
+            radial-gradient(
+                circle at 20% 15%,
+                rgba(255, 255, 255, .48),
+                transparent 26%
+            ),
+            linear-gradient(
+                145deg,
+                #DBEAFE 0%,
+                #93C5FD 52%,
+                #60A5FA 100%
+            );
+
         z-index: 1;
     }
 
@@ -186,7 +230,13 @@ if (isset($_POST['login'])) {
         left: -150px;
         top: -150px;
         border-radius: 50%;
-        background: radial-gradient(circle, rgba(255, 255, 255, .28), transparent 68%);
+
+        background:
+            radial-gradient(
+                circle,
+                rgba(255, 255, 255, .35),
+                transparent 68%
+            );
     }
 
     .library-content {
@@ -224,7 +274,9 @@ if (isset($_POST['login'])) {
         max-width: 280px;
     }
 
-    /* FLOATING BOOK CARD */
+    /* ==================================================
+       FLOATING BOOK CARD
+       ================================================== */
 
     .book-card {
         position: absolute;
@@ -306,10 +358,12 @@ if (isset($_POST['login'])) {
         width: 6px;
         height: 6px;
         border-radius: 50%;
-        background: var(--navy);
+        background: #2563EB;
     }
 
-    /* BOOKSHELF */
+    /* ==================================================
+       BOOKSHELF
+       ================================================== */
 
     .bookshelf {
         position: absolute;
@@ -382,7 +436,7 @@ if (isset($_POST['login'])) {
     .b3 {
         left: 90px;
         height: 72px;
-        background: #FFF1A0;
+        background: #BFDBFE;
     }
 
     .b4 {
@@ -408,7 +462,7 @@ if (isset($_POST['login'])) {
     .b7 {
         left: 224px;
         height: 68px;
-        background: #FFF0A0;
+        background: #DBEAFE;
     }
 
     .b8 {
@@ -429,7 +483,7 @@ if (isset($_POST['login'])) {
         left: 102px;
         bottom: 83px;
         height: 58px;
-        background: #FFF1A0;
+        background: #BFDBFE;
     }
 
     .b11 {
@@ -446,7 +500,9 @@ if (isset($_POST['login'])) {
         background: var(--navy);
     }
 
-    /* RIGHT — WHITE */
+    /* ==================================================
+       RIGHT — WHITE
+       ================================================== */
 
     .right {
         width: 57%;
@@ -479,7 +535,9 @@ if (isset($_POST['login'])) {
         z-index: 2;
     }
 
-    /* NAVBAR */
+    /* ==================================================
+       NAVBAR
+       ================================================== */
 
     .nav {
         display: flex;
@@ -502,12 +560,14 @@ if (isset($_POST['login'])) {
         display: flex;
         align-items: center;
         justify-content: center;
-        color: var(--navy);
+        color: #FFFFFF;
         font-family: 'Plus Jakarta Sans', sans-serif;
         font-weight: 900;
         font-size: 17px;
-        background: var(--yellow);
-        box-shadow: 0 8px 20px rgba(255, 214, 0, .30);
+
+        background: #3B82F6;
+
+        box-shadow: 0 8px 20px rgba(59, 130, 246, .25);
     }
 
     .brand-name {
@@ -519,7 +579,7 @@ if (isset($_POST['login'])) {
 
     .brand-sub {
         display: block;
-        color: #A0A5AE;
+        color: #94A3B8;
         font-size: 8px;
         font-weight: 600;
         letter-spacing: 1px;
@@ -532,7 +592,7 @@ if (isset($_POST['login'])) {
     }
 
     .nav-links a {
-        color: #9298A2;
+        color: #929FB0;
         text-decoration: none;
         font-size: 12px;
         font-weight: 600;
@@ -541,10 +601,12 @@ if (isset($_POST['login'])) {
 
     .nav-links a:hover,
     .nav-links .active {
-        color: var(--navy);
+        color: #2563EB;
     }
 
-    /* FORM */
+    /* ==================================================
+       FORM
+       ================================================== */
 
     .form-content {
         width: 100%;
@@ -559,21 +621,21 @@ if (isset($_POST['login'])) {
         gap: 8px;
         padding: 7px 12px;
         border-radius: 50px;
-        background: var(--yellow);
-        border: 1px solid var(--yellow);
+        background: var(--yellow-light);
+        border: 1px solid #BFDBFE;
         color: var(--navy);
         font-size: 10px;
         font-weight: 900;
         letter-spacing: 1px;
         margin-bottom: 17px;
-        box-shadow: 0 7px 18px rgba(255, 214, 0, .20);
+        box-shadow: 0 7px 18px rgba(96, 165, 250, .15);
     }
 
     .eyebrow-dot {
         width: 6px;
         height: 6px;
         border-radius: 50%;
-        background: var(--navy);
+        background: #3B82F6;
     }
 
     h1 {
@@ -587,13 +649,13 @@ if (isset($_POST['login'])) {
     }
 
     h1 span {
-        color: var(--yellow);
+        color: #3B82F6;
         position: relative;
         text-shadow: 0 1px 0 rgba(23, 35, 60, .08);
     }
 
     .description {
-        color: #68717E;
+        color: #68798F;
         font-size: 12px;
         line-height: 1.7;
         margin-bottom: 8px;
@@ -601,24 +663,26 @@ if (isset($_POST['login'])) {
 
     .register-text {
         font-size: 12px;
-        color: #9298A2;
+        color: #929FB0;
         margin-bottom: 24px;
     }
 
     .register-text a {
-        color: var(--navy);
+        color: #2563EB;
         font-weight: 800;
         text-decoration: none;
-        border-bottom: 2px solid var(--yellow);
+        border-bottom: 2px solid #93C5FD;
         padding-bottom: 1px;
         transition: .2s;
     }
 
     .register-text a:hover {
-        background: var(--yellow);
+        background: #DBEAFE;
     }
 
-    /* ALERT */
+    /* ==================================================
+       ALERT
+       ================================================== */
 
     .alert {
         padding: 12px;
@@ -628,10 +692,12 @@ if (isset($_POST['login'])) {
         font-weight: 600;
         color: var(--navy);
         background: var(--yellow-soft);
-        border: 1px solid #FFE36A;
+        border: 1px solid #BFDBFE;
     }
 
-    /* INPUT */
+    /* ==================================================
+       INPUT
+       ================================================== */
 
     .field {
         margin-bottom: 17px;
@@ -660,21 +726,23 @@ if (isset($_POST['login'])) {
     }
 
     input::placeholder {
-        color: #B7BBC2;
+        color: #A7B4C5;
     }
 
     input:hover {
         background: #FFFFFF;
-        border-color: #D5D8D5;
+        border-color: #BFDBFE;
     }
 
     input:focus {
         background: #FFFFFF;
-        border-color: var(--yellow);
-        box-shadow: 0 0 0 4px rgba(255, 214, 0, .15);
+        border-color: #60A5FA;
+        box-shadow: 0 0 0 4px rgba(96, 165, 250, .15);
     }
 
-    /* PASSWORD */
+    /* ==================================================
+       PASSWORD
+       ================================================== */
 
     .password-box {
         position: relative;
@@ -691,7 +759,7 @@ if (isset($_POST['login'])) {
         transform: translateY(-50%);
         border: none;
         background: none;
-        color: #818894;
+        color: #818FA3;
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -701,7 +769,7 @@ if (isset($_POST['login'])) {
     }
 
     .password-toggle:hover {
-        color: var(--navy);
+        color: #2563EB;
     }
 
     .password-toggle svg {
@@ -709,7 +777,9 @@ if (isset($_POST['login'])) {
         height: 18px;
     }
 
-    /* BUTTON */
+    /* ==================================================
+       BUTTON
+       ================================================== */
 
     .actions {
         display: flex;
@@ -730,7 +800,7 @@ if (isset($_POST['login'])) {
 
     .clear {
         width: 100px;
-        background: #F1F2F3;
+        background: #EFF4FA;
         color: var(--navy);
     }
 
@@ -742,25 +812,30 @@ if (isset($_POST['login'])) {
 
     .submit {
         width: 160px;
-        color: var(--navy);
-        background: var(--yellow);
-        box-shadow: 0 10px 22px rgba(255, 214, 0, .30);
+        color: #FFFFFF;
+        background: #3B82F6;
+
+        box-shadow: 0 10px 22px rgba(59, 130, 246, .25);
     }
 
     .submit:hover {
         transform: translateY(-2px);
-        background: #FFE033;
-        box-shadow: 0 14px 30px rgba(255, 214, 0, .38);
+        background: #2563EB;
+        box-shadow: 0 14px 30px rgba(37, 99, 235, .30);
     }
 
-    /* FOOTER */
+    /* ==================================================
+       FOOTER
+       ================================================== */
 
     .footer {
         font-size: 9px;
-        color: #B7BBC2;
+        color: #A7B4C5;
     }
 
-    /* RESPONSIVE */
+    /* ==================================================
+       RESPONSIVE
+       ================================================== */
 
     @media (max-width: 850px) {
         .main-card {
@@ -863,7 +938,155 @@ if (isset($_POST['login'])) {
             width: 100%;
         }
     }
-    </style>
+
+    
+/* ==================================================
+   BUTTON ACTIONS
+   ================================================== */
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 13px;
+}
+
+.btn {
+    height: 40px;
+    border: none;
+    border-radius: 9px;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: .25s;
+}
+
+/* BUTTON CLEAR */
+
+.clear {
+    width: 90px;
+    background: #EFF4FA;
+    color: #243B5A;
+}
+
+.clear:hover {
+    background: #17233C;
+    color: #FFFFFF;
+    transform: translateY(-2px);
+}
+
+/* BUTTON SUBMIT */
+
+.submit {
+    position: relative;
+    overflow: hidden;
+
+    width: auto;
+    min-width: 155px;
+    height: 40px;
+    padding: 0 22px;
+
+    border: none;
+    border-radius: 9px;
+
+    color: #FFFFFF;
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+
+    background: linear-gradient(
+        110deg,
+        #3B82F6,
+        #60A5FA,
+        #2563EB,
+        #3B82F6
+    );
+
+    background-size: 200% 100%;
+
+    box-shadow:
+        0 9px 20px rgba(59, 130, 246, .22);
+
+    animation: buttonMove 5s linear infinite;
+
+    cursor: pointer;
+    transition: .25s;
+    white-space: nowrap;
+}
+
+@keyframes buttonMove {
+    0% {
+        background-position: 0;
+    }
+
+    50% {
+        background-position: 100%;
+    }
+
+    100% {
+        background-position: 0;
+    }
+}
+
+/* SHIMMER EFFECT */
+
+.submit::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+
+    width: 60%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, .30),
+        transparent
+    );
+
+    transform: skewX(-20deg);
+    animation: shine 3.5s infinite;
+
+    pointer-events: none;
+}
+
+@keyframes shine {
+    0% {
+        left: -100%;
+    }
+
+    45%, 100% {
+        left: 140%;
+    }
+}
+
+.submit:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 13px 27px rgba(59, 130, 246, .30);
+}
+
+/* RESPONSIVE BUTTON */
+
+@media (max-width: 480px) {
+    .actions {
+        flex-direction: column;
+    }
+
+    .clear,
+    .submit {
+        width: 100%;
+    }
+}
+
+</style>
+
 </head>
 
 <body>
