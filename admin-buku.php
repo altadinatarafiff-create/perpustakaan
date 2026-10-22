@@ -132,7 +132,7 @@ if ($query) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kelola Buku | Admin Perpustakaan Skaju</title>
+    <title>Kelola Buku | Skaju Pustaka</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -517,15 +517,20 @@ if ($query) {
         </div>
     </div>
 
-    <!-- FOOTER NAVY LENGKAP 3 KOLOM SESUAI DESAIN -->
+    <!-- FOOTER NAVY LENGKAP 3 KOLOM ADMIN -->
     <footer class="site-footer site-footer-navy">
         <div class="container footer-navy-grid">
             <!-- Kolom 1: Profil Sekolah & Jam Operasional -->
             <div>
-                <a href="#atas" class="footer-navy-brand">
-                    <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
+                <a href="#atas" class="footer-navy-brand" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                    <img 
+                        src="pic/logo-skaju.png" 
+                        alt="Logo Skaju Pustaka" 
+                        style="width: 46px; height: 46px; object-fit: contain; display: block; border: 0; outline: none;" 
+                        onerror="this.src='logo-skaju.png'"
+                    >
                     <span>
-                        <span class="footer-navy-name">Perpustakaan Skaju</span>
+                        <span class="footer-navy-name">Skaju Pustaka</span>
                         <span class="footer-navy-sub">SMK NEGERI 7 BATAM</span>
                     </span>
                 </a>
@@ -534,11 +539,11 @@ if ($query) {
                 </p>
                 <ul class="footer-navy-list">
                     <li class="footer-navy-row">
-                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span class="footer-dot" aria-hidden="true" style="width:8px; height:8px; border-radius:50%; background:#F97316; display:inline-block; margin-top:6px;"></span>
                         <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
                     </li>
                     <li class="footer-navy-row">
-                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span class="footer-dot" aria-hidden="true" style="width:8px; height:8px; border-radius:50%; background:#F97316; display:inline-block; margin-top:6px;"></span>
                         <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
                     </li>
                 </ul>
@@ -557,10 +562,10 @@ if ($query) {
                         <span>Verifikasi dengan kartu pelajar</span>
                     </li>
                     <li>
-                        <a href="admin-kunjungan.php" class="footer-navy-link">Jadwal kunjungan kelas</a>
+                        <a href="admin-transaksi.php" class="footer-navy-link">Kelola transaksi</a>
                     </li>
                     <li>
-                        <a href="pilihan.php" class="footer-navy-link">Pilihan pustakawan</a>
+                        <a href="admin-pengguna.php" class="footer-navy-link">Data Siswa</a>
                     </li>
                 </ul>
             </nav>
@@ -570,25 +575,25 @@ if ($query) {
                 <h2 class="footer-navy-heading">TAUTAN</h2>
                 <ul class="footer-navy-list">
                     <li>
-                        <a href="katalog.php#baru" class="footer-navy-link">Buku baru per rak</a>
+                        <a href="dashboard_admin.php" class="footer-navy-link">Dashboard</a>
+                    </li>
+                    <li>
+                        <a href="admin-buku.php" class="footer-navy-link">Kelola buku</a>
                     </li>
                     <li>
                         <a href="katalog.php" class="footer-navy-link">Katalog buku</a>
                     </li>
                     <li>
-                        <a href="daftar.php" class="footer-navy-link">Daftar akun</a>
-                    </li>
-                    <li>
-                        <a href="login.php" class="footer-navy-link">Login siswa dan admin</a>
+                        <a href="index.php" class="footer-navy-link">Beranda</a>
                     </li>
                 </ul>
             </nav>
         </div>
 
         <!-- Bagian Bottom Copyright & Tombol Kembali ke Atas -->
-        <div class="container footer-navy-bottom">
+        <div class="container footer-navy-bottom" style="margin-top:35px; padding:20px 0;">
             <div>
-                <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+                <p class="footer-navy-title">Skaju Pustaka, Platform Digital SMK Negeri 7 Batam</p>
                 <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
             </div>
             <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
