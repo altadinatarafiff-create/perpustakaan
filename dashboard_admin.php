@@ -300,7 +300,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Admin | Perpustakaan Skaju</title>
+    <title>Dashboard Admin | Skaju Pustaka</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -640,7 +640,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
         </div>
         <?php endif; ?>
 
-        <!-- TABEL TRANSAKSI TERAKHIR (LEBAR SEJAJAR PERSIS DENGAN KOTAK DI ATASNYA) -->
+        <!-- TABEL TRANSAKSI TERAKHIR -->
         <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
                 <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 800; margin: 0;">Transaksi Terakhir</h3>
@@ -683,7 +683,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
             </div>
         </div>
 
-        <!-- DAFTAR ADMIN (LEBAR SEJAJAR PERSIS DENGAN KOTAK DI ATASNYA) -->
+        <!-- DAFTAR ADMIN -->
         <div id="daftar-admin" class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 24px; scroll-margin-top: 120px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap:12px; flex-wrap:wrap;">
                 <div>
@@ -754,7 +754,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
             <p class="form-note">Admin baru bisa langsung masuk lewat halaman login. Kick menghapus permanen, ban mengunci login.</p>
         </div>
 
-        <!-- PILIHAN PUSTAKAWAN (LEBAR SEJAJAR PERSIS DENGAN KOTAK DI ATASNYA) -->
+        <!-- PILIHAN PUSTAKAWAN -->
         <div id="pilihan-pustakawan" class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 24px; scroll-margin-top: 120px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap:12px; flex-wrap:wrap;">
                 <div>
@@ -865,15 +865,20 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
         </div>
     </div>
 
-    <!-- FOOTER NAVY LENGKAP 3 KOLOM PERSIS SESUAI FOTO -->
+    <!-- FOOTER NAVY LENGKAP 3 KOLOM -->
     <footer class="site-footer site-footer-navy">
         <div class="container footer-navy-grid">
             <!-- Kolom 1: Profil Sekolah & Jam Operasional -->
             <div>
-                <a href="#atas" class="footer-navy-brand">
-                    <img src="pic/logobuk.jpg" alt="Logo Perpustakaan Skaju" class="footer-navy-logo">
+                <a href="#atas" class="footer-navy-brand" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                    <img 
+                        src="pic/logo-skaju.png" 
+                        alt="Logo Skaju Pustaka" 
+                        style="width: 46px; height: 46px; object-fit: contain; display: block; border: 0; outline: none;" 
+                        onerror="this.src='logo-skaju.png'"
+                    >
                     <span>
-                        <span class="footer-navy-name">Perpustakaan Skaju</span>
+                        <span class="footer-navy-name">Skaju Pustaka</span>
                         <span class="footer-navy-sub">SMK NEGERI 7 BATAM</span>
                     </span>
                 </a>
@@ -882,11 +887,11 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
                 </p>
                 <ul class="footer-navy-list">
                     <li class="footer-navy-row">
-                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span class="footer-dot" aria-hidden="true" style="width:8px; height:8px; border-radius:50%; background:#F97316; display:inline-block; margin-top:6px;"></span>
                         <span><strong>Lokasi:</strong> Samping Lab TKJ, SMK Negeri 7 Batam</span>
                     </li>
                     <li class="footer-navy-row">
-                        <span class="footer-dot" aria-hidden="true"></span>
+                        <span class="footer-dot" aria-hidden="true" style="width:8px; height:8px; border-radius:50%; background:#F97316; display:inline-block; margin-top:6px;"></span>
                         <span><strong>Jam buka:</strong> Senin sampai Jumat, 07.00 sampai 15.30 WIB</span>
                     </li>
                 </ul>
@@ -934,9 +939,9 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
         </div>
 
         <!-- Bagian Bottom Copyright & Tombol Kembali ke Atas -->
-        <div class="container footer-navy-bottom">
+        <div class="container footer-navy-bottom" style="margin-top:35px; padding:20px 0;">
             <div>
-                <p class="footer-navy-title">Perpustakaan Skaju, Platform Digital SMK Negeri 7 Batam</p>
+                <p class="footer-navy-title">Skaju Pustaka, Platform Digital SMK Negeri 7 Batam</p>
                 <p class="footer-navy-copy">&copy; 2026 <strong>KK KELOMPOK 3</strong>, Pembimbing: <strong>Debby Fransurya, S.Kom., Gr.</strong></p>
             </div>
             <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
