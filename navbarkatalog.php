@@ -127,12 +127,6 @@ $currentPage = $halamanAktifKatalog ?? basename($_SERVER['PHP_SELF'], ".php");
                             <?= skaju_nav_aman($navHuruf); ?>
                         </span>
                     <?php endif; ?>
-                    <span class="profile-name" style="font-size: 13px; font-weight: 600; color: #2563eb; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                        <?= skaju_nav_aman($namaTampilTombol); ?>
-                    </span>
-                    <span class="profile-arrow" style="font-size: 11px; color: #64748b;">
-                        ▾
-                    </span>
                 </button>
 
                 <div class="profile-menu" id="profileMenu" style="position: absolute; right: 0; top: calc(100% + 8px); width: 240px; background: #fff; border: 1px solid #dbeafe; border-radius: 14px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15); padding: 8px; display: none; z-index: 100;">

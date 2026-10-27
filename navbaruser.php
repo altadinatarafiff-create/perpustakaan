@@ -91,15 +91,6 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
         </nav>
 
         <div class="header-actions" style="display: flex; align-items: center; gap: 10px;">
-            <!-- TOMBOL BUKU DENGAN ICON PENCARIAN -->
-            <a href="katalog.php" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; height: 38px; min-height: 38px; border-radius: 10px; font-size: 13px;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-                <span>Buku</span>
-            </a>
-
             <!-- ICON NOTIFIKASI LONCENG SVG -->
             <a
                 href="<?= $linkNotifikasi; ?>"
@@ -135,12 +126,6 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
                             <?= skaju_nav_aman($navHuruf); ?>
                         </span>
                     <?php endif; ?>
-                    <span class="profile-name" style="font-size: 13px; font-weight: 600; color: #2563eb; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                        <?= skaju_nav_aman($namaTampilTombol); ?>
-                    </span>
-                    <span class="profile-arrow" style="font-size: 11px; color: #64748b;">
-                        ▾
-                    </span>
                 </button>
 
                 <div class="profile-menu" id="profileMenu" style="position: absolute; right: 0; top: calc(100% + 8px); width: 240px; background: #fff; border: 1px solid #dbeafe; border-radius: 14px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15); padding: 8px; display: none; z-index: 100;">
@@ -424,6 +409,13 @@ document.addEventListener('DOMContentLoaded', function () {
             const isOpen = menuBtn.getAttribute('aria-expanded') === 'true';
             menuBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
             mobileMenu.classList.toggle('open', !isOpen);
+        });
+        // Tutup menu mobile saat link diklik
+        mobileMenu.querySelectorAll('a').forEach(function(link) {
+            link.addEventListener('click', function () {
+                mobileMenu.classList.remove('open');
+                menuBtn.setAttribute('aria-expanded', 'false');
+            });
         });
     }
 });

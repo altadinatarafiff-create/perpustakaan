@@ -310,7 +310,7 @@ img {
 }
 
 .mobile-menu.open {
-    display: block;
+    display: block !important;
 }
 
 .mobile-nav {
@@ -2861,4 +2861,85 @@ html.dark-mode .site-footer-navy {
 .dark .site-footer-navy {
     background: #1e2a3d;
     border-top-color: #334155;
+}
+
+/* ============================================================
+   RESPONSIVE — ALL DEVICES (mobile-first)
+   ============================================================ */
+.container { width: 100%; margin-left: auto; margin-right: auto; padding-left: 16px; padding-right: 16px; }
+@media (min-width: 640px) { .container { padding-left: 24px; padding-right: 24px; } }
+@media (min-width: 1024px) { .container { max-width: 1024px; padding-left: 32px; padding-right: 32px; } }
+@media (min-width: 1280px) { .container { max-width: 1248px; } }
+@media (max-width: 639px) {
+    .main-nav { display: none !important; }
+    .menu-btn { display: grid !important; }
+    .header-inner { height: 56px; gap: 8px; }
+    .brand-title { font-size: 15px; }
+    .brand-sub { font-size: 10px; display: none; }
+    .header-actions { gap: 6px; }
+}
+@media (min-width: 640px) {
+    .main-nav { display: flex !important; }
+    .menu-btn { display: none !important; }
+    .brand-sub { display: block; }
+}
+@media (max-width: 639px) {
+    .topbar-inner { flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; }
+    .topbar-inner p { font-size: 12px; }
+    .topbar-sub { font-size: 11px; }
+}
+.table-wrap, table.data, table { overflow-x: auto; display: block; width: 100%; }
+@media (max-width: 639px) {
+    table.data { min-width: 600px; font-size: 13px; }
+    table.data th, table.data td { padding: 8px 10px; white-space: nowrap; }
+    .table-wrap { border-radius: 0; margin-bottom: 16px; }
+}
+.book-grid { display: grid; gap: 16px; grid-template-columns: 1fr; justify-content: stretch; }
+@media (min-width: 480px) { .book-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 768px) { .book-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1024px) { .book-grid { grid-template-columns: repeat(4, 1fr); } }
+.book-card { width: 100%; min-width: 0; }
+.stat-grid { grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 640px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.covers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+@media (min-width: 640px) { .covers { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 639px) {
+    .hero-title { font-size: 26px !important; line-height: 1.1; }
+    .hero-desc { font-size: 14px; line-height: 24px; }
+    h1, .font-display { font-size: 1.1rem; }
+    h2 { font-size: 1.25rem; }
+    body { padding: 0; }
+    .btn-small { width: 100%; text-align: center; padding: 10px 14px; font-size: 14px; }
+    .row-actions { flex-direction: column; gap: 8px; }
+    .row-actions .btn-small { width: 100%; }
+    .stat b { font-size: 22px; }
+    .stat { padding: 16px; }
+    .profile-name { max-width: 80px; }
+    .profile-menu { width: 180px; right: -10px; }
+}
+@media (max-width: 639px) {
+    input, select, textarea { font-size: 16px; }
+    .auth-card { margin: 20px 16px; padding: 20px; border-radius: 12px; }
+    .auth-card h1 { font-size: 22px; }
+}
+@media (max-width: 639px) {
+    .book-card-top { padding: 12px; }
+    .book-card-foot { padding: 0 12px 12px; }
+    .book-title-row .book-title { max-width: calc(100% - 100px); margin-right: 100px; }
+    .book-title-row .loan-status { padding: 5px 8px; font-size: 11px; }
+}
+@media (max-width: 639px) {
+    .site-footer-navy, .site-footer { padding: 32px 16px 24px; }
+    .footer-navy-bottom { flex-direction: column; gap: 12px; text-align: center; }
+}
+@media (max-width: 639px) {
+    html.dark-mode .site-header, html.dark .site-header { background: rgba(15, 23, 42, 0.96) !important; }
+    html.dark-mode .mobile-menu, html.dark .mobile-menu { background: #1e293b !important; border-top-color: #334155 !important; }
+    html.dark-mode .mobile-nav a, html.dark .mobile-nav a { color: #CBD5E1 !important; }
+}
+img { max-width: 100%; height: auto; display: block; }
+html, body { overflow-x: hidden; max-width: 100%; }
+@media (max-width: 639px) {
+    :focus-visible { outline: 3px solid var(--blue-600); outline-offset: 2px; }
 }

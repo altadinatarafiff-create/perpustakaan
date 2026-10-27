@@ -50,8 +50,8 @@ if ($guest_variant === 'auth') :
         <a href="<?= skaju_guest_aman($home_url); ?>" class="back-btn" aria-label="Kembali" style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;border:1px solid #dbeafe;background:#fff;color:#1e293b;text-decoration:none;margin-right:8px;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
         </a>
-        <!-- <a href="<?= skaju_guest_aman($home_url); ?>">Home</a>
-        <?php if ($isLogin) : ?> -->
+        <!-- <a href="<?= skaju_guest_aman($home_url); ?>">Home</a> -->
+        <?php if ($isLogin) : ?>
             <a href="login.php" class="active">Masuk</a>
         <?php else : ?>
             <a href="daftar.php" class="active">Daftar</a>
