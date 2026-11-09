@@ -1,6 +1,8 @@
 <?php
 // helper_notif.php
 
+require_once __DIR__ . '/push-sender-lib.php';
+
 /**
  * Hitung jumlah notifikasi belum dibaca
  */
@@ -39,6 +41,11 @@ function kirimNotifSiswa($conn, $userId, $judul, $pesan, $tipe = 'info'): bool {
         $stmt->bind_param("isss", $userId, $judul, $pesan, $tipe);
         $res = $stmt->execute();
         $stmt->close();
+
+        if ($res) {
+            // Kirim push notification ke HP Android siswa terkait
+            @sendPushToUser($conn, $userId, $judul, $pesan, '/perpustakaan/notifikasi-siswa.php');
+        }
         return $res;
     }
     return false;
@@ -56,6 +63,11 @@ function kirimNotifAdmin($conn, $judul, $pesan, $tipe = 'info'): bool {
         $stmt->bind_param("isss", $adminID, $judul, $pesan, $tipe);
         $res = $stmt->execute();
         $stmt->close();
+
+        if ($res) {
+            // Kirim push notification hanya ke HP Android yang subscribe sebagai admin
+            @sendPushToAdmins($conn, $judul, $pesan, '/perpustakaan/notifikasi-admin.php');
+        }
         return $res;
     }
     return false;

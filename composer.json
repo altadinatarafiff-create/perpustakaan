@@ -1,0 +1,7 @@
+{
+  "name": "skajupus/push-notif",
+  "description": "Web Push Notification untuk Skaju Pustaka (Android)",
+  "require": {
+    "minishlink/web-push": "^8.0"
+  }
+}

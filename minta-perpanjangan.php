@@ -4,6 +4,7 @@
 session_start();
 
 require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/helper_notif.php';
 
 
 // ========================================
@@ -214,6 +215,16 @@ try {
 
     $stmt->close();
 
+    // ------------------------------------
+    // NOTIFIKASI KE ADMIN
+    // ------------------------------------
+    $namaSiswa = (string)($_SESSION['username'] ?? 'Siswa');
+    kirimNotifAdmin(
+        $conn,
+        'Pengajuan Perpanjangan Buku',
+        'Siswa ' . $namaSiswa . ' mengajukan perpanjangan peminjaman selama ' . $durasiHari . ' hari. Silakan setujui atau tolak.',
+        'info'
+    );
 
     // ------------------------------------
     // TAMPILKAN PESAN BERHASIL
