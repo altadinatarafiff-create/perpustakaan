@@ -135,6 +135,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'siswa
     exit;
 }
 
+/* ==================================================
+   PROSES AKSI: ATUR POIN SISWA
+   Memakai helper agar user.poin dan log_poin selalu sinkron.
+================================================== */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'atur_poin') {
+    $userIDPoin = (int)($_POST['user_id'] ?? 0);
+    $perubahanPoin = (int)($_POST['perubahan_poin'] ?? 0);
+    $keteranganPoin = trim((string)($_POST['keterangan_poin'] ?? ''));
+    $filterStatus = $_POST['filter_status'] ?? 'semua';
+    $filterQ = trim($_POST['filter_q'] ?? '');
+
+    if (!in_array($filterStatus, ['semua', 'pending', 'aktif', 'nonaktif'], true)) {
+        $filterStatus = 'semua';
+    }
+
+    $hasil = 'gagal_poin';
+
+    if ($userIDPoin > 0 && $perubahanPoin !== 0 && $keteranganPoin !== '') {
+        $stmtCek = $conn->prepare("SELECT UserID FROM user WHERE UserID = ? AND LOWER(role) = 'siswa' LIMIT 1");
+        if ($stmtCek) {
+            $stmtCek->bind_param("i", $userIDPoin);
+            $stmtCek->execute();
+            $stmtCek->store_result();
+            $adaSiswa = $stmtCek->num_rows > 0;
+            $stmtCek->close();
+
+            if ($adaSiswa && kelolaPoinSiswa($conn, $userIDPoin, $perubahanPoin, $keteranganPoin)) {
+                $hasil = 'poin_berhasil';
+            }
+        }
+    }
+
+    $paramsRedir = [];
+    if ($filterStatus !== 'semua' && $filterStatus !== '') $paramsRedir['status'] = $filterStatus;
+    if ($filterQ !== '') $paramsRedir['q'] = $filterQ;
+    $paramsRedir['hasil'] = $hasil;
+
+    header("Location: admin-pengguna.php?" . http_build_query($paramsRedir));
+    exit;
+}
+
 $username = $_SESSION['username'] ?? 'Admin Skaju';
 
 /* ==================================================
@@ -609,6 +650,10 @@ $hasilAksi = $_GET['hasil'] ?? '';
             <div class="alert-box info">Akun siswa diaktifkan kembali. Siswa sudah bisa login.</div>
         <?php elseif ($hasilAksi === 'dihapus'): ?>
             <div class="alert-box sukses">Akun siswa dihapus permanen dari database.</div>
+        <?php elseif ($hasilAksi === 'poin_berhasil'): ?>
+            <div class="alert-box sukses">Poin siswa berhasil diperbarui. Total poin dan riwayat log sudah tersinkron.</div>
+        <?php elseif ($hasilAksi === 'gagal_poin'): ?>
+            <div class="alert-box error">Poin gagal diperbarui. Pastikan siswa valid, perubahan bukan 0, dan keterangan diisi.</div>
         <?php elseif ($hasilAksi === 'hapus_riwayat'): ?>
             <div class="alert-box error">Akun tidak dihapus karena siswa ini masih punya riwayat peminjaman atau kunjungan.</div>
         <?php elseif ($hasilAksi === 'gagal'): ?>
@@ -735,7 +780,10 @@ $hasilAksi = $_GET['hasil'] ?? '';
                                             <?= htmlspecialchars($labelStatus[$statusS] ?? ucfirst($statusS)); ?>
                                         </span>
                                     </td>
-                                    <td style="text-align: center;"><?= (int)$siswa['poin']; ?></td>
+                                    <td style="text-align: center;">
+                                        <div><?= (int)$siswa['poin']; ?></div>
+                                        <button type="button" class="btn-aksi btn-netral" style="margin-top: 3px; padding: 2px 7px; font-size: 10px; line-height: 1.3;" title="Atur poin siswa" onclick="aturPoinSiswa(<?= (int)$siswa['UserID']; ?>)">Atur</button>
+                                    </td>
                                     <td style="text-align: center;" title="Total peminjaman: <?= (int)$siswa['total_pinjam']; ?>">
                                         <?= (int)$siswa['dipinjam']; ?>
                                     </td>
@@ -876,6 +924,49 @@ $hasilAksi = $_GET['hasil'] ?? '';
             const isDark = document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('dark-mode');
             updateThemeIcons(isDark);
         });
+
+        function aturPoinSiswa(userId) {
+            const deltaRaw = prompt('Tambah/kurangi poin siswa ini.\nContoh: 10 untuk menambah, -5 untuk mengurangi:', '');
+            if (deltaRaw === null) return;
+
+            const delta = parseInt(deltaRaw, 10);
+            if (!Number.isInteger(delta) || delta === 0) {
+                alert('Masukkan angka bulat selain 0.');
+                return;
+            }
+
+            const ket = prompt('Keterangan perubahan poin:', delta > 0 ? 'Penambahan poin manual oleh admin' : 'Pengurangan poin manual oleh admin');
+            if (ket === null) return;
+            if (!ket.trim()) {
+                alert('Keterangan wajib diisi.');
+                return;
+            }
+
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = 'admin-pengguna.php';
+            form.style.display = 'none';
+
+            const fields = {
+                action: 'atur_poin',
+                user_id: userId,
+                perubahan_poin: delta,
+                keterangan_poin: ket.trim(),
+                filter_status: <?= json_encode($statusFilter, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>,
+                filter_q: <?= json_encode($cariQ, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>
+            };
+
+            Object.keys(fields).forEach(function (name) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = name;
+                input.value = fields[name];
+                form.appendChild(input);
+            });
+
+            document.body.appendChild(form);
+            form.submit();
+        }
     </script>
 </body>
 </html>

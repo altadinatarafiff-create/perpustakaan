@@ -6,7 +6,13 @@
 // ============================================================
 
 require_once __DIR__ . '/push-config.php';
-require_once __DIR__ . '/vendor/autoload.php';
+
+// Vendor bersifat opsional. Kalau belum dijalankan "composer install",
+// aplikasi tetap jalan dan fitur push notification otomatis nonaktif.
+$autoloadPath = __DIR__ . '/vendor/autoload.php';
+if (file_exists($autoloadPath)) {
+    require_once $autoloadPath;
+}
 
 use Minishlink\WebPush\WebPush;
 use Minishlink\WebPush\Subscription;
@@ -15,6 +21,10 @@ use Minishlink\WebPush\Subscription;
  * Kirim push notification ke HP Android satu user tertentu (siswa atau admin).
  */
 function sendPushToUser(mysqli $conn, int $userId, string $title, string $body, string $url = '/perpustakaan/index.php'): int {
+    if (!class_exists('Minishlink\\WebPush\\WebPush') || !class_exists('Minishlink\\WebPush\\Subscription')) {
+        return 0;
+    }
+
     $webPush = new WebPush([
         'VAPID' => [
             'subject' => VAPID_SUBJECT,
@@ -69,6 +79,10 @@ function sendPushToUser(mysqli $conn, int $userId, string $title, string $body, 
  * Admin disimpan dengan user_id = 0 di tabel push_subscriptions (lihat kirimNotifAdmin di helper_notif.php).
  */
 function sendPushToAdmins(mysqli $conn, string $title, string $body, string $url = '/perpustakaan/notifikasi-admin.php'): int {
+    if (!class_exists('Minishlink\\WebPush\\WebPush') || !class_exists('Minishlink\\WebPush\\Subscription')) {
+        return 0;
+    }
+
     $webPush = new WebPush([
         'VAPID' => [
             'subject' => VAPID_SUBJECT,

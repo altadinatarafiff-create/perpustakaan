@@ -81,24 +81,63 @@ function kelolaPoinSiswa($conn, int $userId, int $perubahan, string $keterangan,
         return false;
     }
 
-    // 1. Update kolom poin di tabel user
-    $stmtUser = $conn->prepare("UPDATE user SET poin = GREATEST(0, COALESCE(poin, 3) + ?) WHERE UserID = ?");
-    if (!$stmtUser) return false;
-    $stmtUser->bind_param("ii", $perubahan, $userId);
-    $resUser = $stmtUser->execute();
-    $stmtUser->close();
-
-    if (!$resUser) return false;
-
-    // 2. Catat ke tabel log_poin
-    $stmtLog = $conn->prepare("INSERT INTO log_poin (UserID, perubahan, keterangan) VALUES (?, ?, ?)");
-    if ($stmtLog) {
-        $stmtLog->bind_param("iis", $userId, $perubahan, $keterangan);
-        $stmtLog->execute();
-        $stmtLog->close();
+    // Sesuaikan dengan panjang kolom log_poin.keterangan (varchar 255)
+    if (function_exists('mb_substr')) {
+        $keterangan = mb_substr($keterangan, 0, 255);
+    } else {
+        $keterangan = substr($keterangan, 0, 255);
     }
 
-    // 3. Buat notifikasi otomatis ke siswa
+    // 1 & 2. Update saldo poin dan catat riwayat dalam satu transaksi.
+    // Jika salah satu gagal, keduanya dibatalkan agar user.poin dan log_poin tetap sinkron.
+    $transaksiAktif = false;
+    try {
+        if (!mysqli_begin_transaction($conn)) {
+            return false;
+        }
+        $transaksiAktif = true;
+
+        $stmtUser = $conn->prepare("UPDATE user SET poin = GREATEST(0, COALESCE(poin, 3) + ?) WHERE UserID = ?");
+        if (!$stmtUser) {
+            mysqli_rollback($conn);
+            return false;
+        }
+        $stmtUser->bind_param("ii", $perubahan, $userId);
+        $resUser = $stmtUser->execute();
+        $stmtUser->close();
+
+        if (!$resUser) {
+            mysqli_rollback($conn);
+            return false;
+        }
+
+        $stmtLog = $conn->prepare("INSERT INTO log_poin (UserID, perubahan, keterangan) VALUES (?, ?, ?)");
+        if (!$stmtLog) {
+            mysqli_rollback($conn);
+            return false;
+        }
+        $stmtLog->bind_param("iis", $userId, $perubahan, $keterangan);
+        $resLog = $stmtLog->execute();
+        $stmtLog->close();
+
+        if (!$resLog) {
+            mysqli_rollback($conn);
+            return false;
+        }
+
+        if (!mysqli_commit($conn)) {
+            mysqli_rollback($conn);
+            return false;
+        }
+        $transaksiAktif = false;
+    } catch (Throwable $e) {
+        if ($transaksiAktif) {
+            @mysqli_rollback($conn);
+        }
+        return false;
+    }
+
+    // 3. Buat notifikasi otomatis ke siswa (setelah transaksi berhasil)
     if ($kirimNotif) {
         if ($perubahan > 0) {
             $judul = "Perolehan Poin Literasi";
