@@ -1,0 +1,22 @@
+{
+  "name": "Skaju Pustaka",
+  "short_name": "SkajuPus",
+  "start_url": "/perpustakaan/index.php",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1D4ED8",
+  "description": "Sistem perpustakaan digital SMK Negeri 7 Batam",
+  "icons": [
+    {
+      "src": "/perpustakaan/pic/logo-skaju.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/perpustakaan/pic/logo-skaju.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

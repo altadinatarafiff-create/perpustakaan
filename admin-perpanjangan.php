@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/helper_notif.php';
 
 // ========================================
 // CEK LOGIN ADMIN
@@ -47,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Ambil dan kunci data pengajuan.
             $sqlPermintaan = "
-                SELECT PeminjamanID, status
+                SELECT PeminjamanID, UserID, status
                 FROM permintaan_perpanjangan
                 WHERE PerpanjanganID = ?
                 FOR UPDATE
@@ -68,9 +69,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $idPeminjaman = 0;
+            $userID = 0;
             $statusPermintaan = '';
 
-            $stmt->bind_result($idPeminjaman, $statusPermintaan);
+            $stmt->bind_result($idPeminjaman, $userID, $statusPermintaan);
             $permintaanDitemukan = $stmt->fetch();
             $stmt->close();
 
@@ -189,6 +191,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $conn->commit();
                         $transaksiAktif = false;
 
+                        // Notifikasi ke siswa bahwa perpanjangan disetujui
+                        kirimNotifSiswa(
+                            $conn,
+                            $userID,
+                            'Perpanjangan Buku Disetujui',
+                            'Permintaan perpanjangan buku kamu telah disetujui admin. Batas pengembalian bertambah ' . $durasiHari . ' hari.',
+                            'sukses'
+                        );
+
                         $pesan = 'Pengajuan berhasil disetujui. Batas pengembalian bertambah ' . $durasiHari . ' hari.';
                         $jenisPesan = 'success';
                     }
@@ -219,6 +230,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $conn->commit();
                 $transaksiAktif = false;
+
+                // Notifikasi ke siswa bahwa perpanjangan ditolak
+                kirimNotifSiswa(
+                    $conn,
+                    $userID,
+                    'Perpanjangan Buku Ditolak',
+                    'Mohon maaf, permintaan perpanjangan buku kamu tidak disetujui oleh admin.',
+                    'bahaya'
+                );
 
                 $pesan = 'Pengajuan perpanjangan berhasil ditolak.';
                 $jenisPesan = 'success';

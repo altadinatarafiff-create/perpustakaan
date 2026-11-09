@@ -2,6 +2,7 @@
 session_start();
 
 require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/helper_notif.php';
 global $conn;
 header('Content-Type: application/json; charset=utf-8');
 
@@ -69,6 +70,15 @@ $affected = mysqli_stmt_affected_rows($stmt);
 mysqli_stmt_close($stmt);
 
 if ($affected > 0) {
+    // Notifikasi ke admin bahwa siswa membatalkan pengajuan peminjaman
+    $namaSiswa = (string)($_SESSION['username'] ?? 'Siswa');
+    kirimNotifAdmin(
+        $conn,
+        'Pembatalan Pengajuan Peminjaman',
+        'Siswa ' . $namaSiswa . ' membatalkan pengajuan peminjaman buku.',
+        'info'
+    );
+
     jsonResponse(
         true,
         'Pengajuan berhasil dibatalkan.',

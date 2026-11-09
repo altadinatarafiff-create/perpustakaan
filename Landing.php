@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="/perpustakaan/manifest.json">
+    <script src="/perpustakaan/push-client.js"></script>
     <title>Skaju Pustaka - SMK Negeri 7 Batam</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">

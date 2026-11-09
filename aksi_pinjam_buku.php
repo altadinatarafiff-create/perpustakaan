@@ -2,6 +2,7 @@
 session_start();
 
 require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/helper_notif.php';
 global $conn;
 header('Content-Type: application/json; charset=utf-8');
 
@@ -187,6 +188,15 @@ try {
     }
 
     mysqli_stmt_close($stmt);
+
+    // Notifikasi ke admin bahwa ada pengajuan peminjaman baru
+    $namaSiswa = (string)($_SESSION['username'] ?? 'Siswa');
+    kirimNotifAdmin(
+        $conn,
+        'Pengajuan Peminjaman Buku Baru',
+        'Siswa ' . $namaSiswa . ' mengajukan peminjaman buku "' . $judulBuku . '". Silakan setujui atau tolak.',
+        'info'
+    );
 
     jsonResponse(
         true,
