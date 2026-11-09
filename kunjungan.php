@@ -318,7 +318,7 @@ if (
 
    <link
     rel="stylesheet"
-    href="style-skaju-murni.css?v=20261002-status"
+    href="style-skaju-murni.css?v=20261109-table3"
 >
 
 </head>

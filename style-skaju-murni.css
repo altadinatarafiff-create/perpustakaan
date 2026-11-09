@@ -2879,16 +2879,24 @@ html.dark-mode .site-footer-navy {
     .header-actions { gap: 6px; }
 }
 @media (min-width: 640px) {
-    .main-nav { display: flex !important; }
-    .menu-btn { display: none !important; }
     .brand-sub { display: block; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+    /* Navbar penuh belum muat pada lebar ini: pakai menu seluler. */
+    .main-nav { display: none !important; }
+    .menu-btn { display: grid !important; }
 }
 @media (max-width: 639px) {
     .topbar-inner { flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; }
     .topbar-inner p { font-size: 12px; }
     .topbar-sub { font-size: 11px; }
 }
-.table-wrap, table.data, table { overflow-x: auto; display: block; width: 100%; }
+.table-wrap { overflow-x: auto; width: 100%; max-width: 100%; }
+.table-wrap table { width: 100%; }
+.table-wrap table th,
+.table-wrap table td { overflow-wrap: anywhere; }
+.table-wrap table.data th,
+.table-wrap table.data td { padding-left: 10px; padding-right: 10px; }
 @media (max-width: 639px) {
     table.data { min-width: 600px; font-size: 13px; }
     table.data th, table.data td { padding: 8px 10px; white-space: nowrap; }

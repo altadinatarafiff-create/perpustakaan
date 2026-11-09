@@ -297,7 +297,7 @@ foreach ($dataPengembalian as $item) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Permintaan Pengembalian | Skaju Pustaka</title>
 
-    <link rel="stylesheet" href="style-skaju-murni.css">
+    <link rel="stylesheet" href="style-skaju-murni.css?v=20261109-table3">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -576,7 +576,7 @@ if (is_file(__DIR__ . '/Navbar-admin.php')) {
 }
 ?>
 
-    <main id="atas" class="container" style="flex:1; width:100%; max-width:1200px; margin:0 auto; padding: 36px 0; box-sizing:border-box;">
+    <main id="atas" class="container" style="flex:1; width:100%; max-width:1200px; margin:0 auto; padding: 36px 24px; box-sizing:border-box;">
 
         <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
             <div>

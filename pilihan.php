@@ -31,7 +31,7 @@ $picks = pilihan_pustakawan($conn, 3);
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pilihan Pustakawan - Skaju Pustaka</title>
-<link rel="stylesheet" href="style-skaju-murni.css?v=20261002-status">
+<link rel="stylesheet" href="style-skaju-murni.css?v=20261109-table3">
 
 <script>
 (function () {

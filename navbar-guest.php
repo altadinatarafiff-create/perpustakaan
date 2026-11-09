@@ -64,7 +64,7 @@ if ($guest_variant === 'auth') :
     <div class="container topbar-inner">
         <p>
             Perpustakaan SMK Negeri 7 Batam,
-            Senin sampai Jumat, 07.00 sampai 16.00
+            Senin sampai Jumat, 07.00 sampai 15.30 WIB
         </p>
         <p class="topbar-sub">
             Silakan masuk atau daftar sebagai anggota
@@ -143,4 +143,18 @@ if ($guest_variant === 'auth') :
         </nav>
     </div>
 </header>
+<script>
+    (function () {
+        const menuBtn = document.getElementById('menu-btn');
+        const mobileMenu = document.getElementById('menu-mobile');
+        if (!menuBtn || !mobileMenu) return;
+
+        menuBtn.addEventListener('click', function () {
+            const isOpen = menuBtn.getAttribute('aria-expanded') === 'true';
+            menuBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+            menuBtn.setAttribute('aria-label', isOpen ? 'Buka menu' : 'Tutup menu');
+            mobileMenu.classList.toggle('open', !isOpen);
+        });
+    })();
+</script>
 <?php endif; ?>

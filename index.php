@@ -172,7 +172,7 @@ if ($userID > 0) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-<link rel="stylesheet" href="style-skaju-murni.css?v=20261002-status">
+<link rel="stylesheet" href="style-skaju-murni.css?v=20261109-table3">
 
 <script>
 (function () {

@@ -271,7 +271,7 @@ $topBuku = empty($bukuFav) ? '-' : $bukuFav[0]['judul'] . ' (' . $bukuFav[0]['c'
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style-skaju-murni.css">
+<link rel="stylesheet" href="style-skaju-murni.css?v=20261109-table3">
 <script>
 if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
     document.documentElement.classList.add('dark');
@@ -326,7 +326,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     <button type="button" onclick="toggleTheme()" aria-label="Ganti tema" style="width:45px; height:45px; cursor:pointer; border-radius:50%; border:1px solid var(--line); background:var(--card-bg); color:var(--ink); font-size:18px;">&#9788;</button>
 </div>
 <?php $adminNama = $username; $activePage = 'laporan'; require __DIR__ . '/navbar-admin.php'; ?>
-<main id="atas" class="container" style="flex:1; padding:36px 0;">
+<main id="atas" class="container" style="flex:1; padding:36px 24px;">
     <div class="kop-cetak">
         <div style="font-weight:800; font-size:18px;">Skaju Pustaka, SMK Negeri 7 Batam</div>
         <div style="font-size:12px;">Samping Lab TKJ, SMK Negeri 7 Batam. Senin sampai Jumat, 07.00 sampai 15.30 WIB.</div>

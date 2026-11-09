@@ -311,7 +311,7 @@ foreach ($dataPerpanjangan as $item) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Permintaan Perpanjangan | Skaju Pustaka</title>
 
-    <link rel="stylesheet" href="style-skaju-murni.css">
+    <link rel="stylesheet" href="style-skaju-murni.css?v=20261109-table3">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -345,12 +345,12 @@ foreach ($dataPerpanjangan as $item) {
         }
 
         html.dark, html.dark-mode {
-            --bg-body: #0f172a;
-            --card-bg: #1e293b;
+            --bg-body: #080d1a;
+            --card-bg: #0c1526;
             --ink: #f1f5f9;
             --muted: #94a3b8;
-            --line: #334155;
-            --yellow-accent: #facc15;
+            --line: #152540;
+            --yellow-accent: #fbbf24;
         }
 
         body {
@@ -370,7 +370,7 @@ foreach ($dataPerpanjangan as $item) {
 
         html.dark .site-header,
         html.dark-mode .site-header {
-            background: rgba(30, 41, 59, 0.9) !important;
+            background: rgba(12, 21, 38, 0.95) !important;
         }
 
         .main-nav a {
@@ -430,10 +430,17 @@ foreach ($dataPerpanjangan as $item) {
             letter-spacing: 0.5px;
         }
 
+        html.dark .table-wrap,
+        html.dark-mode .table-wrap {
+            background: #0c1526 !important;
+            border-color: #152540 !important;
+        }
+
         html.dark table.data th,
         html.dark-mode table.data th {
-            background: #111827 !important;
-            border-bottom: 1px solid #334155 !important;
+            background: #0b132b !important;
+            border-bottom: 1px solid #152540 !important;
+            color: #fbbf24 !important;
         }
 
         table.data td {
@@ -443,14 +450,14 @@ foreach ($dataPerpanjangan as $item) {
 
         html.dark table.data td,
         html.dark-mode table.data td {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-bottom: 1px solid #334155 !important;
+            background: #0c1526 !important;
+            color: #f8fafc !important;
+            border-bottom: 1px solid #152540 !important;
         }
 
         html.dark table.data tr:hover td,
         html.dark-mode table.data tr:hover td {
-            background: #273548 !important;
+            background: #101d33 !important;
         }
 
         .badge-status {
@@ -592,7 +599,7 @@ if (is_file(__DIR__ . '/Navbar-admin.php')) {
 }
 ?>
 
-    <main id="atas" class="container" style="flex:1; width:100%; max-width:1200px; margin:0 auto; padding: 36px 0; box-sizing:border-box;">
+    <main id="atas" class="container" style="flex:1; width:100%; max-width:1200px; margin:0 auto; padding: 36px 24px; box-sizing:border-box;">
 
         <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
             <div>

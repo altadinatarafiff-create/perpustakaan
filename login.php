@@ -243,7 +243,7 @@ if (isset($_POST['login'])) {
         position: absolute;
         top: 55px;
         left: 40px;
-        right: 25px;
+        right: 85px;
         z-index: 5;
         color: var(--navy);
     }
@@ -866,8 +866,8 @@ if (isset($_POST['login'])) {
         }
 
         .right::before {
-            left: -130px;
-            width: 260px;
+            left: -70px;
+            width: 300px;
         }
     }
 

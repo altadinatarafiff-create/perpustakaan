@@ -102,7 +102,7 @@ unset($_SESSION['flash_pengembalian']);
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" href="style-skaju-murni.css">
+    <link rel="stylesheet" href="style-skaju-murni.css?v=20261109-table3">
 
     <script>
         (function () {
@@ -852,9 +852,9 @@ unset($_SESSION['flash_pengembalian']);
                                                         <span class="btn-text">Ajukan perpanjangan</span>
                                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left:6px;vertical-align:middle;"><path d="M6 9l6 6 6-6"/></svg>
                                                     </button>
-                                                    <button type="button" class="extension-submit-btn" style="display:none;padding:7px 10px;background:#16a34a;color:#fff;border:none;border-radius:8px;font:600 11px var(--font-body);cursor:pointer;white-space:nowrap;" title="Kirim permintaan">Kirim</button>
+                                                    <button type="button" class="extension-submit-btn" style="display:none;padding:7px 10px;color:#fff;border:none;border-radius:8px;font:600 11px var(--font-body);cursor:pointer;white-space:nowrap;" title="Kirim permintaan">Kirim</button>
                                                 </div>
-                                                <div class="extension-options" role="listbox" aria-label="Pilih durasi perpanjangan" hidden>
+                                                <div class="extension-options" role="listbox" aria-label="Pilih durasi perpanjangan">
                                                     <div class="extension-option" data-hari="1" role="option">1 hari</div>
                                                     <div class="extension-option" data-hari="2" role="option">2 hari</div>
                                                     <div class="extension-option" data-hari="3" role="option">3 hari</div>

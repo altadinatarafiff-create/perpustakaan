@@ -177,7 +177,7 @@ function infoStatus($status)
         rel="stylesheet"
     >
 
-    <link rel="stylesheet" href="style-skaju-murni.css">
+    <link rel="stylesheet" href="style-skaju-murni.css?v=20261109-table3">
 
     <script>
         (function () {

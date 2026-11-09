@@ -227,7 +227,7 @@ $hasilAksi = $_GET['hasil'] ?? '';
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-skaju-murni.css">
+    <link rel="stylesheet" href="style-skaju-murni.css?v=20261109-table3">
 
     <script>
         (function () {
@@ -587,7 +587,7 @@ $hasilAksi = $_GET['hasil'] ?? '';
     require __DIR__ . '/Navbar-admin.php';
     ?>
 
-    <main id="atas" class="container" style="flex:1; padding: 36px 0;">
+    <main id="atas" class="container" style="flex:1; padding: 36px 24px;">
 
         <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
             <div>

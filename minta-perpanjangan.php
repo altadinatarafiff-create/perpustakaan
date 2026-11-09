@@ -1,4 +1,3 @@
-```php
 <?php
 
 session_start();
@@ -244,4 +243,3 @@ try {
 }
 
 ?>
-```

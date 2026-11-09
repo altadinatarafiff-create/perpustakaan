@@ -305,7 +305,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-skaju-murni.css">
+    <link rel="stylesheet" href="style-skaju-murni.css?v=20261109-table3">
 
     <script>
         (function () {
@@ -419,6 +419,30 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
             border-color: #93C5FD !important;
             box-shadow: 0 12px 28px -8px rgba(23, 35, 60, 0.12) !important;
         }
+
+        .stat-number {
+            font-family: var(--font-display);
+            font-size: 32px;
+            font-weight: 800;
+            margin-top: 8px;
+        }
+
+        .stat-number.stat-blue { color: #2563eb; }
+        .stat-number.stat-green { color: #16a34a; }
+        .stat-number.stat-orange { color: #ea580c; }
+        .stat-number.stat-sky { color: #0284c7; }
+
+        html.dark .stat-number.stat-blue,
+        html.dark-mode .stat-number.stat-blue { color: #60a5fa !important; }
+
+        html.dark .stat-number.stat-green,
+        html.dark-mode .stat-number.stat-green { color: #4ade80 !important; }
+
+        html.dark .stat-number.stat-orange,
+        html.dark-mode .stat-number.stat-orange { color: #fb923c !important; }
+
+        html.dark .stat-number.stat-sky,
+        html.dark-mode .stat-number.stat-sky { color: #38bdf8 !important; }
 
         table.data {
             width: 100%;
@@ -611,25 +635,25 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
         <div class="stats-grid-4">
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 22px; border-top: 3px solid #2563eb !important;">
                 <div style="font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase;">Total Buku</div>
-                <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 8px; color: #2563eb;"><?= $totalBuku; ?></div>
+                <div class="stat-number stat-blue"><?= $totalBuku; ?></div>
                 <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Koleksi terdaftar di sistem</div>
             </div>
 
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 22px; border-top: 3px solid #16a34a !important;">
                 <div style="font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase;">Anggota Aktif</div>
-                <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 8px; color: #16a34a;"><?= $totalAnggota; ?></div>
+                <div class="stat-number stat-green"><?= $totalAnggota; ?></div>
                 <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Siswa terdaftar</div>
             </div>
 
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 22px; border-top: 3px solid #ea580c !important;">
                 <div style="font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase;">Peminjaman Aktif</div>
-                <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 8px; color: #ea580c;"><?= $peminjamanAktif; ?></div>
+                <div class="stat-number stat-orange"><?= $peminjamanAktif; ?></div>
                 <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Buku sedang dipinjam</div>
             </div>
 
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 22px; border-top: 3px solid #0284c7 !important;">
                 <div style="font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase;">Jumlah Admin</div>
-                <div style="font-family: var(--font-display); font-size: 32px; font-weight: 800; margin-top: 8px; color: #0284c7;"><?= $totalAdmin; ?></div>
+                <div class="stat-number stat-sky"><?= $totalAdmin; ?></div>
                 <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Akun pengelola aktif</div>
             </div>
         </div>
