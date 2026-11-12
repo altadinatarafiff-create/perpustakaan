@@ -200,7 +200,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (int)$idSiswaPemohon,
                     'Pengajuan Pengembalian Ditolak',
                     'Pengajuan pengembalian buku kamu ditolak admin. Buku masih tercatat dipinjam, silakan konfirmasi ke ruang perpustakaan.',
-                    'bahaya'
+                    'bahaya',
+                    '/perpustakaan/peminjaman-siswa.php'
                 );
 
                 $conn->commit();

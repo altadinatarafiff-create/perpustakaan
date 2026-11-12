@@ -61,14 +61,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'kunju
                             if ($catatanSimpan !== '') {
                                 $pesanNotif .= ' Catatan dari admin: ' . $catatanSimpan;
                             }
-                            kirimNotifSiswa($conn, $userPemohon, 'Kunjungan Disetujui', $pesanNotif, 'sukses');
+                            kirimNotifSiswa($conn, $userPemohon, 'Kunjungan Disetujui', $pesanNotif, 'sukses', '/perpustakaan/kunjungan-siswa.php');
                             $hasil = 'disetujui';
                         } else {
                             $pesanNotif = 'Mohon maaf, pengajuan kunjungan kelas kamu untuk tanggal ' . $tglTampil . ' belum dapat disetujui.';
                             if ($catatanSimpan !== '') {
                                 $pesanNotif .= ' Catatan dari admin: ' . $catatanSimpan;
                             }
-                            kirimNotifSiswa($conn, $userPemohon, 'Kunjungan Ditolak', $pesanNotif, 'bahaya');
+                            kirimNotifSiswa($conn, $userPemohon, 'Kunjungan Ditolak', $pesanNotif, 'bahaya', '/perpustakaan/kunjungan-siswa.php');
                             $hasil = 'ditolak';
                         }
                     }

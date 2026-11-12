@@ -197,7 +197,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $userID,
                             'Perpanjangan Buku Disetujui',
                             'Permintaan perpanjangan buku kamu telah disetujui admin. Batas pengembalian bertambah ' . $durasiHari . ' hari.',
-                            'sukses'
+                            'sukses',
+                            '/perpustakaan/peminjaman-siswa.php'
                         );
 
                         $pesan = 'Pengajuan berhasil disetujui. Batas pengembalian bertambah ' . $durasiHari . ' hari.';
@@ -237,7 +238,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $userID,
                     'Perpanjangan Buku Ditolak',
                     'Mohon maaf, permintaan perpanjangan buku kamu tidak disetujui oleh admin.',
-                    'bahaya'
+                    'bahaya',
+                    '/perpustakaan/peminjaman-siswa.php'
                 );
 
                 $pesan = 'Pengajuan perpanjangan berhasil ditolak.';

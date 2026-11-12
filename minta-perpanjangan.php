@@ -222,7 +222,8 @@ try {
         $conn,
         'Pengajuan Perpanjangan Buku',
         'Siswa ' . $namaSiswa . ' mengajukan perpanjangan peminjaman selama ' . $durasiHari . ' hari. Silakan setujui atau tolak.',
-        'info'
+        'info',
+        '/perpustakaan/admin-perpanjangan.php'
     );
 
     // ------------------------------------

@@ -76,7 +76,8 @@ if ($affected > 0) {
         $conn,
         'Pembatalan Pengajuan Peminjaman',
         'Siswa ' . $namaSiswa . ' membatalkan pengajuan peminjaman buku.',
-        'info'
+        'info',
+        '/perpustakaan/admin-transaksi.php'
     );
 
     jsonResponse(

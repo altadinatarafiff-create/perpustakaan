@@ -100,7 +100,8 @@ try {
         $conn,
         'Pengajuan Pengembalian Buku',
         'Siswa ' . $namaSiswa . ' mengajukan pengembalian buku "' . $dataPinjam['judul'] . '". Konfirmasi setelah buku diterima.',
-        'info'
+        'info',
+        '/perpustakaan/admin-pengembalian.php'
     );
 
     selesai_pengembalian(

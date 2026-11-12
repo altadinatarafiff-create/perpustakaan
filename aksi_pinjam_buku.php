@@ -195,7 +195,8 @@ try {
         $conn,
         'Pengajuan Peminjaman Buku Baru',
         'Siswa ' . $namaSiswa . ' mengajukan peminjaman buku "' . $judulBuku . '". Silakan setujui atau tolak.',
-        'info'
+        'info',
+        '/perpustakaan/admin-transaksi.php'
     );
 
     jsonResponse(

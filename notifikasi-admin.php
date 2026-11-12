@@ -266,8 +266,9 @@ function aman($data) {
                         <?php 
                         $tipe = strtolower($n['tipe'] ?? 'info');
                         $isUnread = !(bool)$n['dibaca'];
+                        $notifLinkAdmin = !empty($n['link']) ? htmlspecialchars((string)$n['link'], ENT_QUOTES, 'UTF-8') : 'notifikasi-admin.php';
                         ?>
-                        <div class="notif-item <?= $isUnread ? 'notif-unread' : 'notif-read'; ?> tipe-<?= aman($tipe); ?>">
+                        <div class="notif-item <?= $isUnread ? 'notif-unread' : 'notif-read'; ?> tipe-<?= aman($tipe); ?>" onclick="window.location.href='<?= $notifLinkAdmin; ?>';" style="cursor:pointer;">
                             
                             <div class="notif-icon-circle">
                                 <?php if ($tipe === 'sukses' || $tipe === 'success'): ?>
@@ -298,7 +299,7 @@ function aman($data) {
 
                                 <?php if ($isUnread): ?>
                                     <div style="margin-top:8px;">
-                                        <a href="notifikasi-admin.php?baca_id=<?= (int)$n['NotifikasiID']; ?>" style="font-size:11px; font-weight:700; color:var(--primary); text-decoration:none;">
+                                        <a href="notifikasi-admin.php?baca_id=<?= (int)$n['NotifikasiID']; ?>" onclick="event.stopPropagation();" style="font-size:11px; font-weight:700; color:var(--primary); text-decoration:none;">
                                             Tandai sudah dibaca
                                         </a>
                                     </div>

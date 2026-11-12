@@ -31,20 +31,23 @@ function hitungNotifBelumDibaca($conn, $userId, $role): int {
 
 /**
  * Kirim notifikasi ke Siswa
+ * @param string|null $link URL tujuan saat notifikasi diklik (contoh: '/perpustakaan/peminjaman-siswa.php')
  */
-function kirimNotifSiswa($conn, $userId, $judul, $pesan, $tipe = 'info'): bool {
+function kirimNotifSiswa($conn, $userId, $judul, $pesan, $tipe = 'info', $link = null): bool {
     $userId = (int)$userId;
     if ($userId <= 0 || !($conn instanceof mysqli)) return false;
 
-    $stmt = $conn->prepare("INSERT INTO notifikasi (UserID, judul, pesan, tipe, dibaca) VALUES (?, ?, ?, ?, 0)");
+    $link = $link ?? '/perpustakaan/notifikasi-siswa.php';
+
+    $stmt = $conn->prepare("INSERT INTO notifikasi (UserID, judul, pesan, tipe, link, dibaca) VALUES (?, ?, ?, ?, ?, 0)");
     if ($stmt) {
-        $stmt->bind_param("isss", $userId, $judul, $pesan, $tipe);
+        $stmt->bind_param("issss", $userId, $judul, $pesan, $tipe, $link);
         $res = $stmt->execute();
         $stmt->close();
 
         if ($res) {
             // Kirim push notification ke HP Android siswa terkait
-            @sendPushToUser($conn, $userId, $judul, $pesan, '/perpustakaan/notifikasi-siswa.php');
+            @sendPushToUser($conn, $userId, $judul, $pesan, $link);
         }
         return $res;
     }
@@ -53,20 +56,22 @@ function kirimNotifSiswa($conn, $userId, $judul, $pesan, $tipe = 'info'): bool {
 
 /**
  * Kirim notifikasi ke Admin
+ * @param string|null $link URL tujuan saat notifikasi diklik (contoh: '/perpustakaan/admin-transaksi.php')
  */
-function kirimNotifAdmin($conn, $judul, $pesan, $tipe = 'info'): bool {
+function kirimNotifAdmin($conn, $judul, $pesan, $tipe = 'info', $link = null): bool {
     if (!($conn instanceof mysqli)) return false;
 
     $adminID = 0;
-    $stmt = $conn->prepare("INSERT INTO notifikasi (UserID, judul, pesan, tipe, dibaca) VALUES (?, ?, ?, ?, 0)");
+    $link = $link ?? '/perpustakaan/notifikasi-admin.php';
+    $stmt = $conn->prepare("INSERT INTO notifikasi (UserID, judul, pesan, tipe, link, dibaca) VALUES (?, ?, ?, ?, ?, 0)");
     if ($stmt) {
-        $stmt->bind_param("isss", $adminID, $judul, $pesan, $tipe);
+        $stmt->bind_param("issss", $adminID, $judul, $pesan, $tipe, $link);
         $res = $stmt->execute();
         $stmt->close();
 
         if ($res) {
             // Kirim push notification hanya ke HP Android yang subscribe sebagai admin
-            @sendPushToAdmins($conn, $judul, $pesan, '/perpustakaan/notifikasi-admin.php');
+            @sendPushToAdmins($conn, $judul, $pesan, $link);
         }
         return $res;
     }
@@ -148,7 +153,7 @@ function kelolaPoinSiswa($conn, int $userId, int $perubahan, string $keterangan,
             $pesan = "Poinmu berkurang " . abs($perubahan) . " poin. Keterangan: " . $keterangan . ".";
             $tipe = "peringatan";
         }
-        kirimNotifSiswa($conn, $userId, $judul, $pesan, $tipe);
+        kirimNotifSiswa($conn, $userId, $judul, $pesan, $tipe, '/perpustakaan/dashboard_siswa.php');
     }
 
     return true;

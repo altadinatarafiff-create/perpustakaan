@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt->execute();
                     $stmt->close();
 
-                    kirimNotifSiswa($conn, $userIDPeminjam, 'Peminjaman Buku Disetujui', 'Pengajuan peminjaman buku kamu telah disetujui admin. Batas pengembalian adalah 7 hari.', 'sukses');
+                    kirimNotifSiswa($conn, $userIDPeminjam, 'Peminjaman Buku Disetujui', 'Pengajuan peminjaman buku kamu telah disetujui admin. Batas pengembalian adalah 7 hari.', 'sukses', '/perpustakaan/peminjaman-siswa.php');
 
                 } elseif ($aksiPinjam === 'tolak' && $statusLama === 'pending') {
                     $stmt = $conn->prepare("UPDATE peminjaman SET status_peminjaman = 'ditolak' WHERE PeminjamanID = ?");
@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt->execute();
                     $stmt->close();
 
-                    kirimNotifSiswa($conn, $userIDPeminjam, 'Peminjaman Buku Ditolak', 'Mohon maaf, pengajuan peminjaman buku kamu belum dapat disetujui oleh admin.', 'bahaya');
+                    kirimNotifSiswa($conn, $userIDPeminjam, 'Peminjaman Buku Ditolak', 'Mohon maaf, pengajuan peminjaman buku kamu belum dapat disetujui oleh admin.', 'bahaya', '/perpustakaan/peminjaman-siswa.php');
 
                 } elseif ($aksiPinjam === 'kembali' && $statusLama === 'dipinjam') {
                     $tglJatuhTempo = $pinjam['tgl_jatuh_tempo'] ?? date('Y-m-d');

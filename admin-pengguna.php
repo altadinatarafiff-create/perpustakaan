@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'siswa
                     if ($stmtU) {
                         $stmtU->bind_param("i", $userIDSiswa);
                         if ($stmtU->execute()) {
-                            kirimNotifSiswa($conn, $userIDSiswa, 'Akun Disetujui', 'Akun perpustakaan kamu sudah diverifikasi oleh admin. Sekarang kamu bisa masuk dan meminjam buku.', 'sukses');
+                            kirimNotifSiswa($conn, $userIDSiswa, 'Akun Disetujui', 'Akun perpustakaan kamu sudah diverifikasi oleh admin. Sekarang kamu bisa masuk dan meminjam buku.', 'sukses', '/perpustakaan/login.php');
                             $hasil = 'disetujui';
                         }
                         $stmtU->close();
@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'siswa
                     if ($stmtU) {
                         $stmtU->bind_param("i", $userIDSiswa);
                         if ($stmtU->execute()) {
-                            kirimNotifSiswa($conn, $userIDSiswa, 'Pendaftaran Ditolak', 'Mohon maaf, pendaftaran akun perpustakaan kamu belum dapat disetujui oleh admin.', 'peringatan');
+                            kirimNotifSiswa($conn, $userIDSiswa, 'Pendaftaran Ditolak', 'Mohon maaf, pendaftaran akun perpustakaan kamu belum dapat disetujui oleh admin.', 'peringatan', '/perpustakaan/login.php');
                             $hasil = 'ditolak';
                         }
                         $stmtU->close();

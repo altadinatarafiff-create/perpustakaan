@@ -82,12 +82,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             if ($stmt->execute()) {
 
-                // Kirim notifikasi ke admin perpustakaan
+                // Kirim notifikasi ke admin perpustakaan (arahkan ke halaman ACC anggota)
                 kirimNotifAdmin(
                     $conn,
                     "Pendaftaran Anggota Baru",
                     "Siswa baru bernama " . $nama . " (" . $kelas_lengkap . ") mendaftar dan menunggu verifikasi.",
-                    "peringatan"
+                    "peringatan",
+                    "/perpustakaan/admin-anggota.php"
                 );
 
                 $pesan = "Pendaftaran berhasil dikirim. Akun Anda sedang menunggu persetujuan admin sebelum bisa masuk.";
