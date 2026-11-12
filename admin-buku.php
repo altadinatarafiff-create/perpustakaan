@@ -2,6 +2,7 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/cover_helper.php';
+require_once __DIR__ . '/genre_helper.php';
 
 // Cek autentikasi admin
 $role = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
@@ -13,11 +14,11 @@ if (!isset($_SESSION['login']) || $_SESSION['login'] !== true || $role !== 'admi
 // Proses simpan data (Tambah / Edit / Hapus)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
-    
+
     if ($action === 'tambah') {
         $judul = trim($_POST['judul'] ?? '');
         $penulis = ucwords(strtolower(trim($_POST['penulis'] ?? '')));
-        $kategori = ucwords(strtolower(trim($_POST['kategori'] ?? '')));
+        $kategoriTeks = genre_rapikan($_POST['kategori_teks'] ?? '');
         $stok = (int)($_POST['stok'] ?? 0);
         $deskripsi = trim($_POST['deskripsi'] ?? '');
         $penerbit = trim($_POST['penerbit'] ?? '');
@@ -71,9 +72,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!empty($judul) && !empty($penulis)) {
             $stmt = $conn->prepare("INSERT INTO buku (judul, penulis, kategori, stok, cover_path, cover_data, cover_mime, cover_updated, deskripsi, penerbit, tahun_terbit, isbn, halaman, bahasa) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-            $stmt->bind_param("sssisssissisis", $judul, $penulis, $kategori, $stok, $coverPath, $coverData, $coverMime, $coverUpdated, $deskripsi, $penerbit, $tahun_terbit, $isbn, $halaman, $bahasa);
+            $stmt->bind_param("sssisssissisis", $judul, $penulis, $kategoriTeks, $stok, $coverPath, $coverData, $coverMime, $coverUpdated, $deskripsi, $penerbit, $tahun_terbit, $isbn, $halaman, $bahasa);
             $stmt->execute();
             $stmt->close();
+
             $redirect = 'admin-buku.php';
             if ($pesanCover !== '') {
                 $redirect .= '?cover_error=' . urlencode($pesanCover);
@@ -85,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $bukuID = (int)($_POST['buku_id'] ?? 0);
         $judul = trim($_POST['judul'] ?? '');
         $penulis = ucwords(strtolower(trim($_POST['penulis'] ?? '')));
-        $kategori = ucwords(strtolower(trim($_POST['kategori'] ?? '')));
+        $kategoriTeks = genre_rapikan($_POST['kategori_teks'] ?? '');
         $stok = (int)($_POST['stok'] ?? 0);
         $deskripsi = trim($_POST['deskripsi'] ?? '');
         $penerbit = trim($_POST['penerbit'] ?? '');
@@ -95,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $bahasa = trim($_POST['bahasa'] ?? 'Indonesia');
         if ($bahasa === '') $bahasa = 'Indonesia';
 
-        if ($bukuID > 0 && !empty($judul)) {
+        if ($bukuID > 0 && !empty($judul) && !empty($penulis)) {
             $pesanCover = '';
 
             if (isset($_FILES['cover_file']) && $_FILES['cover_file']['error'] === UPLOAD_ERR_OK) {
@@ -120,7 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $coverPath = 'buku/' . $newFileName;
                             $coverUpdated = time();
                             $stmt = $conn->prepare("UPDATE buku SET judul = ?, penulis = ?, kategori = ?, stok = ?, cover_path = ?, cover_data = ?, cover_mime = ?, cover_updated = ?, deskripsi = ?, penerbit = ?, tahun_terbit = ?, isbn = ?, halaman = ?, bahasa = ? WHERE BukuID = ?");
-                            $stmt->bind_param("sssisssissisisi", $judul, $penulis, $kategori, $stok, $coverPath, $coverData, $coverMime, $coverUpdated, $deskripsi, $penerbit, $tahun_terbit, $isbn, $halaman, $bahasa, $bukuID);
+                            $stmt->bind_param("sssisssissisisi", $judul, $penulis, $kategoriTeks, $stok, $coverPath, $coverData, $coverMime, $coverUpdated, $deskripsi, $penerbit, $tahun_terbit, $isbn, $halaman, $bahasa, $bukuID);
                             $stmt->execute();
                             $stmt->close();
                             header("Location: admin-buku.php");
@@ -140,9 +142,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $stmt = $conn->prepare("UPDATE buku SET judul = ?, penulis = ?, kategori = ?, stok = ?, deskripsi = ?, penerbit = ?, tahun_terbit = ?, isbn = ?, halaman = ?, bahasa = ? WHERE BukuID = ?");
-            $stmt->bind_param("sssissisisi", $judul, $penulis, $kategori, $stok, $deskripsi, $penerbit, $tahun_terbit, $isbn, $halaman, $bahasa, $bukuID);
+            $stmt->bind_param("sssissisisi", $judul, $penulis, $kategoriTeks, $stok, $deskripsi, $penerbit, $tahun_terbit, $isbn, $halaman, $bahasa, $bukuID);
             $stmt->execute();
             $stmt->close();
+
             $redirect = 'admin-buku.php';
             if ($pesanCover !== '') {
                 $redirect .= '?cover_error=' . urlencode($pesanCover);
@@ -155,7 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($bukuID > 0) {
             $stmt = $conn->prepare("DELETE FROM buku WHERE BukuID = ?");
             $stmt->bind_param("i", $bukuID);
-            $stmt->execute();    
+            $stmt->execute();
             $stmt->close();
             header("Location: admin-buku.php");
             exit;
@@ -173,6 +176,15 @@ if ($query) {
         $bukuList[] = $row;
     }
 }
+
+// Daftar genre yang sudah dipakai, untuk saran saat mengetik genre baru.
+$genreOptions = [];
+foreach ($bukuList as $b) {
+    foreach (genre_pecah($b['kategori'] ?? '') as $slugGenre => $namaGenre) {
+        $genreOptions[$slugGenre] = $namaGenre;
+    }
+}
+ksort($genreOptions);
 ?>
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -470,7 +482,18 @@ if ($query) {
                                 </td>
                                 <td><strong><?= htmlspecialchars($buku['judul']); ?></strong><br><small style="color:var(--muted);"><?= htmlspecialchars(mb_strimwidth($buku['deskripsi'] ?? '', 0, 60, '...')); ?></small></td>
                                 <td><?= htmlspecialchars($buku['penulis']); ?></td>
-                                <td><?= htmlspecialchars($buku['kategori']); ?></td>
+                                <td>
+                                    <?php
+                                    $genreBuku = genre_pecah($buku['kategori'] ?? '');
+                                    if (empty($genreBuku)) {
+                                        echo '<span style="font-size:11px;color:var(--muted);">-</span>';
+                                    } else {
+                                        foreach ($genreBuku as $namaGenre) {
+                                            echo '<span style="display:inline-block;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:700;background:#eef4ff;color:#2454dc;border:1px solid #c7d7f7;margin-right:4px;margin-bottom:4px;">' . htmlspecialchars($namaGenre) . '</span>';
+                                        }
+                                    }
+                                    ?>
+                                </td>
                                 <td><?= htmlspecialchars($buku['penerbit'] ?? '-'); ?></td>
                                 <td><?= !empty($buku['tahun_terbit']) ? (int)$buku['tahun_terbit'] : '-'; ?></td>
                                 <td><span style="font-weight:700; color: #2563eb;"><?= (int)$buku['stok']; ?></span></td>
@@ -513,8 +536,14 @@ if ($query) {
                 </div>
 
                 <div class="modal-group">
-                    <label>Kategori</label>
-                    <input type="text" name="kategori" id="inputKategori" placeholder="Contoh: Fiksi Populer" required>
+                    <label for="inputKategoriTeks">Kategori / Genre</label>
+                    <input type="text" name="kategori_teks" id="inputKategoriTeks" list="daftarGenre" placeholder="Contoh: Thriller, Psikologis" autocomplete="off">
+                    <datalist id="daftarGenre">
+                        <?php foreach ($genreOptions as $namaGenre): ?>
+                        <option value="<?= htmlspecialchars($namaGenre); ?>"></option>
+                        <?php endforeach; ?>
+                    </datalist>
+                    <small style="font-size:11px;color:var(--muted);">Pisahkan dengan koma bila lebih dari satu. Genre baru otomatis muncul di filter katalog.</small>
                 </div>
 
                 <div class="modal-group">
@@ -695,7 +724,7 @@ if ($query) {
         const formBukuID = document.getElementById('formBukuID');
         const inputJudul = document.getElementById('inputJudul');
         const inputPenulis = document.getElementById('inputPenulis');
-        const inputKategori = document.getElementById('inputKategori');
+        const inputKategoriTeks = document.getElementById('inputKategoriTeks');
         const inputStok = document.getElementById('inputStok');
         const inputDeskripsi = document.getElementById('inputDeskripsi');
         const inputPenerbit = document.getElementById('inputPenerbit');
@@ -710,7 +739,7 @@ if ($query) {
             formBukuID.value = "";
             inputJudul.value = "";
             inputPenulis.value = "";
-            inputKategori.value = "";
+            inputKategoriTeks.value = "";
             inputStok.value = "";
             inputDeskripsi.value = "";
             inputPenerbit.value = "";
@@ -728,7 +757,7 @@ if ($query) {
             formBukuID.value = buku.BukuID;
             inputJudul.value = buku.judul;
             inputPenulis.value = buku.penulis;
-            inputKategori.value = buku.kategori;
+            inputKategoriTeks.value = buku.kategori || "";
             inputStok.value = buku.stok;
             inputDeskripsi.value = buku.deskripsi || "";
             inputPenerbit.value = buku.penerbit || "";

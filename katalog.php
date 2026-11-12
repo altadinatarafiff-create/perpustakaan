@@ -2,6 +2,7 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/cover_helper.php';
+require_once __DIR__ . '/genre_helper.php';
 
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     header("Location: landing.php");
@@ -28,6 +29,7 @@ function aman($data)
 }
 
 $books = [];
+$genreList = [];
 
 $query = mysqli_query($conn,
     "SELECT
@@ -58,11 +60,22 @@ $query = mysqli_query($conn,
 );
 
 if ($query) {
-    while ($row = mysqli_fetch_assoc($query)) {$books[] = [
+    while ($row = mysqli_fetch_assoc($query)) {
+        // Genre diambil dari kolom kategori, jadi keyword baru langsung ikut tampil.
+        $genres = genre_pecah($row['kategori']);
+        foreach ($genres as $slugGenre => $namaGenre) {
+            if (!isset($genreList[$slugGenre])) {
+                $genreList[$slugGenre] = ['nama' => $namaGenre, 'jumlah' => 0];
+            }
+            $genreList[$slugGenre]['jumlah']++;
+        }
+
+        $books[] = [
             'id' => (int)$row['BukuID'],
             'title' => $row['judul'],
             'author' => $row['penulis'],
-            'cat' => strtolower(trim($row['kategori'])),
+            'genres' => array_keys($genres),
+            'genreLabels' => array_values($genres),
             'stok' => (int)$row['stok'],
             'popular' => (int)$row['jumlah_dipinjam'],
             'rating' => $row['rata_rating'] !== null ? round((float)$row['rata_rating'], 1) : 0,
@@ -70,6 +83,12 @@ if ($query) {
         ];
     }
 }
+
+// Genre terbanyak tampil lebih dulu supaya filter paling relevan ada di depan.
+uasort($genreList, function ($a, $b) {
+    if ($a['jumlah'] !== $b['jumlah']) return $b['jumlah'] <=> $a['jumlah'];
+    return strcasecmp($a['nama'], $b['nama']);
+});
 
 /* =====================================================
    STATUS PEMINJAMAN USER
@@ -365,6 +384,24 @@ if ($userID > 0) {
     font-size: 13px;
 }
 
+.book-genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0 0 10px;
+}
+
+.book-genre {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #eef4ff;
+    color: #2454dc;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
 .book-stock {
     width: fit-content;
     margin-bottom: 10px;
@@ -571,6 +608,12 @@ html.dark .book-item .book-author {
     color: #94A3B8 !important;
 }
 
+html.dark-mode .book-item .book-genre,
+html.dark .book-item .book-genre {
+    background: #172F4F !important;
+    color: #93C5FD !important;
+}
+
 html.dark-mode .book-item .book-cover,
 html.dark .book-item .book-cover {
     background: #334155 !important;
@@ -717,10 +760,9 @@ html.dark .site-footer-navy {
         <button type="button" class="genre-btn active" data-filter="semua">Semua</button>
         <button type="button" class="genre-btn" data-filter="populer">Populer</button>
         <button type="button" class="genre-btn" data-filter="terbaru">Terbaru</button>
-        <button type="button" class="genre-btn" data-filter="klasik">klasik</button>
-        <button type="button" class="genre-btn" data-filter="novel">novel</button>
-        <button type="button" class="genre-btn" data-filter="fiksi populer">fiksi populer</button>
-        <button type="button" class="genre-btn" data-filter="anak">Bacaan Anak</button>
+        <?php foreach ($genreList as $slugGenre => $genre): ?>
+        <button type="button" class="genre-btn" data-filter="<?= aman($slugGenre); ?>"><?= aman($genre['nama']); ?></button>
+        <?php endforeach; ?>
     </div>
 
     <p id="catalogInfo" class="catalog-info"></p>
@@ -844,7 +886,8 @@ function getBooks() {
         const q = searchText.trim().toLowerCase();
         result = result.filter(book =>
             book.title.toLowerCase().includes(q) ||
-            book.author.toLowerCase().includes(q)
+            book.author.toLowerCase().includes(q) ||
+            (book.genreLabels || []).join(' ').toLowerCase().includes(q)
         );
     }
 
@@ -854,7 +897,7 @@ function getBooks() {
         result.sort((a, b) => b.id - a.id);
     } else if (activeFilter !== 'semua') {
         result = result.filter(book =>
-            book.cat.toLowerCase().includes(activeFilter)
+            (book.genres || []).includes(activeFilter)
         );
     }
 
@@ -918,6 +961,7 @@ function bookCard(book) {
             <div class="book-content">
                 <h2 class="book-name">${esc(book.title)}</h2>
                 <p class="book-author">${esc(book.author)}</p>
+                ${(book.genreLabels || []).length ? `<div class="book-genres">${book.genreLabels.map(g => `<span class="book-genre">${esc(g)}</span>`).join('')}</div>` : ''}
                 ${ratingHTML(book)}
                 <div class="book-stock ${book.stok > 0 ? 'stock-available' : 'stock-empty'}">
                     ${book.stok > 0 ? `Tersedia · Stok ${book.stok}` : 'Stok habis'}
