@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/cover_helper.php';
 
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     header("Location: landing.php");
@@ -75,7 +76,7 @@ if ($userID > 0 &&$role === 'siswa') {
 $langkahSelesai = min(2, $totalBukuSelesai) + ($totalUlasanValid > 0 ? 1 : 0);
 $persenTantangan = (int)round(($langkahSelesai / 3) * 100);
 
-$queryBuku = mysqli_query($conn, "SELECT b.*,
+$queryBuku = mysqli_query($conn, "SELECT b.BukuID, b.judul, b.penulis, b.kategori, b.stok, b.cover_path, b.cover_mime, b.cover_updated, b.is_pilihan,
     (SELECT AVG(u.rating) FROM ulasan u WHERE u.BukuID = b.BukuID) AS rata_rating,
     (SELECT COUNT(*) FROM ulasan u WHERE u.BukuID = b.BukuID) AS total_ulasan
 FROM buku b ORDER BY b.BukuID DESC");
@@ -100,7 +101,7 @@ if ($queryBuku) {
             'pilihan' => (int)($row['is_pilihan'] ?? 0),
             'rating' => $row['rata_rating'] !== null ? round((float)$row['rata_rating'], 1) : 0,
             'totalUlasan' => (int)($row['total_ulasan'] ?? 0), 'status' => (int)$row['stok'] > 0 ? 'Tersedia' : 'Stok habis',
-            'img' => !empty($row['cover_path']) ?$row['cover_path'] : 'perpus-images/no-cover.jpg'
+            'img' => skaju_cover_url($row)
         ];
     }
 }
@@ -863,7 +864,7 @@ function card(b) {
     return `
         <article class="book-card">
             <div class="book-card-top">
-                <img src="${esc(b.img)}" alt="Cover buku ${esc(b.title)}" width="120" height="180" loading="lazy" class="book-thumb" onerror="this.style.display='none'">
+                <img src="${esc(b.img)}" alt="Cover buku ${esc(b.title)}" width="120" height="180" loading="lazy" class="book-thumb" onerror="this.onerror=null;this.src='perpus-images/no-cover.svg'">
                 <div class="book-meta">
                     <div class="book-title-row">
                         <h3 class="book-title">${esc(b.title)}</h3>
@@ -919,7 +920,7 @@ function renderRails() {
                 <div class="rail-track">
                     ${items.length ? items.map(b => `
                         <div class="rail-item">
-                            <img src="${esc(b.img)}" alt="Cover buku ${esc(b.title)}" loading="lazy" onerror="this.style.display='none'">
+                            <img src="${esc(b.img)}" alt="Cover buku ${esc(b.title)}" loading="lazy" onerror="this.onerror=null;this.src='perpus-images/no-cover.svg'">
                             <p class="rail-item-title">${esc(b.title)}</p>
                             <p class="rail-item-status">${b.stok > 0 ? 'Tersedia' : 'Stok habis'}</p>
                         </div>
@@ -976,7 +977,7 @@ const picks = picksHasil;
 
 document.getElementById('staff-picks').innerHTML = picks.map(b => `
     <div class="pick-card">
-        <img src="${esc(b.img)}" alt="Cover buku ${esc(b.title)}" loading="lazy" onerror="this.style.display='none'">
+        <img src="${esc(b.img)}" alt="Cover buku ${esc(b.title)}" loading="lazy" onerror="this.onerror=null;this.src='perpus-images/no-cover.svg'">
         <p class="pick-label">${esc(labelSumber(b.sumber || 'manual'))}</p>
         <p class="pick-title">${esc(b.title)}</p>
         <p class="pick-rating"><span class="stars">${bintangPilihan(b.rating, b.totalUlasan)}</span> ${esc(teksRatingPilihan(b))}</p>

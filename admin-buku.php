@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/cover_helper.php';
 
 // Cek autentikasi admin
 $role = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
@@ -25,34 +26,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $halaman = !empty($_POST['halaman']) ? (int)$_POST['halaman'] : 0;
         $bahasa = trim($_POST['bahasa'] ?? 'Indonesia');
         if ($bahasa === '') $bahasa = 'Indonesia';
-        $coverPath = 'perpus-images/no-cover.jpg';  
+        $coverPath = 'perpus-images/no-cover.svg';
+        $coverData = null;
+        $coverMime = null;
+        $coverUpdated = null;
+        $pesanCover = '';
 
         if (isset($_FILES['cover_file']) && $_FILES['cover_file']['error'] === UPLOAD_ERR_OK) {
             $fileTmpPath = $_FILES['cover_file']['tmp_name'];
             $fileName = $_FILES['cover_file']['name'];
             $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-            
             $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
-            if (in_array($fileExtension, $allowedExtensions)) {
+            $maxCoverSize = 2 * 1024 * 1024; // 2 MB
+
+            if (in_array($fileExtension, $allowedExtensions, true) && filesize($fileTmpPath) <= $maxCoverSize) {
                 $uploadFileDir = __DIR__ . '/buku/';
                 if (!is_dir($uploadFileDir)) {
                     mkdir($uploadFileDir, 0755, true);
                 }
-                $newFileName = md5(time() . $fileName) . '.' . $fileExtension;
+                $newFileName = md5(time() . $fileName . bin2hex(random_bytes(4))) . '.' . $fileExtension;
                 $dest_path = $uploadFileDir . $newFileName;
-                
+
                 if (move_uploaded_file($fileTmpPath, $dest_path)) {
-                    $coverPath = 'buku/' . $newFileName;
+                    $coverMime = skaju_cover_mime($dest_path);
+                    $coverData = $coverMime !== null ? file_get_contents($dest_path) : null;
+                    if ($coverData === false || $coverMime === null) {
+                        @unlink($dest_path);
+                        $coverData = null;
+                        $coverMime = null;
+                        $pesanCover = 'File cover tidak valid. Buku tetap disimpan tanpa cover.';
+                    } else {
+                        $coverPath = 'buku/' . $newFileName;
+                        $coverUpdated = time();
+                    }
+                } else {
+                    $pesanCover = 'Gagal menyimpan file cover. Buku tetap disimpan tanpa cover.';
                 }
+            } else {
+                $pesanCover = 'Cover harus JPG/PNG/WEBP dan maksimal 2 MB. Buku tetap disimpan tanpa cover.';
             }
+        } elseif (isset($_FILES['cover_file']) && $_FILES['cover_file']['error'] !== UPLOAD_ERR_NO_FILE) {
+            $pesanCover = 'Cover gagal diunggah (kode ' . (int)$_FILES['cover_file']['error'] . '). Buku tetap disimpan tanpa cover.';
         }
 
         if (!empty($judul) && !empty($penulis)) {
-            $stmt = $conn->prepare("INSERT INTO buku (judul, penulis, kategori, stok, cover_path, deskripsi, penerbit, tahun_terbit, isbn, halaman, bahasa) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-            $stmt->bind_param("sssisssisis", $judul, $penulis, $kategori, $stok, $coverPath, $deskripsi, $penerbit, $tahun_terbit, $isbn, $halaman, $bahasa);
+            $stmt = $conn->prepare("INSERT INTO buku (judul, penulis, kategori, stok, cover_path, cover_data, cover_mime, cover_updated, deskripsi, penerbit, tahun_terbit, isbn, halaman, bahasa) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            $stmt->bind_param("sssisssissisis", $judul, $penulis, $kategori, $stok, $coverPath, $coverData, $coverMime, $coverUpdated, $deskripsi, $penerbit, $tahun_terbit, $isbn, $halaman, $bahasa);
             $stmt->execute();
             $stmt->close();
-            header("Location: admin-buku.php");
+            $redirect = 'admin-buku.php';
+            if ($pesanCover !== '') {
+                $redirect .= '?cover_error=' . urlencode($pesanCover);
+            }
+            header("Location: " . $redirect);
             exit;
         }
     } elseif ($action === 'edit') {
@@ -70,37 +96,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($bahasa === '') $bahasa = 'Indonesia';
 
         if ($bukuID > 0 && !empty($judul)) {
+            $pesanCover = '';
+
             if (isset($_FILES['cover_file']) && $_FILES['cover_file']['error'] === UPLOAD_ERR_OK) {
                 $fileTmpPath = $_FILES['cover_file']['tmp_name'];
                 $fileName = $_FILES['cover_file']['name'];
                 $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-                
                 $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
-                if (in_array($fileExtension, $allowedExtensions)) {
+                $maxCoverSize = 2 * 1024 * 1024; // 2 MB
+
+                if (in_array($fileExtension, $allowedExtensions, true) && filesize($fileTmpPath) <= $maxCoverSize) {
                     $uploadFileDir = __DIR__ . '/buku/';
                     if (!is_dir($uploadFileDir)) {
                         mkdir($uploadFileDir, 0755, true);
                     }
-                    $newFileName = md5(time() . $fileName) . '.' . $fileExtension;
+                    $newFileName = md5(time() . $fileName . bin2hex(random_bytes(4))) . '.' . $fileExtension;
                     $dest_path = $uploadFileDir . $newFileName;
-                    
+
                     if (move_uploaded_file($fileTmpPath, $dest_path)) {
-                        $coverPath = 'buku/' . $newFileName;
-                        $stmt = $conn->prepare("UPDATE buku SET judul = ?, penulis = ?, kategori = ?, stok = ?, cover_path = ?, deskripsi = ?, penerbit = ?, tahun_terbit = ?, isbn = ?, halaman = ?, bahasa = ? WHERE BukuID = ?");
-                        $stmt->bind_param("sssisssisisi", $judul, $penulis, $kategori, $stok, $coverPath, $deskripsi, $penerbit, $tahun_terbit, $isbn, $halaman, $bahasa, $bukuID);
-                        $stmt->execute();
-                        $stmt->close();
-                        header("Location: admin-buku.php");
-                        exit;
+                        $coverMime = skaju_cover_mime($dest_path);
+                        $coverData = $coverMime !== null ? file_get_contents($dest_path) : null;
+                        if ($coverData !== false && $coverMime !== null) {
+                            $coverPath = 'buku/' . $newFileName;
+                            $coverUpdated = time();
+                            $stmt = $conn->prepare("UPDATE buku SET judul = ?, penulis = ?, kategori = ?, stok = ?, cover_path = ?, cover_data = ?, cover_mime = ?, cover_updated = ?, deskripsi = ?, penerbit = ?, tahun_terbit = ?, isbn = ?, halaman = ?, bahasa = ? WHERE BukuID = ?");
+                            $stmt->bind_param("sssisssissisisi", $judul, $penulis, $kategori, $stok, $coverPath, $coverData, $coverMime, $coverUpdated, $deskripsi, $penerbit, $tahun_terbit, $isbn, $halaman, $bahasa, $bukuID);
+                            $stmt->execute();
+                            $stmt->close();
+                            header("Location: admin-buku.php");
+                            exit;
+                        }
+
+                        @unlink($dest_path);
+                        $pesanCover = 'File cover tidak valid. Perubahan lain tetap disimpan tanpa mengganti cover.';
+                    } else {
+                        $pesanCover = 'Gagal menyimpan file cover. Perubahan lain tetap disimpan tanpa mengganti cover.';
                     }
+                } else {
+                    $pesanCover = 'Cover harus JPG/PNG/WEBP dan maksimal 2 MB. Perubahan lain tetap disimpan tanpa mengganti cover.';
                 }
+            } elseif (isset($_FILES['cover_file']) && $_FILES['cover_file']['error'] !== UPLOAD_ERR_NO_FILE) {
+                $pesanCover = 'Cover gagal diunggah (kode ' . (int)$_FILES['cover_file']['error'] . '). Perubahan lain tetap disimpan tanpa mengganti cover.';
             }
 
             $stmt = $conn->prepare("UPDATE buku SET judul = ?, penulis = ?, kategori = ?, stok = ?, deskripsi = ?, penerbit = ?, tahun_terbit = ?, isbn = ?, halaman = ?, bahasa = ? WHERE BukuID = ?");
             $stmt->bind_param("sssissisisi", $judul, $penulis, $kategori, $stok, $deskripsi, $penerbit, $tahun_terbit, $isbn, $halaman, $bahasa, $bukuID);
             $stmt->execute();
             $stmt->close();
-            header("Location: admin-buku.php");
+            $redirect = 'admin-buku.php';
+            if ($pesanCover !== '') {
+                $redirect .= '?cover_error=' . urlencode($pesanCover);
+            }
+            header("Location: " . $redirect);
             exit;
         }
     } elseif ($action === 'hapus') {
@@ -120,7 +167,7 @@ $username = $_SESSION['username'] ?? 'Admin Skaju';
 
 // Ambil data buku dari database
 $bukuList = [];
-$query = mysqli_query($conn, "SELECT * FROM buku ORDER BY BukuID DESC");
+$query = mysqli_query($conn, "SELECT BukuID, judul, penulis, kategori, stok, cover_path, cover_mime, cover_updated, is_pilihan, deskripsi, penerbit, tahun_terbit, isbn, halaman, bahasa FROM buku ORDER BY BukuID DESC");
 if ($query) {
     while ($row = mysqli_fetch_assoc($query)) {
         $bukuList[] = $row;
@@ -375,6 +422,10 @@ if ($query) {
     <!-- CONTENT -->
     <main id="atas" class="container" style="flex:1; width:100%; max-width:1200px; margin:0 auto; padding: 32px 16px; box-sizing:border-box;">
         
+        <?php if (!empty($_GET['cover_error'])): ?>
+            <div class="alert-box error" style="margin-bottom:16px; padding:12px 14px; border-radius:10px; background:#fef2f2; color:#991b1b; border:1px solid #fecaca; font-size:13px;"><?= htmlspecialchars((string)$_GET['cover_error']); ?></div>
+        <?php endif; ?>
+
         <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap:wrap; gap:16px;">
             <div>
                 <h1 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin: 0 0 4px;">Kelola Data Buku</h1>
@@ -415,7 +466,7 @@ if ($query) {
                             <?php foreach ($bukuList as $buku): ?>
                             <tr>
                                 <td>
-                                    <img src="<?= htmlspecialchars($buku['cover_path'] ?? 'perpus-images/no-cover.jpg'); ?>" alt="Cover" class="cover-img" onerror="this.src='perpus-images/no-cover.jpg'">
+                                    <img src="<?= htmlspecialchars(skaju_cover_url($buku)); ?>" alt="Cover" class="cover-img" onerror="this.onerror=null;this.src='<?= skaju_cover_fallback(); ?>'">
                                 </td>
                                 <td><strong><?= htmlspecialchars($buku['judul']); ?></strong><br><small style="color:var(--muted);"><?= htmlspecialchars(mb_strimwidth($buku['deskripsi'] ?? '', 0, 60, '...')); ?></small></td>
                                 <td><?= htmlspecialchars($buku['penulis']); ?></td>

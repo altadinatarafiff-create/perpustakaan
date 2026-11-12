@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/cover_helper.php';
 
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     header("Location: login.php");
@@ -26,7 +27,7 @@ if ($bukuID <= 0) {
 
 // Ambil buku
 $buku = null;
-$stmt = mysqli_prepare($conn, "SELECT BukuID, judul, penulis, kategori, stok, cover_path, deskripsi, penerbit, tahun_terbit, isbn, halaman, bahasa FROM buku WHERE BukuID = ? LIMIT 1");
+$stmt = mysqli_prepare($conn, "SELECT BukuID, judul, penulis, kategori, stok, cover_path, cover_mime, cover_updated, deskripsi, penerbit, tahun_terbit, isbn, halaman, bahasa FROM buku WHERE BukuID = ? LIMIT 1");
 if ($stmt) {
     mysqli_stmt_bind_param($stmt, "i", $bukuID);
     mysqli_stmt_execute($stmt);
@@ -114,7 +115,7 @@ if ($stmt) {
     mysqli_stmt_close($stmt);
 }
 
-$cover = !empty($buku['cover_path']) ? $buku['cover_path'] : 'perpus-images/no-cover.jpg';
+$cover = skaju_cover_url($buku);
 $pesan = $_GET['pesan'] ?? '';
 $tipePesan = $_GET['tipe'] ?? 'ok';
 
@@ -251,7 +252,7 @@ html.dark-mode .mini-btn{background:#0f172a !important;color:#e2e8f0 !important;
 <section class="detail-card" aria-label="Detail buku">
 <div class="detail-top">
 <div class="detail-cover">
-<img src="<?= aman($cover); ?>" alt="Sampul <?= aman($buku['judul']); ?>" onerror="this.src='perpus-images/no-cover.jpg'">
+<img src="<?= aman($cover); ?>" alt="Sampul <?= aman($buku['judul']); ?>" onerror="this.onerror=null;this.src='<?= skaju_cover_fallback(); ?>'">
 </div>
 <div>
 <span class="detail-cat"><?= aman($buku['kategori'] ?: 'Umum'); ?></span>

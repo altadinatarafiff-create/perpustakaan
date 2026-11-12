@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="360" viewBox="0 0 240 360" role="img" aria-label="Cover tidak tersedia">
+  <rect width="240" height="360" fill="#e5e7eb"/>
+  <rect x="45" y="78" width="150" height="204" rx="12" fill="#cbd5e1"/>
+  <path d="M70 110h100M70 132h100M70 154h76" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="120" cy="228" r="20" fill="#94a3b8"/>
+  <text x="120" y="330" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#64748b" text-anchor="middle">No Cover</text>
+</svg>

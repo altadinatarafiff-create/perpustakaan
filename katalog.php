@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/cover_helper.php';
 
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     header("Location: landing.php");
@@ -36,6 +37,8 @@ $query = mysqli_query($conn,
         b.kategori,
         b.stok,
         b.cover_path,
+        b.cover_mime,
+        b.cover_updated,
         COUNT(p.PeminjamanID) AS jumlah_dipinjam,
         (SELECT AVG(u.rating) FROM ulasan u WHERE u.BukuID = b.BukuID) AS rata_rating,
         (SELECT COUNT(*) FROM ulasan u WHERE u.BukuID = b.BukuID) AS total_ulasan
@@ -48,7 +51,9 @@ $query = mysqli_query($conn,
         b.penulis,
         b.kategori,
         b.stok,
-        b.cover_path
+        b.cover_path,
+        b.cover_mime,
+        b.cover_updated
      ORDER BY b.BukuID DESC"
 );
 
@@ -61,9 +66,7 @@ if ($query) {
             'stok' => (int)$row['stok'],
             'popular' => (int)$row['jumlah_dipinjam'],
             'rating' => $row['rata_rating'] !== null ? round((float)$row['rata_rating'], 1) : 0,
-            'totalUlasan' => (int)($row['total_ulasan'] ?? 0), 'img' => !empty($row['cover_path'])
-                ? $row['cover_path']
-                : 'perpus-images/no-cover.jpg'
+            'totalUlasan' => (int)($row['total_ulasan'] ?? 0), 'img' => skaju_cover_url($row)
         ];
     }
 }
@@ -910,7 +913,7 @@ function bookCard(book) {
     return `
         <article class="book-item" data-detail="${book.id}" tabindex="0" role="link" aria-label="Lihat detail ${esc(book.title)}">
             <div class="book-cover">
-                <img src="${esc(book.img)}" alt="Cover ${esc(book.title)}" loading="lazy" onerror="this.src='perpus-images/no-cover.jpg'">
+                <img src="${esc(book.img)}" alt="Cover ${esc(book.title)}" loading="lazy" onerror="this.onerror=null;this.src='perpus-images/no-cover.svg'">
             </div>
             <div class="book-content">
                 <h2 class="book-name">${esc(book.title)}</h2>

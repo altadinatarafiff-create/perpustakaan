@@ -16,6 +16,24 @@ File berikut **tidak disimpan di Git** (lihat `.gitignore`) dan harus disiapkan 
 
    Jika `vendor/` belum ada, aplikasi tetap berjalan; fitur push notification otomatis nonaktif.
 
+## Cover Buku
+
+- Cover baru disimpan sebagai BLOB di kolom `buku.cover_data`, dengan tipe file di `buku.cover_mime`.
+- Skema kolom yang dipakai:
+
+  ```sql
+  ALTER TABLE buku
+    ADD COLUMN cover_data LONGBLOB NULL AFTER cover_path,
+    ADD COLUMN cover_mime VARCHAR(50) NULL AFTER cover_data,
+    ADD COLUMN cover_updated INT UNSIGNED NULL AFTER cover_mime;
+  ```
+
+- Jika file lokal di folder `buku/` tersedia, aplikasi memakai file lokal tersebut agar lebih cepat.
+- Jika file lokal tidak ada (misalnya di laptop lain), cover dimuat dari database lewat `cover.php`.
+- `cover.php` menyimpan cache sementara di folder temp sistem, sehingga permintaan berikutnya tidak perlu koneksi database lagi.
+- Jika cover benar-benar tidak tersedia, aplikasi memakai placeholder `perpus-images/no-cover.svg`.
+- Dengan cara ini, laptop lain yang memakai database yang sama tetap bisa melihat cover baru tanpa harus menyalin file fotonya.
+
 ## Poin Siswa
 
 - Total poin tersimpan di kolom `user.poin`.

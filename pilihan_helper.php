@@ -1,9 +1,11 @@
 <?php
+require_once __DIR__ . '/cover_helper.php';
+
 // Sumber tunggal ranking Pilihan Pustakawan.
 // - Rating jadi penentu utama: buku berating rata-rata tertinggi (minimal 1 ulasan) mengisi slot lebih dulu.
 // - Sisa slot diisi buku sematan admin (is_pilihan = 1), supaya pustakawan tetap bisa mengubah tampilan.
 // - Bila masih kurang, slot diisi buku stok tersedia terbaru.
-// Kembalian per buku: BukuID, judul, penulis, cover_path, stok, is_pilihan,
+// Kembalian per buku: BukuID, judul, penulis, cover_path, cover_mime, cover_updated, stok, is_pilihan,
 // rata (float atau null bila belum ada ulasan), total_ulasan (int),
 // sumber ('manual', 'rating', atau 'terbaru').
 
@@ -12,7 +14,7 @@ function pilihan_pustakawan($conn, $limit = 3) {
 
     $r = mysqli_query(
         $conn,
-        "SELECT b.BukuID, b.judul, b.penulis, b.cover_path, b.stok, b.is_pilihan,
+        "SELECT b.BukuID, b.judul, b.penulis, b.cover_path, b.cover_mime, b.cover_updated, b.stok, b.is_pilihan,
             (SELECT AVG(u.rating) FROM ulasan u WHERE u.BukuID = b.BukuID) AS rata,
             (SELECT COUNT(*) FROM ulasan u WHERE u.BukuID = b.BukuID) AS total_ulasan
          FROM buku b"

@@ -159,9 +159,7 @@ require __DIR__ . '/Navbarkatalog.php';
                 <?php else: ?>
                     <?php foreach ($picks as $b): ?>
                     <div class="pick-card">
-                        <?php if (!empty($b['cover_path'])): ?>
-                        <img src="<?= aman($b['cover_path']); ?>" alt="Cover <?= aman($b['judul']); ?>" loading="lazy" onerror="this.style.display='none'">
-                        <?php endif; ?>
+                        <img src="<?= aman(skaju_cover_url($b)); ?>" alt="Cover <?= aman($b['judul']); ?>" loading="lazy" onerror="this.onerror=null;this.src='<?= skaju_cover_fallback(); ?>'">
                         <p class="pick-label"><?= aman(pilihan_label_sumber($b['sumber'] ?? 'manual')); ?></p>
                         <p class="pick-title"><?= aman($b['judul']); ?></p>
                         <p class="pick-rating"><span class="stars"><?= pilihan_bintang($b['rata'] ?? null); ?></span> <?= aman(pilihan_teks_rating($b['rata'] ?? null, (int)($b['total_ulasan'] ?? 0))); ?></p>
