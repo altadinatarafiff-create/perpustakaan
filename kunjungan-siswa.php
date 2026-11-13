@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 session_start();
 require_once __DIR__ . '/koneksi.php';
 
@@ -272,49 +272,159 @@ foreach ($dataKunjungan as $kunjungan) {
             margin-bottom: 28px;
         }
 
+        /* Di layar lebar: teks kiri lebih sempit, tabel sedikit lebih lebar */
+        @media (min-width: 1024px) {
+            .visit-card {
+                grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+                align-items: center;
+            }
+        }
+
         .visit-card-header {
             display: flex;
-            justify-content: space-between;
+            flex-direction: column;
+            justify-content: center;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
+            text-align: center;
+            gap: 8px;
             margin-bottom: 16px;
         }
 
         .visit-card-header h3 {
             font-family: var(--font-display);
-            font-size: 16px;
+            font-size: 20px;
             font-weight: 800;
+            letter-spacing: -0.4px;
+            line-height: 1.25;
             color: var(--ink);
             margin: 0;
         }
 
         .visit-card-header p {
-            width: 100%;
             color: var(--muted);
-            font-size: 12px;
-            margin-top: 4px;
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 0;
+            max-width: 330px;
         }
 
-        /* TABEL */
+        @media (min-width: 1024px) {
+            .visit-card-header {
+                margin-bottom: 0;
+                padding-right: 8px;
+            }
+
+            .visit-card-header h3 {
+                font-size: 24px;
+            }
+
+            .visit-card-header p {
+                font-size: 15px;
+            }
+        }
+
+        /* TABEL: maksimal 5 baris, sisanya bisa di-scroll */
+        .visit-table-col {
+            min-width: 0;
+        }
+
         .table-wrap {
-            overflow-x: auto;
+            overflow: auto;
+            max-height: 430px; /* cadangan sebelum dihitung JS */
             border: 1px solid var(--line);
             border-radius: 14px;
             background: transparent;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .table-wrap::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .table-wrap::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .table-wrap::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.45);
+            border-radius: 999px;
+        }
+
+        .table-wrap::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.7);
+        }
+
+        html.dark .table-wrap::-webkit-scrollbar-thumb,
+        html.dark-mode .table-wrap::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+        }
+
+        html.dark .table-wrap::-webkit-scrollbar-thumb:hover,
+        html.dark-mode .table-wrap::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.65);
+        }
+
+        .table-wrap.is-scrollable {
+            box-shadow: inset 0 -18px 18px -18px rgba(15, 23, 42, 0.28);
+        }
+
+        .table-wrap:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .table-hint {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 10px 2px 0;
+            font-size: 11px;
+            line-height: 1.5;
+            color: var(--muted);
+        }
+
+        .table-hint svg {
+            flex-shrink: 0;
+            opacity: 0.8;
         }
 
         table.data {
             width: 100%;
+            min-width: 0; /* biar tidak ada scroll ke samping */
+            table-layout: auto;
             border-collapse: collapse;
             font-size: 13px;
             background: transparent !important;
         }
 
+        table.data th,
+        table.data td {
+            overflow-wrap: anywhere;
+            white-space: normal;
+        }
+
+        table.data th:first-child,
+        table.data td:first-child {
+            width: 52px;
+        }
+
+        table.data th:last-child,
+        table.data td:last-child {
+            width: 132px;
+        }
+
         table.data th {
-            background: rgba(15, 23, 42, 0.04);
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #F7F9FC;
             color: var(--muted);
             border-bottom: 1px solid var(--line);
+            box-shadow: inset 0 -1px 0 var(--line);
             text-transform: uppercase;
             font-size: 11px;
             font-weight: 700;
@@ -341,6 +451,7 @@ foreach ($dataKunjungan as $kunjungan) {
         html.dark-mode table.data th {
             background: #0B132B !important;
             border-bottom-color: #1E3A5F !important;
+            box-shadow: inset 0 -1px 0 #1E3A5F;
         }
 
         html.dark table.data td,
@@ -525,68 +636,80 @@ foreach ($dataKunjungan as $kunjungan) {
                 </div>
             </div>
 
-            <div class="table-wrap">
-                <table class="data">
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Keperluan / Tanggal</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if (empty($dataKunjungan)): ?>
+            <div class="visit-table-col">
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Riwayat kunjungan (maksimal 5 baris, bisa di-scroll)">
+                        <table class="data">
+                        <thead>
                             <tr>
-                                <td colspan="3" class="empty-state">
-                                    <div class="empty-icon">
-                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M3 21h18"></path>
-                                            <path d="M5 21V7l8-4v18"></path>
-                                            <path d="M19 21V11l-6-4"></path>
-                                            <path d="M9 9h1"></path>
-                                            <path d="M9 13h1"></path>
-                                            <path d="M9 17h1"></path>
-                                        </svg>
-                                    </div>
-                                    <div class="empty-title">Belum ada pengajuan kunjungan</div>
-                                    <div class="empty-description">Data kunjunganmu akan muncul di halaman ini setelah diajukan.</div>
-                                </td>
+                                <th>No</th>
+                                <th>Keperluan / Tanggal</th>
+                                <th>Status</th>
                             </tr>
-                        <?php else: ?>
-                            <?php foreach ($dataKunjungan as $index => $kunjungan): ?>
-                                <?php
-                                $statusAsli = trim($kunjungan['status'] ?? '');
-                                $statusClass = strtolower($statusAsli);
-                                if (!in_array($statusClass, ['menunggu', 'disetujui', 'ditolak'])) {
-                                    $statusClass = 'default';
-                                }
-                                $keperluan = $kunjungan['keperluan'] ?? 'Kunjungan Perpustakaan';
-                                $tglRencana = !empty($kunjungan['tgl_rencana']) ? date('d M Y', strtotime($kunjungan['tgl_rencana'])) : (!empty($kunjungan['tgl_kunjungan']) ? date('d M Y', strtotime($kunjungan['tgl_kunjungan'])) : '-');
-                                ?>
+                        </thead>
+                        <tbody>
+                            <?php if (empty($dataKunjungan)): ?>
                                 <tr>
-                                    <td><strong><?= $index + 1; ?></strong></td>
-                                    <td>
-                                        <strong><?= htmlspecialchars($keperluan, ENT_QUOTES, 'UTF-8'); ?></strong>
-                                        <div style="font-size:11px; color:var(--muted); margin-top:2px;">
-                                            Tanggal: <?= htmlspecialchars($tglRencana, ENT_QUOTES, 'UTF-8'); ?>
+                                    <td colspan="3" class="empty-state">
+                                        <div class="empty-icon">
+                                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M3 21h18"></path>
+                                                <path d="M5 21V7l8-4v18"></path>
+                                                <path d="M19 21V11l-6-4"></path>
+                                                <path d="M9 9h1"></path>
+                                                <path d="M9 13h1"></path>
+                                                <path d="M9 17h1"></path>
+                                            </svg>
                                         </div>
-                                        <?php $catatanKunjungan = trim((string)($kunjungan['catatan'] ?? '')); ?>
-                                        <?php if ($catatanKunjungan !== ''): ?>
-                                            <div style="font-size:11px; color:var(--muted); margin-top:2px;">
-                                                Catatan admin: <?= htmlspecialchars($catatanKunjungan, ENT_QUOTES, 'UTF-8'); ?>
-                                            </div>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <span class="status <?= htmlspecialchars($statusClass, ENT_QUOTES, 'UTF-8'); ?>">
-                                            <?= htmlspecialchars(ucfirst($statusAsli ?: 'Menunggu'), ENT_QUOTES, 'UTF-8'); ?>
-                                        </span>
+                                        <div class="empty-title">Belum ada pengajuan kunjungan</div>
+                                        <div class="empty-description">Data kunjunganmu akan muncul di halaman ini setelah diajukan.</div>
                                     </td>
                                 </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
+                            <?php else: ?>
+                                <?php foreach ($dataKunjungan as $index => $kunjungan): ?>
+                                    <?php
+                                    $statusAsli = trim($kunjungan['status'] ?? '');
+                                    $statusClass = strtolower($statusAsli);
+                                    if (!in_array($statusClass, ['menunggu', 'disetujui', 'ditolak'])) {
+                                        $statusClass = 'default';
+                                    }
+                                    $keperluan = $kunjungan['keperluan'] ?? 'Kunjungan Perpustakaan';
+                                    $tglRencana = !empty($kunjungan['tgl_rencana']) ? date('d M Y', strtotime($kunjungan['tgl_rencana'])) : (!empty($kunjungan['tgl_kunjungan']) ? date('d M Y', strtotime($kunjungan['tgl_kunjungan'])) : '-');
+                                    ?>
+                                    <tr>
+                                        <td><strong><?= $index + 1; ?></strong></td>
+                                        <td>
+                                            <strong><?= htmlspecialchars($keperluan, ENT_QUOTES, 'UTF-8'); ?></strong>
+                                            <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+                                                Tanggal: <?= htmlspecialchars($tglRencana, ENT_QUOTES, 'UTF-8'); ?>
+                                            </div>
+                                            <?php $catatanKunjungan = trim((string)($kunjungan['catatan'] ?? '')); ?>
+                                            <?php if ($catatanKunjungan !== ''): ?>
+                                                <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+                                                    Catatan admin: <?= htmlspecialchars($catatanKunjungan, ENT_QUOTES, 'UTF-8'); ?>
+                                                </div>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td>
+                                            <span class="status <?= htmlspecialchars($statusClass, ENT_QUOTES, 'UTF-8'); ?>">
+                                                <?= htmlspecialchars(ucfirst($statusAsli ?: 'Menunggu'), ENT_QUOTES, 'UTF-8'); ?>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+
+                <?php if ($totalKunjungan > 5): ?>
+                    <p class="table-hint">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 5v14"></path>
+                            <path d="m19 12-7 7-7-7"></path>
+                        </svg>
+                        Menampilkan 5 data terbaru dari <?= $totalKunjungan; ?> pengajuan &middot; geser tabel untuk melihat sisanya.
+                    </p>
+                <?php endif; ?>
             </div>
         </section>
 
@@ -670,6 +793,51 @@ foreach ($dataKunjungan as $kunjungan) {
             <a href="#atas" class="footer-navy-top" style="text-decoration:none;">Kembali ke atas &uarr;</a>
         </div>
     </footer>
+
+    <!-- BATASI TINGGI TABEL: 5 BARIS PERTAMA, SISANYA DI-SCROLL -->
+    <script>
+        (function () {
+            var MAX_ROWS = 5;
+            var wrap = document.querySelector('.table-wrap');
+            if (!wrap) return;
+
+            var table = wrap.querySelector('table.data');
+            var thead = table ? table.querySelector('thead') : null;
+            var rows = table ? Array.prototype.slice.call(table.querySelectorAll('tbody > tr')) : [];
+
+            function applyRowLimit() {
+                wrap.style.maxHeight = '';
+                wrap.classList.remove('is-scrollable');
+
+                if (!table || rows.length <= MAX_ROWS) return;
+
+                var headHeight = thead ? thead.getBoundingClientRect().height : 0;
+                var rowsHeight = 0;
+
+                for (var i = 0; i < MAX_ROWS; i++) {
+                    rowsHeight += rows[i].getBoundingClientRect().height;
+                }
+
+                /* +2 = border atas & bawah container */
+                wrap.style.maxHeight = Math.ceil(headHeight + rowsHeight + 2) + 'px';
+                wrap.classList.add('is-scrollable');
+            }
+
+            applyRowLimit();
+
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(applyRowLimit);
+            }
+
+            window.addEventListener('load', applyRowLimit);
+
+            var resizeTimer;
+            window.addEventListener('resize', function () {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(applyRowLimit, 150);
+            });
+        })();
+    </script>
 
     <!-- SCRIPT TEMA: SINKRON DENGAN NAVBAR -->
     <script>

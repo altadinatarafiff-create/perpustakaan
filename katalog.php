@@ -275,20 +275,18 @@ if ($userID > 0) {
 /* GRID & KARTU BUKU */
 .book-grid-new {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 12px;
     width: 100%;
 }
 
+/* Kartu vertikal ala marketplace: cover di atas, info di bawah */
 .book-item {
     position: relative;
-    display: grid;
-    grid-template-columns: 72px minmax(0, 1fr);
-    column-gap: 12px;
+    display: flex;
+    flex-direction: column;
     width: 100%;
-    min-height: 284px;
-    padding: 14px;
-    padding-bottom: 76px;
+    padding: 10px;
     border: 1px solid #dce6f0;
     border-radius: 14px;
     background: #fff;
@@ -314,42 +312,29 @@ if ($userID > 0) {
 .book-rating {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin: 0 0 10px;
-    font-size: 12px;
+    gap: 4px;
+    margin: 0 0 4px;
+    font-size: 11px;
     font-weight: 600;
     color: #60748c;
 }
 
 .book-rating .stars {
-    color: #e8a100;
-    font-size: 13px;
-    letter-spacing: 1px;
+    color: #f5a623;
+    font-size: 12px;
 }
 
-.book-detail-hint {
-    font-size: 11px;
-    color: #2454dc;
-    font-weight: 700;
-    margin-top: 2px;
+.book-rating .sep {
+    color: #98a2b3;
 }
 
-.book-tenor {
-    width: fit-content;
-    margin: 0 0 8px;
-    padding: 5px 9px;
-    border-radius: 8px;
-    background: #fff8e1;
-    color: #8a5a00;
-    font-size: 11px;
-    font-weight: 700;
-}
-
+/* Cover kotak (1:1) supaya kartu pendek — crop di tengah seperti kartu produk */
 .book-cover {
-    width: 72px;
-    height: 108px;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
     overflow: hidden;
-    border-radius: 8px;
+    border-radius: 10px;
     background: #edf2f7;
 }
 
@@ -357,31 +342,91 @@ if ($userID > 0) {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain; /* cover tampil utuh, tidak ter-crop */
+}
+
+/* Badge bahasa di pojok kiri atas cover */
+.book-cover-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 7px;
+    border-radius: 7px;
+    background: #fff;
+    color: #101828;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
+}
+
+.book-cover-badge svg {
+    flex-shrink: 0;
+}
+
+/* Tombol hati (favorit) di pojok kanan atas cover */
+.book-fav {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #1f2937;
+    cursor: pointer;
+    transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.book-fav:hover {
+    transform: scale(1.12);
+}
+
+.book-fav.active {
+    color: #ef4444;
 }
 
 .book-content {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    height: 100%;
+    flex: 1;
     min-height: 0;
-    padding: 0;
+    padding: 8px 1px 0;
 }
 
 .book-name {
-    margin: 2px 0 6px;
+    margin: 0 0 8px;
     color: #101828;
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 17px;
-    line-height: 1.3;
-    font-weight: 800;
+    font-size: 14px;
+    line-height: 1.35;
+    font-weight: 700;
+
+    /* Judul hanya 1 baris, sisanya dipotong jadi "..." */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-overflow: ellipsis;
+    min-height: 1.35em;
 }
 
 .book-author {
-    margin: 0 0 12px;
+    margin: 0 0 2px;
     color: #60748c;
-    font-size: 13px;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .book-genres {
@@ -402,70 +447,22 @@ if ($userID > 0) {
     letter-spacing: 0.2px;
 }
 
-.book-stock {
-    width: fit-content;
-    margin-bottom: 10px;
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-size: 11px;
-    font-weight: 600;
-}
-
-.stock-available {
-    color: #1769e0;
-    background: #edf5ff;
-}
-
-.stock-empty {
-    color: #dc2626;
-    background: #fff1f2;
-}
-
-.loan-status {
-    width: fit-content;
-    margin-bottom: 10px;
-    padding: 6px 11px;
-    border: 1px solid;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.loan-status.pending {
-    color: #c27600;
-    background: #fffaf0;
-    border-color: #f6b83f;
-}
-
-.loan-status.accepted {
-    color: #15803d;
-    background: #f0fdf4;
-    border-color: #86efac;
-}
-
-.loan-status.rejected {
-    color: #dc2626;
-    background: #fff1f2;
-    border-color: #fca5a5;
-}
-
 .borrow-btn {
-    position: absolute;
-    left: 8px;
-    right: 8px;
-    bottom: 10px;
-    width: auto;
-    height: 46px;
-    min-height: 46px;
-    margin: 0;
-    padding: 9px 12px;
+    width: 100%;
+    height: 38px;
+    min-height: 38px;
+    margin: auto 0 0;
+    padding: 7px 8px;
     border: none;
     border-radius: 9px;
     background: linear-gradient(90deg, #2454dc, #149fe0);
     color: #fff;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     cursor: pointer;
     transition: filter 0.2s ease;
 }
@@ -619,48 +616,19 @@ html.dark .book-item .book-cover {
     background: #334155 !important;
 }
 
-html.dark-mode .book-item .book-stock.stock-available,
-html.dark .book-item .book-stock.stock-available {
-    background: #172F4F !important;
-    color: #60A5FA !important;
+html.dark-mode .book-item .book-rating,
+html.dark .book-item .book-rating {
+    color: #94A3B8 !important;
 }
 
-html.dark-mode .book-item .book-stock.stock-empty,
-html.dark .book-item .book-stock.stock-empty {
-    background: #3B1D24 !important;
-    color: #F87171 !important;
+html.dark-mode .book-fav,
+html.dark .book-fav {
+    color: #f1f5f9 !important;
 }
 
-html.dark-mode .book-item .book-tenor,
-html.dark .book-item .book-tenor {
-    background: #3A2D16 !important;
-    color: #FBBF24 !important;
-}
-
-html.dark-mode .book-item .book-detail-hint,
-html.dark .book-item .book-detail-hint {
-    color: #38BDF8 !important;
-}
-
-html.dark-mode .book-item .loan-status.pending,
-html.dark .book-item .loan-status.pending {
-    background: #3A2D16 !important;
-    color: #FBBF24 !important;
-    border-color: #B7791F !important;
-}
-
-html.dark-mode .book-item .loan-status.accepted,
-html.dark .book-item .loan-status.accepted {
-    background: #143522 !important;
-    color: #4ADE80 !important;
-    border-color: #15803D !important;
-}
-
-html.dark-mode .book-item .loan-status.rejected,
-html.dark .book-item .loan-status.rejected {
-    background: #3B1D24 !important;
-    color: #F87171 !important;
-    border-color: #B91C1C !important;
+html.dark-mode .book-fav.active,
+html.dark .book-fav.active {
+    color: #f87171 !important;
 }
 
 html.dark-mode .book-item .borrow-btn.cancel,
@@ -677,30 +645,30 @@ html.dark .site-footer-navy {
 }
 
 /* RESPONSIVE */
-@media(max-width:950px){
+@media(max-width:1150px){
     .catalog-page > .container {
         width: calc(100% - 40px);
         margin-left: 20px;
         margin-right: 20px;
     }
-    .book-grid-new {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .borrow-btn {
+        padding-left: 6px;
+        padding-right: 6px;
     }
 }
 
-@media(max-width:760px){
+@media(max-width:640px){
     .book-grid-new {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    .book-item {
-        grid-template-columns: 80px minmax(0, 1fr);
-        column-gap: 14px;
-        min-height: 330px;
-        padding: 16px;
+}
+
+@media(max-width:480px){
+    .book-grid-new {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .book-cover {
-        width: 80px;
-        height: 130px;
+    .borrow-btn {
+        font-size: 12px;
     }
 }
 
@@ -860,6 +828,15 @@ html.dark .site-footer-navy {
 const books = <?= json_encode($books, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
 const loanStatusByBook = <?= json_encode($loanStatusByBook, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
 
+/* Favorit disimpan di browser (localStorage), tanpa database */
+let favoritIds = [];
+try {
+    const tersimpan = JSON.parse(localStorage.getItem('skaju-favorit'));
+    if (Array.isArray(tersimpan)) favoritIds = tersimpan.map(Number);
+} catch (error) {
+    favoritIds = [];
+}
+
 let activeFilter = 'semua';
 let searchText = '';
 
@@ -908,19 +885,6 @@ function getStatus(id) {
     return loanStatusByBook[String(id)] || null;
 }
 
-function statusHTML(status) {
-    if (status === 'pending') {
-        return `<div class="loan-status pending">● Menunggu</div>`;
-    }
-    if (status === 'dipinjam') {
-        return `<div class="loan-status accepted">● Diterima</div>`;
-    }
-    if (status === 'ditolak') {
-        return `<div class="loan-status rejected">● Ditolak</div>`;
-    }
-    return '';
-}
-
 function bookCard(book) {
     const status = getStatus(book.id);
     let button = '';
@@ -935,45 +899,45 @@ function bookCard(book) {
         button = `<button type="button" class="borrow-btn" data-pinjam="${book.id}">Ajukan peminjaman</button>`;
     }
 
-    function ratingHTML(book) {
-        const nilai = Number(book.rating || 0);
-        const total = Number(book.totalUlasan || 0);
-
-        if (total <= 0) {
-            return `<div class="book-rating"><span class="stars">☆☆☆☆☆</span><span>Belum ada rating</span></div>`;
-        }
-
-        const bulat = Math.round(nilai);
-        let stars = '';
-        for (let i = 1; i <= 5; i++) {
-            stars += i <= bulat ? '★' : '☆';
-        }
-
-        const teks = nilai.toFixed(1).replace('.', ',');
-        return `<div class="book-rating"><span class="stars">${stars}</span><span>${esc(teks)} (${total})</span></div>`;
-    }
+    const fav = favoritIds.includes(Number(book.id));
 
     return `
         <article class="book-item" data-detail="${book.id}" tabindex="0" role="link" aria-label="Lihat detail ${esc(book.title)}">
             <div class="book-cover">
                 <img src="${esc(book.img)}" alt="Cover ${esc(book.title)}" loading="lazy" onerror="this.onerror=null;this.src='perpus-images/no-cover.svg'">
+                <span class="book-cover-badge" title="Bahasa Indonesia">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M2 12h20"></path>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                    ID
+                </span>
+                <button type="button" class="book-fav${fav ? ' active' : ''}" data-fav="${book.id}" aria-pressed="${fav}" aria-label="Tandai ${esc(book.title)} sebagai favorit">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+                    </svg>
+                </button>
             </div>
             <div class="book-content">
-                <h2 class="book-name">${esc(book.title)}</h2>
+                ${ratingHTML(book)}
                 <p class="book-author">${esc(book.author)}</p>
                 ${(book.genreLabels || []).length ? `<div class="book-genres">${book.genreLabels.map(g => `<span class="book-genre">${esc(g)}</span>`).join('')}</div>` : ''}
-                ${ratingHTML(book)}
-                <div class="book-stock ${book.stok > 0 ? 'stock-available' : 'stock-empty'}">
-                    ${book.stok > 0 ? `Tersedia · Stok ${book.stok}` : 'Stok habis'}
-                </div>
-                ${statusHTML(status)}
-                <div class="book-tenor">Maks. pinjam 7 hari</div>
-                <span class="book-detail-hint">Klik kartu untuk detail dan rating</span>
+                <h2 class="book-name">${esc(book.title)}</h2>
                 ${button}
             </div>
         </article>
     `;
 }
+
+function ratingHTML(book) {
+    const nilai = book.rating || 0;
+    const teks = book.rating > 0 ? nilai.toFixed(1).replace('.', ',') : 'N/A';
+    const stok = book.stok > 0 ? `Sisa stok ${esc(book.stok)}` : 'Stok habis';
+    return `<div class="book-rating"><span class="stars">★</span><span>${esc(teks)}</span><span class="sep">•</span><span>${stok}</span></div>`;
+}
+
+
 
 function render() {
     const result = getBooks();
@@ -1011,6 +975,19 @@ document.getElementById('searchInput').addEventListener('input', function() {
 });
 
 grid.addEventListener('click', async function(event) {
+    const favBtn = event.target.closest('[data-fav]');
+    if (favBtn) {
+        const id = Number(favBtn.dataset.fav);
+        favoritIds = favoritIds.includes(id) ? favoritIds.filter(x => x !== id) : favoritIds.concat(id);
+        try {
+            localStorage.setItem('skaju-favorit', JSON.stringify(favoritIds));
+        } catch (error) { /* penyimpanan penuh / mode privat */ }
+        const aktif = favoritIds.includes(id);
+        favBtn.classList.toggle('active', aktif);
+        favBtn.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+        return;
+    }
+
     const pinjam = event.target.closest('[data-pinjam]');
     if (pinjam) {
         const bukuID = pinjam.dataset.pinjam;

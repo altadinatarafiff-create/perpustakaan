@@ -8,3 +8,6 @@ vendor/
 # File sistem Windows
 Thumbs.db
 .DS_Store
+
+# Snapshot lokal skill undo (backup internal, jangan di-commit)
+.undo-snapshots/
