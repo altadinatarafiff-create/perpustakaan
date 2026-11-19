@@ -2,6 +2,7 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/helper_notif.php';
+require_once __DIR__ . '/helper_telepon.php';
 
 /* ==================================================
    CEK LOGIN ADMIN
@@ -16,6 +17,10 @@ if (
     header("Location: login.php");
     exit;
 }
+
+// Halaman ini memuat nomor telepon siswa: jangan simpan di cache browser.
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
 
 /* ==================================================
    PROSES AKSI: ACC / STATUS / HAPUS AKUN SISWA
@@ -136,6 +141,85 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'siswa
 }
 
 /* ==================================================
+   PROSES AKSI: NOMOR TELEPON SISWA
+   Verifikasi manual oleh admin. Mengubah nomor otomatis
+   mencabut status verifikasi agar tidak dipakai nomor lain.
+================================================== */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'telepon') {
+    $userIDTelp = (int)($_POST['user_id'] ?? 0);
+    $subAksiTelp = $_POST['subaksi'] ?? '';
+    $teleponBaru = trim((string)($_POST['telepon_baru'] ?? ''));
+
+    $filterStatus = $_POST['filter_status'] ?? 'semua';
+    $filterQ = trim($_POST['filter_q'] ?? '');
+
+    $hasil = 'telepon_gagal';
+
+    if ($userIDTelp > 0 && in_array($subAksiTelp, ['verifikasi', 'batal', 'simpan'], true)) {
+        $stmtCek = $conn->prepare("SELECT UserID, telepon FROM user WHERE UserID = ? AND LOWER(role) = 'siswa' LIMIT 1");
+        if ($stmtCek) {
+            $stmtCek->bind_param("i", $userIDTelp);
+            $stmtCek->execute();
+            $dataTelp = $stmtCek->get_result()->fetch_assoc();
+            $stmtCek->close();
+
+            if ($dataTelp) {
+                if ($subAksiTelp === 'simpan') {
+                    $teleponSimpan = normalisasiTelepon($teleponBaru);
+
+                    if (!teleponValid($teleponBaru)) {
+                        $hasil = 'telepon_invalid';
+                    } else {
+                        $stmtU = $conn->prepare("UPDATE user SET telepon = ?, telepon_terverifikasi = 0, telepon_diverifikasi_at = NULL, telepon_diverifikasi_oleh = NULL WHERE UserID = ?");
+                        if ($stmtU) {
+                            $stmtU->bind_param("si", $teleponSimpan, $userIDTelp);
+                            if ($stmtU->execute()) {
+                                $hasil = 'telepon_tersimpan';
+                            }
+                            $stmtU->close();
+                        }
+                    }
+                } elseif ($subAksiTelp === 'verifikasi') {
+                    $teleponAda = trim((string)($dataTelp['telepon'] ?? ''));
+
+                    if ($teleponAda === '' || !teleponValid($teleponAda)) {
+                        $hasil = 'telepon_kosong';
+                    } else {
+                        $adminID = (int)($_SESSION['UserID'] ?? 0);
+                        $stmtU = $conn->prepare("UPDATE user SET telepon_terverifikasi = 1, telepon_diverifikasi_at = NOW(), telepon_diverifikasi_oleh = ? WHERE UserID = ?");
+                        if ($stmtU) {
+                            $stmtU->bind_param("ii", $adminID, $userIDTelp);
+                            if ($stmtU->execute()) {
+                                $hasil = 'telepon_terverifikasi';
+                                kirimNotifSiswa($conn, $userIDTelp, 'Nomor Telepon Terverifikasi', 'Nomor telepon kamu sudah dikonfirmasi pustakawan. Sekarang kamu bisa mengajukan peminjaman buku.', 'sukses', '/perpustakaan/katalog.php');
+                            }
+                            $stmtU->close();
+                        }
+                    }
+                } else {
+                    $stmtU = $conn->prepare("UPDATE user SET telepon_terverifikasi = 0, telepon_diverifikasi_at = NULL, telepon_diverifikasi_oleh = NULL WHERE UserID = ?");
+                    if ($stmtU) {
+                        $stmtU->bind_param("i", $userIDTelp);
+                        if ($stmtU->execute()) {
+                            $hasil = 'telepon_batal';
+                        }
+                        $stmtU->close();
+                    }
+                }
+            }
+        }
+    }
+
+    $paramsRedir = [];
+    if ($filterStatus !== 'semua' && $filterStatus !== '') $paramsRedir['status'] = $filterStatus;
+    if ($filterQ !== '') $paramsRedir['q'] = $filterQ;
+    $paramsRedir['hasil'] = $hasil;
+
+    header("Location: admin-pengguna.php?" . http_build_query($paramsRedir));
+    exit;
+}
+
+/* ==================================================
    PROSES AKSI: ATUR POIN SISWA
    Memakai helper agar user.poin dan log_poin selalu sinkron.
 ================================================== */
@@ -207,7 +291,7 @@ if ($cariQ !== '') {
     $types .= 'ssss';
 }
 
-$sqlSiswa = "SELECT u.UserID, u.nama, u.nis, u.email, u.kelas, u.status, u.poin, u.foto,
+$sqlSiswa = "SELECT u.UserID, u.nama, u.nis, u.email, u.telepon, u.telepon_terverifikasi, u.kelas, u.status, u.poin, u.foto,
     (SELECT COUNT(*) FROM peminjaman p WHERE p.UserID = u.UserID AND p.status_peminjaman = 'dipinjam') AS dipinjam,
     (SELECT COUNT(*) FROM peminjaman p WHERE p.UserID = u.UserID) AS total_pinjam,
     (SELECT COUNT(*) FROM kunjungan k WHERE k.UserID = u.UserID) AS total_kunjungan
@@ -247,6 +331,12 @@ $sedangPinjam = 0;
 $resPinjam = $conn->query("SELECT COUNT(*) AS c FROM peminjaman p JOIN user u ON p.UserID = u.UserID WHERE LOWER(u.role) = 'siswa' AND p.status_peminjaman = 'dipinjam'");
 if ($resPinjam) {
     $sedangPinjam = (int)$resPinjam->fetch_assoc()['c'];
+}
+
+$belumVerifikasiTelp = 0;
+$resVerif = $conn->query("SELECT COUNT(*) AS c FROM user WHERE LOWER(role) = 'siswa' AND (telepon = '' OR telepon_terverifikasi = 0)");
+if ($resVerif) {
+    $belumVerifikasiTelp = (int)$resVerif->fetch_assoc()['c'];
 }
 
 $labelStatus = [
@@ -656,12 +746,30 @@ $hasilAksi = $_GET['hasil'] ?? '';
             <div class="alert-box error">Poin gagal diperbarui. Pastikan siswa valid, perubahan bukan 0, dan keterangan diisi.</div>
         <?php elseif ($hasilAksi === 'hapus_riwayat'): ?>
             <div class="alert-box error">Akun tidak dihapus karena siswa ini masih punya riwayat peminjaman atau kunjungan.</div>
+        <?php elseif ($hasilAksi === 'telepon_terverifikasi'): ?>
+            <div class="alert-box sukses">Nomor telepon siswa ditandai terverifikasi. Siswa sekarang boleh mengajukan peminjaman.</div>
+        <?php elseif ($hasilAksi === 'telepon_tersimpan'): ?>
+            <div class="alert-box info">Nomor telepon disimpan. Status verifikasi direset, jadi hubungi siswa lalu verifikasi ulang.</div>
+        <?php elseif ($hasilAksi === 'telepon_batal'): ?>
+            <div class="alert-box peringatan">Verifikasi nomor telepon dicabut. Siswa belum bisa mengajukan peminjaman sampai diverifikasi lagi.</div>
+        <?php elseif ($hasilAksi === 'telepon_invalid'): ?>
+            <div class="alert-box error">Nomor telepon tidak valid. Gunakan format 08..., 62..., atau +62....</div>
+        <?php elseif ($hasilAksi === 'telepon_kosong'): ?>
+            <div class="alert-box error">Nomor telepon masih kosong atau tidak valid. Isi nomornya dulu sebelum verifikasi.</div>
+        <?php elseif ($hasilAksi === 'telepon_gagal'): ?>
+            <div class="alert-box error">Aksi nomor telepon gagal. Data siswa tidak ditemukan atau aksi tidak dikenal.</div>
         <?php elseif ($hasilAksi === 'gagal'): ?>
             <div class="alert-box error">Aksi gagal diproses. Data siswa tidak ditemukan atau statusnya sudah sesuai.</div>
         <?php endif; ?>
 
         <?php if ($statSiswa['pending'] > 0): ?>
             <div class="alert-box peringatan">Ada <?= $statSiswa['pending']; ?> pendaftar yang menunggu persetujuan (ACC). Pilih tab Menunggu ACC lalu tekan Setujui atau Tolak.</div>
+        <?php endif; ?>
+
+        <?php if ($belumVerifikasiTelp > 0): ?>
+            <div class="alert-box peringatan">
+                <?= $belumVerifikasiTelp; ?> siswa belum punya nomor telepon terverifikasi. Mereka belum bisa mengajukan peminjaman sampai nomornya dikonfirmasi lewat WhatsApp atau telepon.
+            </div>
         <?php endif; ?>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 24px;">
@@ -726,6 +834,10 @@ $hasilAksi = $_GET['hasil'] ?? '';
                 </form>
             </div>
 
+            <p style="margin: 0 0 10px; font-size: 11px; color: var(--muted);">
+                Nomor telepon hanya terlihat oleh admin. Siswa lain tidak bisa melihatnya.
+            </p>
+
             <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
                 <table class="data">
                     <thead>
@@ -735,6 +847,7 @@ $hasilAksi = $_GET['hasil'] ?? '';
                             <th>NIS</th>
                             <th>Kelas</th>
                             <th>Email</th>
+                            <th>Telepon (admin)</th>
                             <th>Status</th>
                             <th style="text-align: center;">Poin</th>
                             <th style="text-align: center;">Dipinjam</th>
@@ -744,7 +857,7 @@ $hasilAksi = $_GET['hasil'] ?? '';
                     <tbody>
                         <?php if (empty($daftarSiswa)): ?>
                             <tr>
-                                <td colspan="9" style="text-align: center; padding: 28px; color: var(--muted);">
+                                <td colspan="10" style="text-align: center; padding: 28px; color: var(--muted);">
                                     <?php if ($cariQ !== '' || $statusFilter !== 'semua'): ?>
                                         Tidak ada siswa yang cocok dengan filter ini.
                                     <?php else: ?>
@@ -759,6 +872,10 @@ $hasilAksi = $_GET['hasil'] ?? '';
                                 $fotoS = trim((string)($siswa['foto'] ?? ''));
                                 $punyaFotoS = $fotoS !== '' && file_exists(__DIR__ . '/' . $fotoS);
                                 $namaS = (string)$siswa['nama'];
+                                $teleponS = trim((string)($siswa['telepon'] ?? ''));
+                                $terverifikasiS = (int)($siswa['telepon_terverifikasi'] ?? 0) === 1;
+                                $waS = $teleponS !== '' ? preg_replace('/^0/', '62', $teleponS) : '';
+                                $waPesanS = rawurlencode('Halo ' . $namaS . ', ini Pustakawan Skaju. Kami ingin konfirmasi nomor telepon untuk akun perpustakaan. Apakah nomor ini benar milik kamu?');
                                 ?>
                                 <tr>
                                     <td><strong>USR-<?= str_pad((string)$siswa['UserID'], 5, '0', STR_PAD_LEFT); ?></strong></td>
@@ -775,6 +892,45 @@ $hasilAksi = $_GET['hasil'] ?? '';
                                     <td><?= htmlspecialchars((string)$siswa['nis']); ?></td>
                                     <td><?= htmlspecialchars((string)$siswa['kelas']); ?></td>
                                     <td><?= htmlspecialchars((string)$siswa['email']); ?></td>
+                                    <td>
+                                        <?php if ($teleponS !== ''): ?>
+                                            <div style="display: flex; align-items: center; gap: 6px;">
+                                                <a href="tel:<?= htmlspecialchars($teleponS, ENT_QUOTES); ?>" style="color: inherit; text-decoration: none; white-space: nowrap;"><?= htmlspecialchars($teleponS); ?></a>
+                                                <a href="https://wa.me/<?= htmlspecialchars($waS, ENT_QUOTES); ?>?text=<?= htmlspecialchars($waPesanS, ENT_QUOTES); ?>" target="_blank" rel="noopener" title="Chat WhatsApp" aria-label="Chat WhatsApp" style="color: #16a34a; text-decoration: none; display: inline-flex; flex: 0 0 auto;">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                                                </a>
+                                            </div>
+                                        <?php else: ?>
+                                            <span style="color: var(--muted);">-</span>
+                                        <?php endif; ?>
+
+                                        <div style="margin-top: 4px;">
+                                            <?php if ($teleponS === ''): ?>
+                                                <span style="font-size: 10px; font-weight: 700; color: var(--muted);">Nomor kosong</span>
+                                            <?php elseif ($terverifikasiS): ?>
+                                                <span style="font-size: 10px; font-weight: 700; color: #16a34a;">Terverifikasi</span>
+                                            <?php else: ?>
+                                                <span style="font-size: 10px; font-weight: 700; color: #b45309;">Belum verifikasi</span>
+                                            <?php endif; ?>
+                                        </div>
+
+                                        <form action="admin-pengguna.php" method="POST" style="display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 4px;">
+                                            <input type="hidden" name="action" value="telepon">
+                                            <input type="hidden" name="user_id" value="<?= (int)$siswa['UserID']; ?>">
+                                            <input type="hidden" name="filter_status" value="<?= htmlspecialchars($statusFilter); ?>">
+                                            <input type="hidden" name="filter_q" value="<?= htmlspecialchars($cariQ); ?>">
+
+                                            <button type="button" class="btn-aksi btn-netral" style="padding: 2px 7px; font-size: 10px; line-height: 1.3;" onclick="ubahTeleponSiswa(<?= (int)$siswa['UserID']; ?>, <?= htmlspecialchars(json_encode($teleponS, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES); ?>)">
+                                                <?= $teleponS === '' ? 'Isi nomor' : 'Ubah'; ?>
+                                            </button>
+
+                                            <?php if ($teleponS !== '' && !$terverifikasiS): ?>
+                                                <button type="submit" name="subaksi" value="verifikasi" class="btn-aksi btn-setuju" style="padding: 2px 7px; font-size: 10px; line-height: 1.3;" title="Tandai nomor sudah dikonfirmasi lewat telepon atau WhatsApp">Verifikasi</button>
+                                            <?php elseif ($terverifikasiS): ?>
+                                                <button type="submit" name="subaksi" value="batal" class="btn-aksi btn-netral" style="padding: 2px 7px; font-size: 10px; line-height: 1.3;" onclick="return confirm('Cabut verifikasi nomor telepon siswa ini?');">Batal</button>
+                                            <?php endif; ?>
+                                        </form>
+                                    </td>
                                     <td>
                                         <span class="badge-status badge-<?= htmlspecialchars($statusS); ?>">
                                             <?= htmlspecialchars($labelStatus[$statusS] ?? ucfirst($statusS)); ?>
@@ -952,6 +1108,42 @@ $hasilAksi = $_GET['hasil'] ?? '';
                 user_id: userId,
                 perubahan_poin: delta,
                 keterangan_poin: ket.trim(),
+                filter_status: <?= json_encode($statusFilter, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>,
+                filter_q: <?= json_encode($cariQ, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>
+            };
+
+            Object.keys(fields).forEach(function (name) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = name;
+                input.value = fields[name];
+                form.appendChild(input);
+            });
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        function ubahTeleponSiswa(userId, teleponSekarang) {
+            const nomorRaw = prompt('Nomor telepon siswa (format 08..., 62..., atau +62...).\nMengubah nomor akan mereset status verifikasi.', teleponSekarang || '');
+            if (nomorRaw === null) return;
+
+            const nomor = nomorRaw.trim();
+            if (!nomor) {
+                alert('Nomor telepon wajib diisi.');
+                return;
+            }
+
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = 'admin-pengguna.php';
+            form.style.display = 'none';
+
+            const fields = {
+                action: 'telepon',
+                subaksi: 'simpan',
+                user_id: userId,
+                telepon_baru: nomor,
                 filter_status: <?= json_encode($statusFilter, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>,
                 filter_q: <?= json_encode($cariQ, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>
             };

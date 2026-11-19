@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/helper_telepon.php';
 
 /* =========================================
    CEK LOGIN SISWA
@@ -20,6 +21,9 @@ $UserID = (int) ($_SESSION['UserID'] ?? 0);
 $username = $_SESSION['username'] ?? 'Siswa Skaju';
 $siswaNama = $username;
 $activePage = 'peminjaman';
+
+// Status nomor telepon untuk peringatan peminjaman.
+$statusTelp = ambilStatusTelepon($conn, $UserID);
 
 $daftarPeminjaman = [];
 $pesanError = '';
@@ -721,6 +725,16 @@ unset($_SESSION['flash_pengembalian']);
         <?php if ($flashPengembalian): ?>
             <div style="margin-bottom:18px;padding:13px 16px;border-radius:10px;background:<?= !empty($flashPengembalian['berhasil']) ? '#dcfce7' : '#fee2e2' ?>;color:<?= !empty($flashPengembalian['berhasil']) ? '#166534' : '#991b1b' ?>;">
                 <?= e($flashPengembalian['pesan'] ?? ''); ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if (VERIFIKASI_TELEPON_WAJIB && !$statusTelp['terverifikasi']): ?>
+            <div role="alert" style="margin-bottom:18px; padding:14px 16px; border-radius:12px; background:#fef3c7; border:1px solid #fcd34d; color:#92400e; font-size:13px; line-height:1.6;">
+                <strong>Peminjaman belum aktif.</strong>
+                <?= $statusTelp['telepon'] === ''
+                    ? 'Nomor telepon akunmu belum diisi. Hubungi pustakawan untuk melengkapinya.'
+                    : 'Nomor telepon akunmu belum diverifikasi. Hubungi pustakawan untuk konfirmasi.'; ?>
+                Setelah nomor terverifikasi, kamu bisa mengajukan peminjaman buku.
             </div>
         <?php endif; ?>
 
