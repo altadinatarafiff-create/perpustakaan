@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tes Subscribe Push</title>
+<style>
+  body { font-family: sans-serif; padding: 16px; max-width: 480px; margin: auto; }
+  button { padding: 14px 24px; font-size: 16px; background: #0060ae; color: #fff; border: 0; border-radius: 8px; width: 100%; }
+  #log { margin-top: 16px; background: #f4f4f4; border-radius: 8px; padding: 12px; font-family: monospace; font-size: 13px; white-space: pre-wrap; word-break: break-all; }
+  h1 { font-size: 18px; }
+</style>
+</head>
+<body>
+  <h1>Tes Subscribe Push Notification</h1>
+  <p>Tap tombol di bawah. Hasil & error akan tampil di kotak log bawah.</p>
+  <button id="go">Tes Sekarang</button>
+  <div id="log">Menunggu...</div>
+
+<script>
+const log = (msg) => {
+  const el = document.getElementById('log');
+  el.textContent += '\n> ' + msg;
+  console.log(msg);
+};
+document.getElementById('log').textContent = 'Origin: ' + location.origin;
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  const output = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) output[i] = raw.charCodeAt(i);
+  return output;
+}
+
+const VAPID_PUBLIC_KEY = "BJwL5Y2S6aZCHnsqiH18QDl_K53NlsAsoIV_BeA8F5C71SB2WUKtKSW16ShOyVkBQvRacm3ZrDXfZNifr5ve7dQ";
+
+document.getElementById('go').addEventListener('click', async () => {
+  try {
+    log('1. PushManager: ' + ('PushManager' in window) + ' | serviceWorker: ' + ('serviceWorker' in navigator));
+
+    log('2. Daftar service worker /perpustakaan/sw.js ...');
+    const reg = await navigator.serviceWorker.register('/perpustakaan/sw.js', { scope: '/perpustakaan/' });
+    log('   OK, scope: ' + reg.scope);
+
+    log('3. Minta izin notifikasi...');
+    const perm = await Notification.requestPermission();
+    log('   Hasil izin: ' + perm);
+    if (perm !== 'granted') { log('STOP: izin tidak diberikan'); return; }
+
+    log('4. Subscribe push...');
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) });
+    log('   OK, endpoint: ' + sub.endpoint.slice(0, 60) + '...');
+
+    log('5. Kirim ke save-subscription.php ...');
+    const res = await fetch('/perpustakaan/save-subscription.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(sub)
+    });
+    const result = await res.json();
+    log('   Respons server: ' + JSON.stringify(result));
+    log(result.success ? 'SELESAI ✅ subscription tersimpan!' : 'GAGAL di server ❌');
+  } catch (err) {
+    log('ERROR ❌: ' + err.name + ' - ' + err.message);
+  }
+});
+</script>
+</body>
+</html>
