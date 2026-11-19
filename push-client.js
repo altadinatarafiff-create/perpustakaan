@@ -62,9 +62,26 @@ async function initPush() {
   }
 }
 
-// Jalankan setelah DOM siap
+// Jalankan setelah DOM siap.
+// NOTE: Chrome Android hanya menampilkan popup izin notifikasi jika ada
+// interaksi pengguna (klik/tap). Jadi jika izin belum 'granted', tunggu
+// tap/klik pertama sebelum meminta izin + subscribe.
+function startPush() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    const kick = () => {
+      document.removeEventListener('click', kick);
+      document.removeEventListener('touchstart', kick);
+      initPush();
+    };
+    document.addEventListener('click', kick, { once: true });
+    document.addEventListener('touchstart', kick, { once: true });
+  } else {
+    initPush();
+  }
+}
+
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initPush);
+  document.addEventListener('DOMContentLoaded', startPush);
 } else {
-  initPush();
+  startPush();
 }
