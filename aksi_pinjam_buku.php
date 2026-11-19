@@ -3,6 +3,7 @@ session_start();
 
 require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/helper_notif.php';
+require_once __DIR__ . '/helper_telepon.php';
 global $conn;
 header('Content-Type: application/json; charset=utf-8');
 
@@ -41,6 +42,18 @@ if ($bukuID <= 0) {
 
 if (!isset($conn) || !($conn instanceof mysqli)) {
     jsonResponse(false, 'conn database tidak tersedia.');
+}
+
+// Gerbang utama: nomor telepon harus sudah dikonfirmasi admin.
+$statusTelp = ambilStatusTelepon($conn, $userID);
+$alasanTelp = alasanTidakBolehPinjam($statusTelp);
+
+if ($alasanTelp !== null) {
+    jsonResponse(
+        false,
+        $alasanTelp,
+        ['butuh_verifikasi' => true]
+    );
 }
 
 try {

@@ -2,6 +2,7 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/helper_notif.php';
+require_once __DIR__ . '/helper_telepon.php';
 
 // Cek Login Siswa
 $role = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
@@ -18,6 +19,9 @@ if (
 $UserID = (int) ($_SESSION['UserID'] ?? 0);
 $username = $_SESSION['username'] ?? 'Siswa Skaju';
 $hurufProfil = strtoupper(substr($username, 0, 1));
+
+// Status nomor telepon untuk peringatan peminjaman.
+$statusTelp = ambilStatusTelepon($conn, $UserID);
 
 // Ambil Poin dan Peringkat Akurat lewat Helper
 $dataRank = ambilPeringkatDanPoinSiswa($conn, $UserID);
@@ -389,6 +393,16 @@ if ($stmtLog) {
                 <span><?= date('d M Y'); ?></span>
             </div>
         </div>
+
+        <?php if (VERIFIKASI_TELEPON_WAJIB && !$statusTelp['terverifikasi']): ?>
+            <div role="alert" style="margin-bottom:20px; padding:14px 16px; border-radius:12px; background:#fef3c7; border:1px solid #fcd34d; color:#92400e; font-size:13px; line-height:1.6;">
+                <strong>Peminjaman belum aktif.</strong>
+                <?= $statusTelp['telepon'] === ''
+                    ? 'Nomor telepon akunmu belum diisi. Hubungi pustakawan untuk melengkapinya.'
+                    : 'Nomor telepon akunmu belum diverifikasi. Hubungi pustakawan untuk konfirmasi.'; ?>
+                Setelah nomor terverifikasi, kamu bisa mengajukan peminjaman buku.
+            </div>
+        <?php endif; ?>
 
         <!-- Banner Sapaan -->
         <section class="student-welcome">

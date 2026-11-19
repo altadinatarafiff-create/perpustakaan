@@ -11,14 +11,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $nama = trim($_POST["nama_lengkap"] ?? "");
     $nis = trim($_POST["nis"] ?? "");
     $email = trim($_POST["email"] ?? "");
+    $telepon = trim($_POST["telepon"] ?? "");
     $kelas = trim($_POST["kelas"] ?? "");
     $jurusan = trim($_POST["pilih_kelas"] ?? "");
     $password = $_POST["password"] ?? "";
+
+    // Simpan nomor dalam format 08... agar seragam di halaman admin.
+    $teleponBersih = preg_replace('/[^0-9+]/', '', $telepon);
+    if (strpos($teleponBersih, '+62') === 0) {
+        $teleponSimpan = '0' . substr($teleponBersih, 3);
+    } elseif (strpos($teleponBersih, '62') === 0) {
+        $teleponSimpan = '0' . substr($teleponBersih, 2);
+    } else {
+        $teleponSimpan = $teleponBersih;
+    }
 
     if (
         empty($nama) ||
         empty($nis) ||
         empty($email) ||
+        empty($telepon) ||
         empty($kelas) ||
         empty($jurusan) ||
         empty($password)
@@ -30,6 +42,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
         $pesan = "Format email tidak valid.";
+        $tipe_pesan = "error";
+
+    } elseif (!preg_match('/^(?:\+62|62|0)8[0-9]{7,12}$/', $teleponBersih)) {
+
+        $pesan = "Nomor telepon tidak valid. Contoh: 0812 3456 7890.";
         $tipe_pesan = "error";
 
     } elseif (strlen($password) < 6) {
@@ -64,16 +81,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $kelas_lengkap = $kelas . " - " . $jurusan;
 
             $sql = "INSERT INTO user
-                (nama, nis, email, password, role, kelas, status)
-                VALUES (?, ?, ?, ?, ?, ?, ?)";
+                (nama, nis, email, telepon, password, role, kelas, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
             $stmt = $conn->prepare($sql);
 
             $stmt->bind_param(
-                "sssssss",
+                "ssssssss",
                 $nama,
                 $nis,
                 $email,
+                $teleponSimpan,
                 $password_hash,
                 $role,
                 $kelas_lengkap,
@@ -1507,6 +1525,30 @@ require __DIR__ . '/navbar-guest.php';
         value="<?php echo htmlspecialchars($_POST["email"] ?? ""); ?>"
         required
     >
+
+</div>
+
+
+<div class="field">
+
+    <label>No. Telepon</label>
+
+    <input
+        type="tel"
+        name="telepon"
+        placeholder="Contoh: 0812 3456 7890"
+        value="<?php echo htmlspecialchars($_POST["telepon"] ?? ""); ?>"
+        inputmode="tel"
+        autocomplete="off"
+        maxlength="20"
+        required
+    >
+
+    <div class="password-info">
+
+        Hanya admin perpustakaan yang bisa melihat nomor ini. Nomor dikonfirmasi pustakawan sebelum kamu bisa meminjam buku.
+
+    </div>
 
 </div>
 
