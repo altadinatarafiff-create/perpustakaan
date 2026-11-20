@@ -919,11 +919,11 @@ function renderRails() {
                 </div>
                 <div class="rail-track">
                     ${items.length ? items.map(b => `
-                        <div class="rail-item">
+                        <a class="rail-item" href="detail-buku.php?id=${encodeURIComponent(b.id)}" title="Lihat detail ${esc(b.title)}">
                             <img src="${esc(b.img)}" alt="Cover buku ${esc(b.title)}" loading="lazy" onerror="this.onerror=null;this.src='perpus-images/no-cover.svg'">
                             <p class="rail-item-title">${esc(b.title)}</p>
                             <p class="rail-item-status">${b.stok > 0 ? 'Tersedia' : 'Stok habis'}</p>
-                        </div>
+                        </a>
                     `).join('') : ''}
                 </div>
             </div>

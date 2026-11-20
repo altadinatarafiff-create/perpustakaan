@@ -1511,6 +1511,13 @@ img {
     transition: all .2s ease;
 }
 
+/* Kartu rak berupa <a>: hilangkan garis bawah & warisi warna teks */
+a.rail-item {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
 .rail-item:hover {
     border-color: var(--blue-600);
 }

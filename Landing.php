@@ -166,11 +166,11 @@
                     </div>
                 </div>
 
-                <div class="flex flex-wrap gap-2 mb-6 text-sm">
-                    <button onclick="filterCategory('all')" class="px-4 py-1.5 rounded-full border border-navy bg-navy text-white font-medium transition-colors">Semua</button>
-                    <button onclick="filterCategory('fiksi')" class="px-4 py-1.5 rounded-full border border-line dark:border-darkborder bg-cream dark:bg-darkcard text-muted dark:text-darkmuted hover:border-navy font-medium transition-colors">Fiksi & Fantasi</button>
-                    <button onclick="filterCategory('klasik')" class="px-4 py-1.5 rounded-full border border-line dark:border-darkborder bg-cream dark:bg-darkcard text-muted dark:text-darkmuted hover:border-navy font-medium transition-colors">Klasik</button>
-                    <button onclick="filterCategory('remaja')" class="px-4 py-1.5 rounded-full border border-line dark:border-darkborder bg-cream dark:bg-darkcard text-muted dark:text-darkmuted hover:border-navy font-medium transition-colors">Anak & Remaja</button>
+                <div id="filterBar" class="flex flex-wrap gap-2 mb-6 text-sm">
+                    <button type="button" data-filter="all" onclick="filterCategory('all')" class="filter-chip px-4 py-1.5 rounded-full border border-navy bg-navy text-white font-medium transition-colors">Semua</button>
+                    <button type="button" data-filter="fiksi" onclick="filterCategory('fiksi')" class="filter-chip px-4 py-1.5 rounded-full border border-line dark:border-darkborder bg-cream dark:bg-darkcard text-muted dark:text-darkmuted hover:border-navy font-medium transition-colors">Fiksi & Fantasi</button>
+                    <button type="button" data-filter="klasik" onclick="filterCategory('klasik')" class="filter-chip px-4 py-1.5 rounded-full border border-line dark:border-darkborder bg-cream dark:bg-darkcard text-muted dark:text-darkmuted hover:border-navy font-medium transition-colors">Klasik</button>
+                    <button type="button" data-filter="remaja" onclick="filterCategory('remaja')" class="filter-chip px-4 py-1.5 rounded-full border border-line dark:border-darkborder bg-cream dark:bg-darkcard text-muted dark:text-darkmuted hover:border-navy font-medium transition-colors">Anak & Remaja</button>
                 </div>
 
                 <div id="bookGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
@@ -444,6 +444,21 @@
                     books[i].style.display = "none";
                 }
             }
+
+            // Perbarui tampilan tombol filter agar yang aktif terlihat jelas
+            const tombolFilter = document.querySelectorAll('#filterBar .filter-chip');
+            tombolFilter.forEach(function (tombol) {
+                const aktif = tombol.getAttribute('data-filter') === category;
+                tombol.classList.toggle('bg-navy', aktif);
+                tombol.classList.toggle('border-navy', aktif);
+                tombol.classList.toggle('text-white', aktif);
+                tombol.classList.toggle('bg-cream', !aktif);
+                tombol.classList.toggle('dark:bg-darkcard', !aktif);
+                tombol.classList.toggle('border-line', !aktif);
+                tombol.classList.toggle('dark:border-darkborder', !aktif);
+                tombol.classList.toggle('text-muted', !aktif);
+                tombol.classList.toggle('dark:text-darkmuted', !aktif);
+            });
         }
 
         function openBookModal(title, category, author, status, imgSrc) {
