@@ -42,11 +42,50 @@ $tahun = (int)($_GET['tahun'] ?? date('Y'));
 if ($bulan < 1 || $bulan > 12) $bulan = (int)date('n');
 if ($tahun < 2020 || $tahun > 2035) $tahun = (int)date('Y');
 $today = date('Y-m-d');
+
+// Tab Harian mengikuti data terbaru: bila hari ini belum ada aktivitas
+// (pinjam, kunjungan, kembali), pakai tanggal terakhir yang ada datanya.
+$tanggalHarian = trim((string)($_GET['tanggal'] ?? ''));
+if ($tanggalHarian !== '') {
+    $cekTanggal = DateTime::createFromFormat('Y-m-d', $tanggalHarian);
+    if (!$cekTanggal || $cekTanggal->format('Y-m-d') !== $tanggalHarian || $tanggalHarian > $today) {
+        $tanggalHarian = '';
+    }
+}
+$refHari = $today;
+if ($tab === 'harian') {
+    if ($tanggalHarian !== '') {
+        $refHari = $tanggalHarian;
+    } else {
+        $stmt = $conn->prepare("SELECT MAX(tgl) tgl FROM (
+            SELECT MAX(tgl_pinjam) tgl FROM peminjaman WHERE tgl_pinjam <= ?
+            UNION ALL SELECT MAX(tgl_rencana) FROM kunjungan WHERE tgl_rencana <= ?
+            UNION ALL SELECT MAX(tgl_kembali) FROM peminjaman WHERE tgl_kembali <= ?
+        ) tgl_aktivitas");
+        $stmt->bind_param('sss', $today, $today, $today);
+        $stmt->execute();
+        $r = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if (!empty($r['tgl'])) $refHari = $r['tgl'];
+    }
+}
 $awal = sprintf('%04d-%02d-01', $tahun, $bulan);
 $akhir = date('Y-m-t', strtotime($awal));
+$harianHariIni = $refHari === $today;
+$labelHarian = date('d M Y', strtotime($refHari));
 $labelPeriode = $tab === 'harian'
-    ? date('d M Y')
+    ? $labelHarian
     : $namaBulan[$bulan] . ' ' . $tahun;
+$labelPinjamKartu = $tab === 'harian'
+    ? ($harianHariIni ? 'Pinjam hari ini' : 'Pinjam ' . $labelHarian)
+    : 'Pinjam periode ini';
+$labelKunjungKartu = $tab === 'harian'
+    ? ($harianHariIni ? 'Kunjungan hari ini' : 'Kunjungan ' . $labelHarian)
+    : 'Kunjungan periode ini';
+$labelKembaliKartu = $tab === 'harian'
+    ? ($harianHariIni ? 'Kembali hari ini' : 'Kembali ' . $labelHarian)
+    : 'Kembali periode ini';
+$harianFallback = ($tab === 'harian' && $tanggalHarian === '' && $refHari !== $today);
 
 function lap_count($conn, $sql, $types = '', $params = []) {
     $stmt = $conn->prepare($sql);
@@ -60,12 +99,12 @@ function lap_count($conn, $sql, $types = '', $params = []) {
 
 if ($tab === 'harian') {
     $jmlDipinjamBerjalan = lap_count($conn, "SELECT COUNT(*) c FROM peminjaman WHERE status_peminjaman='dipinjam'");
-    $jmlPinjamHari = lap_count($conn, "SELECT COUNT(*) c FROM peminjaman WHERE tgl_pinjam=?", 's', [$today]);
-    $jmlAdminTrx = lap_count($conn, "SELECT COUNT(*) c FROM peminjaman p JOIN user u ON p.UserID=u.UserID WHERE p.tgl_pinjam=? AND u.role='admin'", 's', [$today]);
-    $jmlKunjungHari = lap_count($conn, "SELECT COUNT(*) c FROM kunjungan WHERE tgl_rencana=?", 's', [$today]);
-    $jmlKunjungSetujuHari = lap_count($conn, "SELECT COUNT(*) c FROM kunjungan WHERE tgl_rencana=? AND status='Disetujui'", 's', [$today]);
+    $jmlPinjamHari = lap_count($conn, "SELECT COUNT(*) c FROM peminjaman WHERE tgl_pinjam=?", 's', [$refHari]);
+    $jmlAdminTrx = lap_count($conn, "SELECT COUNT(*) c FROM peminjaman p JOIN user u ON p.UserID=u.UserID WHERE p.tgl_pinjam=? AND u.role='admin'", 's', [$refHari]);
+    $jmlKunjungHari = lap_count($conn, "SELECT COUNT(*) c FROM kunjungan WHERE tgl_rencana=?", 's', [$refHari]);
+    $jmlKunjungSetujuHari = lap_count($conn, "SELECT COUNT(*) c FROM kunjungan WHERE tgl_rencana=? AND status='Disetujui'", 's', [$refHari]);
     $jmlTerlambat = lap_count($conn, "SELECT COUNT(*) c FROM peminjaman WHERE status_peminjaman='dipinjam' AND tgl_jatuh_tempo < ?", 's', [$today]);
-    $jmlKembaliHari = lap_count($conn, "SELECT COUNT(*) c FROM peminjaman WHERE status_peminjaman='kembali' AND tgl_kembali=?", 's', [$today]);
+    $jmlKembaliHari = lap_count($conn, "SELECT COUNT(*) c FROM peminjaman WHERE status_peminjaman='kembali' AND tgl_kembali=?", 's', [$refHari]);
 } else {
     $jmlDipinjamBerjalan = lap_count($conn, "SELECT COUNT(*) c FROM peminjaman WHERE status_peminjaman='dipinjam'");
     $jmlPinjamHari = lap_count($conn, "SELECT COUNT(*) c FROM peminjaman WHERE tgl_pinjam BETWEEN ? AND ?", 'ss', [$awal, $akhir]);
@@ -80,7 +119,7 @@ if ($tab === 'harian') {
 $kelasRows = [];
 if ($tab === 'harian') {
     $stmt = $conn->prepare("SELECT u.kelas FROM peminjaman p JOIN user u ON p.UserID=u.UserID WHERE p.tgl_pinjam=? AND u.role='siswa'");
-    $stmt->bind_param('s', $today);
+    $stmt->bind_param('s', $refHari);
 } else {
     $stmt = $conn->prepare("SELECT u.kelas FROM peminjaman p JOIN user u ON p.UserID=u.UserID WHERE p.tgl_pinjam BETWEEN ? AND ? AND u.role='siswa'");
     $stmt->bind_param('ss', $awal, $akhir);
@@ -108,7 +147,7 @@ $totalBasis = count($kelasRows) > 0 ? count($kelasRows) : 1;
 $bukuFav = [];
 if ($tab === 'harian') {
     $stmt = $conn->prepare("SELECT b.judul, b.penulis, COUNT(*) c FROM peminjaman p JOIN buku b ON p.BukuID=b.BukuID WHERE p.tgl_pinjam=? GROUP BY p.BukuID, b.judul, b.penulis ORDER BY c DESC LIMIT 10");
-    $stmt->bind_param('s', $today);
+    $stmt->bind_param('s', $refHari);
 } else {
     $stmt = $conn->prepare("SELECT b.judul, b.penulis, COUNT(*) c FROM peminjaman p JOIN buku b ON p.BukuID=b.BukuID WHERE p.tgl_pinjam BETWEEN ? AND ? GROUP BY p.BukuID, b.judul, b.penulis ORDER BY c DESC LIMIT 10");
     $stmt->bind_param('ss', $awal, $akhir);
@@ -122,7 +161,7 @@ $stmt->close();
 $kunPerlu = [];
 if ($tab === 'harian') {
     $stmt = $conn->prepare("SELECT keperluan, COUNT(*) c FROM kunjungan WHERE tgl_rencana=? GROUP BY keperluan ORDER BY c DESC LIMIT 10");
-    $stmt->bind_param('s', $today);
+    $stmt->bind_param('s', $refHari);
 } else {
     $stmt = $conn->prepare("SELECT keperluan, COUNT(*) c FROM kunjungan WHERE tgl_rencana BETWEEN ? AND ? GROUP BY keperluan ORDER BY c DESC LIMIT 10");
     $stmt->bind_param('ss', $awal, $akhir);
@@ -136,8 +175,8 @@ $stmt->close();
 $tepatWaktu = 0;
 $telatKembali = 0;
 if ($tab === 'harian') {
-    $tepatWaktu = lap_count($conn, "SELECT COUNT(*) c FROM peminjaman WHERE status_peminjaman='kembali' AND tgl_kembali=? AND tgl_kembali <= tgl_jatuh_tempo", 's', [$today]);
-    $telatKembali = lap_count($conn, "SELECT COUNT(*) c FROM peminjaman WHERE status_peminjaman='kembali' AND tgl_kembali=? AND tgl_kembali > tgl_jatuh_tempo", 's', [$today]);
+    $tepatWaktu = lap_count($conn, "SELECT COUNT(*) c FROM peminjaman WHERE status_peminjaman='kembali' AND tgl_kembali=? AND tgl_kembali <= tgl_jatuh_tempo", 's', [$refHari]);
+    $telatKembali = lap_count($conn, "SELECT COUNT(*) c FROM peminjaman WHERE status_peminjaman='kembali' AND tgl_kembali=? AND tgl_kembali > tgl_jatuh_tempo", 's', [$refHari]);
 } else {
     $tepatWaktu = lap_count($conn, "SELECT COUNT(*) c FROM peminjaman WHERE status_peminjaman='kembali' AND tgl_kembali BETWEEN ? AND ? AND tgl_kembali <= tgl_jatuh_tempo", 'ss', [$awal, $akhir]);
     $telatKembali = lap_count($conn, "SELECT COUNT(*) c FROM peminjaman WHERE status_peminjaman='kembali' AND tgl_kembali BETWEEN ? AND ? AND tgl_kembali > tgl_jatuh_tempo", 'ss', [$awal, $akhir]);
@@ -164,7 +203,7 @@ $rankJarang = array_slice($rankJarang, 0, 5, true);
 
 // Export CSV
 if (($_GET['export'] ?? '') === 'csv') {
-    $fname = $tab === 'harian' ? 'laporan-harian-' . $today . '.csv' : 'laporan-bulanan-' . $tahun . '-' . str_pad((string)$bulan, 2, '0', STR_PAD_LEFT) . '.csv';
+    $fname = $tab === 'harian' ? 'laporan-harian-' . $refHari . '.csv' : 'laporan-bulanan-' . $tahun . '-' . str_pad((string)$bulan, 2, '0', STR_PAD_LEFT) . '.csv';
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="' . $fname . '"');
     $out = fopen('php://output', 'w');
@@ -174,9 +213,9 @@ if (($_GET['export'] ?? '') === 'csv') {
     fputcsv($out, ['Dicetak', date('d M Y H:i'), 'oleh', $username]);
     fputcsv($out, []);
 
-    $labelPinjam = $tab === 'harian' ? 'Pinjam hari ini' : 'Pinjam periode ini';
-    $labelKunjung = $tab === 'harian' ? 'Kunjungan hari ini' : 'Kunjungan periode ini';
-    $labelKembali = $tab === 'harian' ? 'Kembali hari ini' : 'Kembali periode ini';
+    $labelPinjam = $labelPinjamKartu;
+    $labelKunjung = $labelKunjungKartu;
+    $labelKembali = $labelKembaliKartu;
 
     $rowsRingkasan = [
         ['Sedang dipinjam (berjalan)', $jmlDipinjamBerjalan],
@@ -257,7 +296,7 @@ if (($_GET['export'] ?? '') === 'csv') {
     exit;
 }
 
-$csvUrl = 'laporan-admin.php?tab=' . $tab . '&bulan=' . $bulan . '&tahun=' . $tahun . '&export=csv';
+$csvUrl = 'laporan-admin.php?tab=' . $tab . '&bulan=' . $bulan . '&tahun=' . $tahun . ($tab === 'harian' ? '&tanggal=' . $refHari : '') . '&export=csv';
 $topJurusan = empty($rankJurusan) ? '-' : array_key_first($rankJurusan) . ' (' . reset($rankJurusan) . 'x)';
 $topKelas = empty($rankKelas) ? '-' : array_key_first($rankKelas) . ' (' . reset($rankKelas) . 'x)';
 $topBuku = empty($bukuFav) ? '-' : $bukuFav[0]['judul'] . ' (' . $bukuFav[0]['c'] . 'x)';
@@ -304,6 +343,7 @@ table.data td { border-bottom:1px solid var(--line); color:var(--ink) !important
 .btn-primary { min-height:44px; padding:10px 18px; border-radius:10px; border:none; background:#2563eb; color:#fff; font-weight:700; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
 .btn-ghost { min-height:44px; padding:10px 18px; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--ink); font-weight:600; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
 .filter-input { min-height:44px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14px; background:transparent; color:var(--ink); }
+.dark .filter-input { color-scheme: dark; }
 .rank-bar { height:8px; border-radius:99px; background:rgba(37,99,235,.12); overflow:hidden; min-width:80px; }
 .rank-bar > span { display:block; height:100%; background:#2563eb; border-radius:99px; }
 .dark .rank-bar > span { background:#38bdf8; }
@@ -319,6 +359,81 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     main.container { padding:0 !important; }
 }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { transition:none !important; } }
+
+/* ---- Kerapian halaman laporan (tema tetap: night/cream/gold/blue) ---- */
+main.lap-main { flex: 1; padding: 32px 0 56px; }
+.lap-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+.lap-title { font-family: var(--font-display); font-size: 26px; font-weight: 800; line-height: 1.15; }
+.lap-sub { color: var(--muted); font-size: 13px; line-height: 1.6; margin-top: 5px; }
+.lap-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.lap-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-bg); }
+.lap-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.lap-filter { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.lap-filter label { display: block; margin-bottom: 5px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.lap-filter .filter-input { min-height: 44px; padding: 8px 10px; font-size: 13px; }
+.lap-note { border: 1px solid rgba(37,99,235,.25); border-left: 3px solid #2563eb; border-radius: 12px; background: rgba(37,99,235,.06); padding: 11px 14px; margin-bottom: 16px; font-size: 13px; line-height: 1.55; }
+.lap-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.lap-stat { display: flex; flex-direction: column; min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-bg); }
+.lap-label { font-size: 11px; font-weight: 700; line-height: 1.35; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.lap-value { margin-top: 12px; font-family: var(--font-display); font-size: 32px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.lap-value--sm { margin-top: 10px; font-family: var(--font-body); font-size: 17px; font-weight: 800; line-height: 1.3; }
+.lap-note-sm { margin-top: 7px; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.lap-stat--alert { position: relative; overflow: hidden; }
+.lap-stat--alert::before { content: ""; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: #b91c1c; }
+.lap-stat--alert .lap-value { color: #b91c1c; }
+.dark .lap-stat--alert .lap-value { color: #f87171; }
+.lap-card { min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-bg); }
+.lap-card--block { margin-bottom: 20px; }
+.lap-card-title { font-family: var(--font-display); font-size: 17px; font-weight: 700; line-height: 1.3; margin-bottom: 5px; }
+.lap-card-desc { margin-bottom: 14px; font-size: 12px; line-height: 1.55; color: var(--muted); }
+.lap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.lap-grid--start { align-items: start; }
+.lap-table-wrap { overflow-x: auto; width: 100%; max-width: 100%; border: 1px solid var(--line); border-radius: 10px; }
+.lap-table-wrap table.data { min-width: 0; }
+.lap-table-wrap table.data th, .lap-table-wrap table.data td { overflow-wrap: anywhere; }
+.lap-table-wrap table.data th { font-size: 11px; letter-spacing: .04em; font-weight: 700; }
+.lap-table-wrap table.data td { font-variant-numeric: tabular-nums; }
+.lap-rank { display: flex; align-items: center; gap: 10px; min-width: 120px; }
+.lap-rank .rank-bar { flex: 1 1 auto; min-width: 50px; }
+.lap-pct { flex: 0 0 44px; text-align: right; font-size: 11px; color: var(--muted); }
+@media (max-width: 900px) {
+    .lap-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 639px) {
+    main.lap-main { padding: 22px 0 40px; }
+    .lap-title { font-size: 24px; }
+    .lap-toolbar { align-items: stretch; }
+    .lap-tabs { width: 100%; }
+    .lap-tabs .tab-btn { flex: 1 1 0; justify-content: center; }
+    .lap-filter { width: 100%; }
+    .lap-filter > div { flex: 1 1 120px; }
+    .lap-filter .filter-input, .lap-filter .btn-primary { width: 100%; }
+    .lap-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .lap-stat { padding: 14px; }
+    .lap-stats .lap-label { min-height: 2.7em; }
+    .lap-value { font-size: 26px; margin-top: 10px; }
+    .lap-value--sm { font-size: 15px; }
+    .lap-card { padding: 16px; border-radius: 12px; }
+    .lap-card-desc { margin-bottom: 12px; }
+    .lap-grid { gap: 12px; margin-bottom: 16px; }
+    .lap-card--block { margin-bottom: 16px; }
+
+    /* Tabel lebar jadi kartu bertumpuk di ponsel: semua kolom tetap terbaca. */
+    .lap-table-wrap--cards { overflow: visible; border: 0; }
+    .lap-table-wrap--cards table.data { display: block; width: 100% !important; min-width: 0 !important; }
+    .lap-table-wrap--cards thead { display: none; }
+    .lap-table-wrap--cards tbody, .lap-table-wrap--cards tr { display: block; }
+    .lap-table-wrap--cards tr { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+    .lap-table-wrap--cards tr + tr { margin-top: 8px; }
+    .lap-table-wrap--cards td { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 3px 0 !important; border: 0 !important; text-align: left !important; white-space: normal !important; }
+    .lap-table-wrap--cards td::before { content: attr(data-label); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    .lap-table-wrap--cards td.empty-note { display: block; padding: 10px 0 !important; text-align: center !important; }
+    .lap-table-wrap--cards td.empty-note::before { content: none; }
+}
+@media (max-width: 359px) {
+    .lap-stats { grid-template-columns: 1fr; }
+}
+
 </style>
 </head>
 <body>
@@ -326,141 +441,154 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     <button type="button" onclick="toggleTheme()" aria-label="Ganti tema" style="width:45px; height:45px; cursor:pointer; border-radius:50%; border:1px solid var(--line); background:var(--card-bg); color:var(--ink); font-size:18px;">&#9788;</button>
 </div>
 <?php $adminNama = $username; $activePage = 'laporan'; require __DIR__ . '/navbar-admin.php'; ?>
-<main id="atas" class="container" style="flex:1; padding:36px 24px;">
+<main id="atas" class="container lap-main">
     <div class="kop-cetak">
         <div style="font-weight:800; font-size:18px;">Skaju Pustaka, SMK Negeri 7 Batam</div>
         <div style="font-size:12px;">Samping Lab TKJ, SMK Negeri 7 Batam. Senin sampai Jumat, 07.00 sampai 15.30 WIB.</div>
         <div style="font-size:13px; margin-top:6px;"><strong>Laporan <?= $tab === 'harian' ? 'Harian' : 'Bulanan'; ?>:</strong> <?= lap_h($labelPeriode); ?>. Dicetak <?= date('d M Y H:i'); ?> oleh <?= lap_h($username); ?>.</div>
     </div>
-    <div style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
+    <div class="lap-head">
         <div>
-            <h1 style="font-family:var(--font-display); font-size:26px; font-weight:800;">Pemantau dan Laporan</h1>
-            <p style="color:var(--muted); font-size:13px; margin-top:4px;">Periode: <strong><?= lap_h($labelPeriode); ?></strong>. Angka dari database live, bukan contoh.</p>
+            <h1 class="lap-title">Pemantau dan Laporan</h1>
+            <p class="lap-sub">Periode: <strong><?= lap_h($labelPeriode); ?></strong>. Angka dari database live, bukan contoh.</p>
         </div>
-        <div class="no-print" style="display:flex; gap:10px; flex-wrap:wrap;">
+        <div class="no-print lap-actions">
             <a class="btn-ghost" href="<?= lap_h($csvUrl); ?>">Unduh CSV</a>
             <button class="btn-primary" type="button" onclick="window.print()">Cetak</button>
         </div>
     </div>
-    <div class="no-print" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;" role="tablist" aria-label="Pilih periode pantau">
-        <a class="tab-btn" role="tab" href="laporan-admin.php?tab=harian" <?= $tab === 'harian' ? 'aria-current="page"' : ''; ?>>Up-to-date (Harian)</a>
-        <a class="tab-btn" role="tab" href="laporan-admin.php?tab=bulanan&amp;bulan=<?= $bulan; ?>&amp;tahun=<?= $tahun; ?>" <?= $tab === 'bulanan' ? 'aria-current="page"' : ''; ?>>Bulanan</a>
+    <div class="no-print lap-toolbar">
+        <div class="lap-tabs" role="tablist" aria-label="Pilih periode pantau">
+            <a class="tab-btn" role="tab" href="laporan-admin.php?tab=harian" <?= $tab === 'harian' ? 'aria-current="page"' : ''; ?>>Up-to-date (Harian)</a>
+            <a class="tab-btn" role="tab" href="laporan-admin.php?tab=bulanan&amp;bulan=<?= $bulan; ?>&amp;tahun=<?= $tahun; ?>" <?= $tab === 'bulanan' ? 'aria-current="page"' : ''; ?>>Bulanan</a>
+        </div>
+        <?php if ($tab === 'harian'): ?>
+        <form class="lap-filter" method="get" action="laporan-admin.php">
+            <input type="hidden" name="tab" value="harian">
+            <div>
+                <label for="tanggal">Tanggal</label>
+                <input id="tanggal" name="tanggal" type="date" min="2020-01-01" max="<?= $today; ?>" value="<?= lap_h($refHari); ?>" class="filter-input" required>
+            </div>
+            <button class="btn-primary" type="submit">Tampilkan</button>
+        </form>
+        <?php else: ?>
+        <form class="lap-filter" method="get" action="laporan-admin.php">
+            <input type="hidden" name="tab" value="bulanan">
+            <div>
+                <label for="bulan">Bulan</label>
+                <select id="bulan" name="bulan" class="filter-input" required>
+                    <?php for ($m = 1; $m <= 12; $m++): ?>
+                    <option value="<?= $m; ?>" <?= $m === $bulan ? 'selected' : ''; ?>><?= $namaBulan[$m]; ?></option>
+                    <?php endfor; ?>
+                </select>
+            </div>
+            <div>
+                <label for="tahun">Tahun</label>
+                <input id="tahun" name="tahun" type="number" min="2020" max="2035" value="<?= $tahun; ?>" class="filter-input" required>
+            </div>
+            <button class="btn-primary" type="submit">Tampilkan</button>
+        </form>
+        <?php endif; ?>
     </div>
-    <?php if ($tab === 'bulanan'): ?>
-    <form class="no-print card-table" method="get" action="laporan-admin.php" style="border:1px solid var(--line); border-radius:18px; padding:18px; margin-bottom:24px; display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
-        <input type="hidden" name="tab" value="bulanan">
-        <div>
-            <label for="bulan" style="display:block; font-size:12px; font-weight:700; margin-bottom:6px;">Bulan</label>
-            <select id="bulan" name="bulan" class="filter-input" required>
-                <?php for ($m = 1; $m <= 12; $m++): ?>
-                <option value="<?= $m; ?>" <?= $m === $bulan ? 'selected' : ''; ?>><?= $namaBulan[$m]; ?></option>
-                <?php endfor; ?>
-            </select>
-        </div>
-        <div>
-            <label for="tahun" style="display:block; font-size:12px; font-weight:700; margin-bottom:6px;">Tahun</label>
-            <input id="tahun" name="tahun" type="number" min="2020" max="2035" value="<?= $tahun; ?>" class="filter-input" required>
-        </div>
-        <button class="btn-primary" type="submit">Tampilkan</button>
-    </form>
+    <?php if ($harianFallback): ?>
+    <div class="no-print lap-note" role="status">
+        Belum ada transaksi pada <?= lap_h(date('d M Y')); ?>. Menampilkan data terakhir: <strong><?= lap_h($labelHarian); ?></strong>.
+    </div>
     <?php endif; ?>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:20px; margin-bottom:28px;">
-        <div class="stat-card" style="border:1px solid var(--line); border-radius:16px; padding:24px;">
-            <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;">Sedang dipinjam</div>
-            <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:10px;"><?= $jmlDipinjamBerjalan; ?></div>
-            <div style="font-size:12px; color:var(--muted); margin-top:6px;">Buku belum kembali saat ini</div>
+    <div class="lap-stats">
+        <div class="lap-stat stat-card">
+            <div class="lap-label">Sedang dipinjam</div>
+            <div class="lap-value"><?= $jmlDipinjamBerjalan; ?></div>
+            <div class="lap-note-sm">Buku belum kembali saat ini</div>
         </div>
-        <div class="stat-card" style="border:1px solid var(--line); border-radius:16px; padding:24px;">
-            <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;"><?= $tab === 'harian' ? 'Pinjam hari ini' : 'Pinjam periode ini'; ?></div>
-            <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:10px;"><?= $jmlPinjamHari; ?></div>
-            <div style="font-size:12px; color:var(--muted); margin-top:6px;">Transaksi tercatat <?= lap_h($labelPeriode); ?></div>
+        <div class="lap-stat stat-card">
+            <div class="lap-label"><?= lap_h($labelPinjamKartu); ?></div>
+            <div class="lap-value"><?= $jmlPinjamHari; ?></div>
+            <div class="lap-note-sm">Transaksi tercatat <?= lap_h($labelPeriode); ?></div>
         </div>
-        <div class="stat-card" style="border:1px solid var(--line); border-radius:16px; padding:24px;">
-            <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;"><?= $tab === 'harian' ? 'Kunjungan hari ini' : 'Kunjungan periode ini'; ?></div>
-            <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:10px;"><?= $jmlKunjungHari; ?></div>
-            <div style="font-size:12px; color:var(--muted); margin-top:6px;">Disetujui: <?= $jmlKunjungSetujuHari; ?></div>
+        <div class="lap-stat stat-card">
+            <div class="lap-label"><?= lap_h($labelKunjungKartu); ?></div>
+            <div class="lap-value"><?= $jmlKunjungHari; ?></div>
+            <div class="lap-note-sm">Disetujui: <?= $jmlKunjungSetujuHari; ?></div>
         </div>
-        <div class="stat-card" style="border:1px solid var(--line); border-radius:16px; padding:24px; position:relative; overflow:hidden;">
-            <div style="position:absolute; top:0; left:0; width:4px; height:100%; background:#b91c1c;"></div>
-            <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;">Terlambat berjalan</div>
-            <div style="font-family:var(--font-display); font-size:32px; font-weight:800; margin-top:10px;"><?= $jmlTerlambat; ?></div>
-            <div style="font-size:12px; color:var(--muted); margin-top:6px;">Lewat jatuh tempo, belum kembali</div>
+        <div class="lap-stat stat-card lap-stat--alert">
+            <div class="lap-label">Terlambat berjalan</div>
+            <div class="lap-value"><?= $jmlTerlambat; ?></div>
+            <div class="lap-note-sm">Lewat jatuh tempo, belum kembali</div>
         </div>
-    </div>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:20px; margin-bottom:28px;">
-        <div class="stat-card" style="border:1px solid var(--line); border-radius:16px; padding:20px;">
-            <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;">Jurusan tersering</div>
-            <div style="font-size:16px; font-weight:800; margin-top:8px;"><?= lap_h($topJurusan); ?></div>
+        <div class="lap-stat stat-card">
+            <div class="lap-label">Jurusan tersering</div>
+            <div class="lap-value lap-value--sm"><?= lap_h($topJurusan); ?></div>
         </div>
-        <div class="stat-card" style="border:1px solid var(--line); border-radius:16px; padding:20px;">
-            <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;">Kelas tersering</div>
-            <div style="font-size:16px; font-weight:800; margin-top:8px;"><?= lap_h($topKelas); ?></div>
+        <div class="lap-stat stat-card">
+            <div class="lap-label">Kelas tersering</div>
+            <div class="lap-value lap-value--sm"><?= lap_h($topKelas); ?></div>
         </div>
-        <div class="stat-card" style="border:1px solid var(--line); border-radius:16px; padding:20px;">
-            <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;">Buku favorit</div>
-            <div style="font-size:16px; font-weight:800; margin-top:8px;"><?= lap_h($topBuku); ?></div>
+        <div class="lap-stat stat-card">
+            <div class="lap-label">Buku favorit</div>
+            <div class="lap-value lap-value--sm"><?= lap_h($topBuku); ?></div>
         </div>
-        <div class="stat-card" style="border:1px solid var(--line); border-radius:16px; padding:20px;">
-            <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;">Ketepatan kembali</div>
-            <div style="font-size:16px; font-weight:800; margin-top:8px;">Tepat <?= $tepatWaktu; ?>, telat <?= $telatKembali; ?></div>
+        <div class="lap-stat stat-card">
+            <div class="lap-label">Ketepatan kembali</div>
+            <div class="lap-value lap-value--sm"><?= $tepatWaktu + $telatKembali > 0 ? 'Tepat ' . $tepatWaktu . ', telat ' . $telatKembali : 'Belum ada pengembalian'; ?></div>
         </div>
     </div>
-    <div class="grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:28px;">
-        <div class="card-table" style="border:1px solid var(--line); border-radius:18px; padding:24px;">
-            <h3 style="font-family:var(--font-display); font-size:17px; font-weight:700; margin-bottom:4px;">Peringkat Jurusan</h3>
-            <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Jurusan diambil dari kolom kelas siswa. Basis: <?= count($kelasRows); ?> transaksi siswa. Transaksi akun admin (<?= $jmlAdminTrx; ?>) tidak dihitung.</p>
-            <div class="table-wrap" style="overflow-x:auto; border:1px solid var(--line); border-radius:12px;">
-            <table class="data" style="width:100%; border-collapse:collapse; min-width:320px;">
+    <div class="lap-grid">
+        <div class="lap-card card-table">
+            <h3 class="lap-card-title">Peringkat Jurusan</h3>
+            <p class="lap-card-desc">Jurusan diambil dari kolom kelas siswa. Basis: <?= count($kelasRows); ?> transaksi siswa. Transaksi akun admin (<?= $jmlAdminTrx; ?>) tidak dihitung.</p>
+            <div class="lap-table-wrap">
+            <table class="data" style="width:100%; border-collapse:collapse; min-width:280px;">
                 <thead><tr><th style="text-align:left; padding:12px;">Jurusan</th><th style="text-align:right; padding:12px;">Pinjam</th><th style="text-align:left; padding:12px;">Porsi</th></tr></thead>
                 <tbody>
                 <?php if (empty($rankJurusan)): ?>
                     <tr><td colspan="3" class="empty-note">Belum ada peminjaman pada periode ini. Pilih bulan lain atau cek tab Harian.</td></tr>
                 <?php else: $maks = max($rankJurusan); foreach ($rankJurusan as $j => $c): $pct = round($c / $totalBasis * 100, 1); ?>
-                    <tr><td style="padding:12px; font-weight:700;"><?= lap_h($j); ?></td><td style="padding:12px; text-align:right;"><?= $c; ?></td><td style="padding:12px;"><div class="rank-bar" role="img" aria-label="<?= lap_h($j); ?> <?= $pct; ?> persen"><span style="width:<?= round($c / $maks * 100); ?>%;"></span></div><span style="font-size:11px; color:var(--muted);"><?= $pct; ?>%</span></td></tr>
+                    <tr><td style="padding:12px; font-weight:700;"><?= lap_h($j); ?></td><td style="padding:12px; text-align:right;"><?= $c; ?></td><td style="padding:12px;"><div class="lap-rank"><div class="rank-bar" role="img" aria-label="<?= lap_h($j); ?> <?= $pct; ?> persen"><span style="width:<?= round($c / $maks * 100); ?>%;"></span></div><span class="lap-pct"><?= $pct; ?>%</span></div></td></tr>
                 <?php endforeach; endif; ?>
                 </tbody>
             </table>
             </div>
         </div>
-        <div class="card-table" style="border:1px solid var(--line); border-radius:18px; padding:24px;">
-            <h3 style="font-family:var(--font-display); font-size:17px; font-weight:700; margin-bottom:4px;">Peringkat Kelas</h3>
-            <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Nama kelas dinormalisasi (tanda hubung dan angka romawi disamakan). Basis sama dengan peringkat jurusan.</p>
-            <div class="table-wrap" style="overflow-x:auto; border:1px solid var(--line); border-radius:12px;">
-            <table class="data" style="width:100%; border-collapse:collapse; min-width:320px;">
+        <div class="lap-card card-table">
+            <h3 class="lap-card-title">Peringkat Kelas</h3>
+            <p class="lap-card-desc">Nama kelas dinormalisasi (tanda hubung dan angka romawi disamakan). Basis sama dengan peringkat jurusan.</p>
+            <div class="lap-table-wrap">
+            <table class="data" style="width:100%; border-collapse:collapse; min-width:280px;">
                 <thead><tr><th style="text-align:left; padding:12px;">Kelas</th><th style="text-align:right; padding:12px;">Pinjam</th><th style="text-align:left; padding:12px;">Porsi</th></tr></thead>
                 <tbody>
                 <?php if (empty($rankKelas)): ?>
                     <tr><td colspan="3" class="empty-note">Belum ada peminjaman pada periode ini.</td></tr>
                 <?php else: $maks = max($rankKelas); foreach ($rankKelas as $k => $c): $pct = round($c / $totalBasis * 100, 1); ?>
-                    <tr><td style="padding:12px; font-weight:700;"><?= lap_h($k); ?></td><td style="padding:12px; text-align:right;"><?= $c; ?></td><td style="padding:12px;"><div class="rank-bar" role="img" aria-label="<?= lap_h($k); ?> <?= $pct; ?> persen"><span style="width:<?= round($c / $maks * 100); ?>%;"></span></div><span style="font-size:11px; color:var(--muted);"><?= $pct; ?>%</span></td></tr>
+                    <tr><td style="padding:12px; font-weight:700;"><?= lap_h($k); ?></td><td style="padding:12px; text-align:right;"><?= $c; ?></td><td style="padding:12px;"><div class="lap-rank"><div class="rank-bar" role="img" aria-label="<?= lap_h($k); ?> <?= $pct; ?> persen"><span style="width:<?= round($c / $maks * 100); ?>%;"></span></div><span class="lap-pct"><?= $pct; ?>%</span></div></td></tr>
                 <?php endforeach; endif; ?>
                 </tbody>
             </table>
             </div>
         </div>
     </div>
-    <div class="card-table" style="border:1px solid var(--line); border-radius:18px; padding:24px; margin-bottom:28px;">
-        <h3 style="font-family:var(--font-display); font-size:17px; font-weight:700; margin-bottom:4px;">Buku Favorit (Top 10)</h3>
-        <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Paling sering dipinjam pada periode <?= lap_h($labelPeriode); ?>.</p>
-        <div class="table-wrap" style="overflow-x:auto; border:1px solid var(--line); border-radius:12px;">
+    <div class="lap-card card-table lap-card--block">
+        <h3 class="lap-card-title">Buku Favorit (Top 10)</h3>
+        <p class="lap-card-desc">Paling sering dipinjam pada periode <?= lap_h($labelPeriode); ?>.</p>
+        <div class="lap-table-wrap lap-table-wrap--cards">
         <table class="data" style="width:100%; border-collapse:collapse; min-width:480px;">
-            <thead><tr><th style="text-align:left; padding:12px;">#</th><th style="text-align:left; padding:12px;">Judul</th><th style="text-align:left; padding:12px;">Penulis</th><th style="text-align:right; padding:12px;">Dipinjam</th></tr></thead>
+            <thead><tr><th style="text-align:left; padding:12px; width:48px;">#</th><th style="text-align:left; padding:12px;">Judul</th><th style="text-align:left; padding:12px; width:34%;">Penulis</th><th style="text-align:right; padding:12px; width:96px;">Dipinjam</th></tr></thead>
             <tbody>
             <?php if (empty($bukuFav)): ?>
                 <tr><td colspan="4" class="empty-note">Belum ada buku dipinjam pada periode ini.</td></tr>
             <?php else: $no = 1; foreach ($bukuFav as $b): ?>
-                <tr><td style="padding:12px;"><?= $no++; ?></td><td style="padding:12px; font-weight:700;"><?= lap_h($b['judul']); ?></td><td style="padding:12px;"><?= lap_h($b['penulis']); ?></td><td style="padding:12px; text-align:right;"><?= (int)$b['c']; ?>x</td></tr>
+                <tr><td data-label="#" style="padding:12px;"><?= $no++; ?></td><td data-label="Judul" style="padding:12px; font-weight:700;"><?= lap_h($b['judul']); ?></td><td data-label="Penulis" style="padding:12px;"><?= lap_h($b['penulis']); ?></td><td data-label="Dipinjam" style="padding:12px; text-align:right;"><?= (int)$b['c']; ?>x</td></tr>
             <?php endforeach; endif; ?>
             </tbody>
         </table>
         </div>
     </div>
-    <div class="grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:28px;">
-        <div class="card-table" style="border:1px solid var(--line); border-radius:18px; padding:24px;">
-            <h3 style="font-family:var(--font-display); font-size:17px; font-weight:700; margin-bottom:4px;">Kunjungan per Keperluan</h3>
-            <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Bahan evaluasi kegiatan literasi.</p>
-            <div class="table-wrap" style="overflow-x:auto; border:1px solid var(--line); border-radius:12px;">
-            <table class="data" style="width:100%; border-collapse:collapse; min-width:320px;">
+    <div class="lap-grid lap-grid--start">
+        <div class="lap-card card-table">
+            <h3 class="lap-card-title">Kunjungan per Keperluan</h3>
+            <p class="lap-card-desc">Bahan evaluasi kegiatan literasi.</p>
+            <div class="lap-table-wrap">
+            <table class="data" style="width:100%; border-collapse:collapse; min-width:280px;">
                 <thead><tr><th style="text-align:left; padding:12px;">Keperluan</th><th style="text-align:right; padding:12px;">Jumlah</th></tr></thead>
                 <tbody>
                 <?php if (empty($kunPerlu)): ?>
@@ -472,11 +600,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
             </table>
             </div>
         </div>
-        <div class="card-table" style="border:1px solid var(--line); border-radius:18px; padding:24px;">
-            <h3 style="font-family:var(--font-display); font-size:17px; font-weight:700; margin-bottom:4px;">Stok Kritis dan Kelas Jarang</h3>
-            <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Stok sisa 1 atau kurang. Kelas jarang = pinjam paling sedikit.</p>
-            <div class="table-wrap" style="overflow-x:auto; border:1px solid var(--line); border-radius:12px; margin-bottom:12px;">
-            <table class="data" style="width:100%; border-collapse:collapse; min-width:320px;">
+        <div class="lap-card card-table">
+            <h3 class="lap-card-title">Stok Kritis dan Kelas Jarang</h3>
+            <p class="lap-card-desc">Stok sisa 1 atau kurang. Kelas jarang = pinjam paling sedikit.</p>
+            <div class="lap-table-wrap" style="margin-bottom:12px;">
+            <table class="data" style="width:100%; border-collapse:collapse; min-width:280px;">
                 <thead><tr><th style="text-align:left; padding:12px;">Buku stok kritis</th><th style="text-align:right; padding:12px;">Stok</th></tr></thead>
                 <tbody>
                 <?php if (empty($stokKritis)): ?>
@@ -492,17 +620,17 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
             <?php endif; ?>
         </div>
     </div>
-    <div class="card-table" style="border:1px solid var(--line); border-radius:18px; padding:24px; margin-bottom:28px;">
-        <h3 style="font-family:var(--font-display); font-size:17px; font-weight:700; margin-bottom:4px;">Daftar Terlambat (Perlu Ditagih)</h3>
-        <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Status dipinjam dan lewat jatuh tempo per <?= lap_h($labelPeriode); ?>. Kembali hari ini: <?= $jmlKembaliHari; ?> (tepat <?= $tepatWaktu; ?>, telat <?= $telatKembali; ?>).</p>
-        <div class="table-wrap" style="overflow-x:auto; border:1px solid var(--line); border-radius:12px;">
+    <div class="lap-card card-table lap-card--block">
+        <h3 class="lap-card-title">Daftar Terlambat (Perlu Ditagih)</h3>
+        <p class="lap-card-desc">Status dipinjam dan lewat jatuh tempo per <?= $tab === 'harian' ? 'hari ini' : lap_h($labelPeriode); ?>. <?= lap_h($labelKembaliKartu); ?>: <?= $jmlKembaliHari; ?> (tepat <?= $tepatWaktu; ?>, telat <?= $telatKembali; ?>).</p>
+        <div class="lap-table-wrap lap-table-wrap--cards">
         <table class="data" style="width:100%; border-collapse:collapse; min-width:640px;">
             <thead><tr><th style="text-align:left; padding:12px;">ID</th><th style="text-align:left; padding:12px;">Nama</th><th style="text-align:left; padding:12px;">Kelas</th><th style="text-align:left; padding:12px;">Buku</th><th style="text-align:left; padding:12px;">Jatuh tempo</th><th style="text-align:right; padding:12px;">Telat</th></tr></thead>
             <tbody>
             <?php if (empty($terlambatList)): ?>
                 <tr><td colspan="6" class="empty-note">Tidak ada yang terlambat. Semua pengembalian tertib.</td></tr>
             <?php else: foreach ($terlambatList as $t): ?>
-                <tr><td style="padding:12px; font-weight:700;">TRX-<?= (int)$t['PeminjamanID']; ?></td><td style="padding:12px;"><?= lap_h($t['nama']); ?></td><td style="padding:12px;"><?= lap_h(lap_normal_kelas($t['kelas'])); ?></td><td style="padding:12px;"><?= lap_h($t['judul']); ?></td><td style="padding:12px;"><?= lap_h($t['tgl_jatuh_tempo']); ?></td><td style="padding:12px; text-align:right; font-weight:800;"><?= (int)$t['hari_telat']; ?> hari</td></tr>
+                <tr><td data-label="ID" style="padding:12px; font-weight:700;">TRX-<?= (int)$t['PeminjamanID']; ?></td><td data-label="Nama" style="padding:12px;"><?= lap_h($t['nama']); ?></td><td data-label="Kelas" style="padding:12px;"><?= lap_h(lap_normal_kelas($t['kelas'])); ?></td><td data-label="Buku" style="padding:12px;"><?= lap_h($t['judul']); ?></td><td data-label="Jatuh tempo" style="padding:12px;"><?= lap_h($t['tgl_jatuh_tempo']); ?></td><td data-label="Telat" style="padding:12px; text-align:right; font-weight:800;"><?= (int)$t['hari_telat']; ?> hari</td></tr>
             <?php endforeach; endif; ?>
             </tbody>
         </table>
