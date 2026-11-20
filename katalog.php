@@ -232,16 +232,39 @@ if ($userID > 0) {
     color: #1d4ed8;
 }
 
-/* FILTER GENRE */
+/* FILTER GENRE — scroll horizontal (chip tidak turun ke baris baru) */
 .genre-list {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 9px;
     margin-bottom: 17px;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 4px;
+    padding: 2px 4px 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #c3d3e6 transparent;
+}
+
+.genre-list::-webkit-scrollbar {
+    height: 6px;
+}
+
+.genre-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.genre-list::-webkit-scrollbar-thumb {
+    background: #c3d3e6;
+    border-radius: 999px;
 }
 
 .genre-btn {
+    flex: 0 0 auto;
     height: 40px;
     padding: 0 19px;
     border: 1px solid #d8e3ef;
@@ -251,8 +274,10 @@ if ($userID > 0) {
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
-    transition: all 0.2s ease;
+    scroll-snap-align: start;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 .genre-btn:hover {
@@ -264,6 +289,12 @@ if ($userID > 0) {
     border-color: #2454dc;
     background: #2454dc;
     color: #fff;
+}
+
+.genre-btn:focus-visible,
+.genre-list:focus-visible {
+    outline: 2px solid #2454dc;
+    outline-offset: 2px;
 }
 
 .catalog-info {
@@ -582,6 +613,23 @@ html.dark .genre-btn.active {
     font-weight: 700;
 }
 
+html.dark-mode .genre-list,
+html.dark .genre-list {
+    scrollbar-color: #475569 transparent;
+}
+
+html.dark-mode .genre-list::-webkit-scrollbar-thumb,
+html.dark .genre-list::-webkit-scrollbar-thumb {
+    background: #475569;
+}
+
+html.dark-mode .genre-btn:focus-visible,
+html.dark .genre-btn:focus-visible,
+html.dark-mode .genre-list:focus-visible,
+html.dark .genre-list:focus-visible {
+    outline-color: #FBBF24;
+}
+
 html.dark-mode .book-item,
 html.dark .book-item {
     background: #1E293B !important;
@@ -724,7 +772,7 @@ html.dark .site-footer-navy {
     </form>
 
     <!-- GENRE / FILTER PILIHAN KUNING -->
-    <div class="genre-list" id="genreList">
+    <div class="genre-list" id="genreList" role="group" aria-label="Filter genre buku" tabindex="0">
         <button type="button" class="genre-btn active" data-filter="semua">Semua</button>
         <button type="button" class="genre-btn" data-filter="populer">Populer</button>
         <button type="button" class="genre-btn" data-filter="terbaru">Terbaru</button>

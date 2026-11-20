@@ -65,7 +65,8 @@ $currentPage = $halamanAktifKatalog ?? basename($_SERVER['PHP_SELF'], ".php");
         <!-- WRAPPER KIRI: TOMBOL BACK & BRAND LOGO -->
         <div style="display: inline-flex; align-items: center; gap: 10px;">
             <!-- BACK BUTTON -->
-            <a href="index.php" class="back-btn" aria-label="Kembali ke Beranda" style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;min-width:38px;border-radius:10px;border:1px solid #dbeafe;background:#fff;color:#1e293b;text-decoration:none;margin:0;">
+<?php $halamanBackKatalog = ($currentPage === 'detail-buku'); ?>
+            <a href="<?= $halamanBackKatalog ? 'katalog.php' : 'index.php'; ?>" class="back-btn" aria-label="<?= $halamanBackKatalog ? 'Kembali ke Katalog' : 'Kembali ke Beranda'; ?>" style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;min-width:38px;border-radius:10px;border:1px solid #dbeafe;background:#fff;color:#1e293b;text-decoration:none;margin:0;">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </a>
 

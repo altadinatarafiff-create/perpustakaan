@@ -200,6 +200,12 @@ function skaju_siswa_aktif($nama, $aktif)
                             <span>Leaderboard</span>
                         </a>
 
+                        <!-- KATALOG -->
+                        <a href="katalog.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                            <span>Katalog</span>
+                        </a>
+
                         <!-- PENGATURAN: IKON GERIGI 8-GIGI LENGKAP -->
                         <a href="pengaturan.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
