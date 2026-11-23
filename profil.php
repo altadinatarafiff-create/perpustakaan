@@ -118,6 +118,11 @@ if ($role === 'admin') {
             --muted: #64748B;
             --line: #E2E8F0;
             --primary: #2563EB;
+            --pf-navy: #142844;
+            --pf-navy-line: #24405F;
+            --pf-cream: #F8FAFC;
+            --pf-soft: #CBD5E1;
+            --pf-gold: #C9A86A;
             --font-body: 'Inter', sans-serif;
             --font-display: 'Plus Jakarta Sans', sans-serif;
         }
@@ -129,6 +134,8 @@ if ($role === 'admin') {
             --muted: #94A3B8;
             --line: #1E3A5F;
             --primary: #38BDF8;
+            --pf-navy: #0F2036;
+            --pf-navy-line: #24405F;
         }
 
         body {
@@ -146,98 +153,499 @@ if ($role === 'admin') {
             max-width: 900px;
             margin: 0 auto;
             width: 100%;
-            padding: 36px 16px;
+            padding: 36px 16px 48px;
             flex: 1;
             box-sizing: border-box;
         }
 
-        .profile-card {
-            background: var(--card-bg);
-            border: 1px solid var(--line);
-            border-radius: 20px;
-            padding: 32px;
-            margin-bottom: 24px;
-        }
-
-        html.dark .text-kuning,
-        html.dark-mode .text-kuning,
         html.dark .footer-navy-heading,
         html.dark-mode .footer-navy-heading {
             color: #FBBF24 !important;
         }
 
-        .avatar-circle {
-            width: 90px;
-            height: 90px;
+        /* ---------- Kartu anggota ---------- */
+
+        .pf-hero {
+            position: relative;
+            overflow: hidden;
+            background: var(--pf-navy);
+            border: 1px solid var(--pf-navy-line);
+            border-radius: 22px;
+            color: var(--pf-cream);
+            box-shadow: 0 22px 45px -34px rgba(10, 22, 40, 0.8);
+        }
+
+        .pf-hero::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 3px;
+            background: var(--pf-gold);
+        }
+
+        .pf-hero-main {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            flex-wrap: wrap;
+            padding: 30px 32px 26px;
+        }
+
+        .pf-avatar {
+            width: 96px;
+            height: 96px;
             border-radius: 50%;
             object-fit: cover;
-            border: 3px solid #38BDF8;
+            border: 3px solid var(--pf-gold);
+            box-shadow: 0 0 0 5px rgba(201, 168, 106, 0.16);
             background: #2563EB;
             color: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 36px;
-            font-weight: 800;
-            flex-shrink: 0;
-        }
-
-        .stat-metric {
             font-family: var(--font-display);
-            font-size: 26px;
+            font-size: 38px;
             font-weight: 800;
-            color: #2563EB;
-        }
-        html.dark .stat-metric,
-        html.dark-mode .stat-metric {
-            color: #38BDF8 !important;
+            flex: 0 0 auto;
         }
 
-        .btn-edit-profil {
+        .pf-identity {
+            flex: 1 1 220px;
+            min-width: 0;
+        }
+
+        .pf-handle {
+            margin: 0;
+            font-family: var(--font-display);
+            font-size: clamp(24px, 3.4vw, 30px);
+            font-weight: 800;
+            letter-spacing: -0.6px;
+            line-height: 1.15;
+            color: var(--pf-cream) !important;
+        }
+
+        html.dark .pf-hero .pf-handle,
+        html.dark-mode .pf-hero .pf-handle {
+            color: var(--pf-cream) !important;
+        }
+
+        .pf-fullname {
+            margin: 3px 0 10px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--pf-soft) !important;
+        }
+
+        .pf-role {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 8px 18px;
-            background: #17233C;
-            color: #fff;
+            padding: 4px 11px;
             border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            border: 1px solid rgba(125, 211, 252, 0.35);
+            background: rgba(56, 189, 248, 0.14);
+            color: #BAE6FD;
+        }
+
+        .pf-role--admin {
+            border-color: rgba(251, 191, 36, 0.4);
+            background: rgba(251, 191, 36, 0.14);
+            color: #FCD34D;
+        }
+
+        .pf-edit {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 42px;
+            padding: 0 16px;
+            border: 1px solid var(--pf-cream);
+            border-radius: 10px;
+            background: var(--pf-cream);
+            color: var(--pf-navy);
             font-size: 13px;
             font-weight: 700;
             text-decoration: none;
-            transition: 0.2s;
-        }
-        html.dark .btn-edit-profil,
-        html.dark-mode .btn-edit-profil {
-            background: #2563EB;
-        }
-        .btn-edit-profil:hover {
-            opacity: 0.9;
-            transform: translateY(-1px);
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
 
-        .info-grid {
+        .pf-edit:hover {
+            background: #FBBF24;
+            border-color: #FBBF24;
+            color: #142844;
+        }
+
+        .pf-edit:focus-visible {
+            outline: 2px solid #FBBF24;
+            outline-offset: 3px;
+        }
+
+        /* ---------- Metrik ---------- */
+
+        .pf-stats {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            margin-top: 24px;
-            padding-top: 24px;
-            border-top: 1px solid var(--line);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
         }
 
-        .info-item small {
-            font-size: 11px;
-            text-transform: uppercase;
-            font-weight: 700;
-            color: var(--muted);
-            letter-spacing: 0.5px;
+        .pf-stat {
+            display: grid;
+            grid-template-columns: 36px minmax(0, 1fr);
+            grid-template-areas:
+                "icon value"
+                "icon label";
+            align-items: center;
+            column-gap: 12px;
+            row-gap: 1px;
+            padding: 16px 24px;
+        }
+
+        .pf-stat + .pf-stat {
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .pf-stat-icon {
+            grid-area: icon;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.06);
+            color: #9CC3E8;
+        }
+
+        .pf-stat-value {
+            grid-area: value;
+            font-family: var(--font-display);
+            font-size: 25px;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.4px;
+            font-variant-numeric: tabular-nums;
+            color: var(--pf-cream);
+        }
+
+        .pf-stat-label {
+            grid-area: label;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #A9BED6;
+        }
+
+        .pf-stat--blue .pf-stat-value { color: #7DD3FC; }
+        .pf-stat--blue .pf-stat-icon { color: #7DD3FC; }
+        .pf-stat--amber .pf-stat-value { color: #FBBF24; }
+        .pf-stat--amber .pf-stat-icon { color: #FBBF24; }
+        .pf-stat--green .pf-stat-value { color: #86EFAC; }
+        .pf-stat--green .pf-stat-icon { color: #86EFAC; }
+
+        /* ---------- Kartu isi ---------- */
+
+        .pf-card {
+            margin-top: 20px;
+            padding: 26px 30px;
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: 0 14px 34px -30px rgba(15, 23, 42, 0.5);
+        }
+
+        .pf-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px 32px;
+        }
+
+        .pf-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .pf-info-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(37, 99, 235, 0.08);
+            color: #2563EB;
+        }
+
+        html.dark .pf-info-icon,
+        html.dark-mode .pf-info-icon {
+            background: rgba(56, 189, 248, 0.12);
+            color: #7DD3FC;
+        }
+
+        .pf-info-label {
             display: block;
-            margin-bottom: 4px;
+            margin-bottom: 3px;
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
         }
 
-        .info-item span {
+        .pf-info-value {
+            display: block;
             font-size: 14px;
             font-weight: 700;
             color: var(--ink);
+            overflow-wrap: anywhere;
+        }
+
+        .pf-status-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .pf-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #16A34A;
+            flex: 0 0 auto;
+        }
+
+        /* ---------- Aktivitas ---------- */
+
+        .pf-section-title {
+            margin: 0 0 18px;
+            font-family: var(--font-display);
+            font-size: 17px;
+            font-weight: 800;
+            line-height: 1.3;
+            letter-spacing: -0.3px;
+            color: var(--ink);
+        }
+
+        html.dark .pf-section-title,
+        html.dark-mode .pf-section-title {
+            color: #FBBF24;
+        }
+
+        .pf-books {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 14px;
+        }
+
+        .pf-book {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.02);
+        }
+
+        html.dark .pf-book,
+        html.dark-mode .pf-book {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .pf-cover {
+            width: 54px;
+            height: 76px;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            background: #E8EEF7;
+            color: #64748B;
+            object-fit: cover;
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 14px -10px rgba(15, 23, 42, 0.6);
+        }
+
+        html.dark .pf-cover,
+        html.dark-mode .pf-cover {
+            background: #0F2036;
+            color: #94A3B8;
+        }
+
+        .pf-book-body {
+            min-width: 0;
+        }
+
+        .pf-book-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1.35;
+            color: var(--ink);
+        }
+
+        .pf-book-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 7px;
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        .pf-book-meta svg {
+            flex: 0 0 auto;
+        }
+
+        .pf-book-owner {
+            margin-top: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .pf-status-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        .pf-status {
+            display: inline-flex;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            font-size: 10.5px;
+            font-weight: 700;
+        }
+
+        .pf-status--pending { background: #FEF3C7; color: #B45309; border-color: #FCD34D; }
+        .pf-status--dipinjam { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+        .pf-status--kembali { background: #E2E8F0; color: #475569; border-color: #CBD5E1; }
+        .pf-status--ditolak { background: #FEE2E2; color: #B91C1C; border-color: #FCA5A5; }
+        .pf-status--hilang { background: #FEF2F2; color: #991B1B; border-color: #FECACA; }
+
+        html.dark .pf-status--pending,
+        html.dark-mode .pf-status--pending { background: rgba(180, 83, 9, 0.28); color: #FCD34D; border-color: rgba(252, 211, 77, 0.35); }
+
+        html.dark .pf-status--dipinjam,
+        html.dark-mode .pf-status--dipinjam { background: rgba(22, 101, 52, 0.32); color: #86EFAC; border-color: rgba(134, 239, 172, 0.35); }
+
+        html.dark .pf-status--kembali,
+        html.dark-mode .pf-status--kembali { background: rgba(71, 85, 105, 0.32); color: #CBD5E1; border-color: rgba(203, 213, 225, 0.3); }
+
+        html.dark .pf-status--ditolak,
+        html.dark-mode .pf-status--ditolak { background: rgba(153, 27, 27, 0.32); color: #FCA5A5; border-color: rgba(252, 165, 165, 0.35); }
+
+        html.dark .pf-status--hilang,
+        html.dark-mode .pf-status--hilang { background: rgba(153, 27, 27, 0.4); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.3); }
+
+        .pf-empty {
+            margin: 0;
+            padding: 22px;
+            border: 1px dashed var(--line);
+            border-radius: 12px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        @media (max-width: 720px) {
+            .profile-container {
+                padding: 24px 16px 40px;
+            }
+
+            .pf-hero-main {
+                gap: 18px;
+                padding: 24px 22px 22px;
+            }
+
+            .pf-avatar {
+                width: 78px;
+                height: 78px;
+                font-size: 31px;
+            }
+
+            .pf-edit {
+                min-height: 44px;
+            }
+
+            .pf-card {
+                padding: 22px;
+            }
+
+            .pf-info-grid {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .pf-hero-main {
+                padding: 22px 18px 20px;
+            }
+
+            .pf-identity {
+                flex: 1 1 140px;
+            }
+
+            .pf-edit {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .pf-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .pf-stat {
+                grid-template-columns: 34px minmax(0, 1fr) auto;
+                grid-template-areas: "icon label value";
+                column-gap: 12px;
+                padding: 12px 18px;
+            }
+
+            .pf-stat + .pf-stat {
+                border-left: 0;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .pf-stat-value {
+                font-size: 19px;
+            }
+
+            .pf-stat-label {
+                font-size: 12px;
+            }
+
+            .pf-books {
+                grid-template-columns: 1fr;
+            }
+
+            .pf-card {
+                padding: 20px 18px;
+                border-radius: 16px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .pf-role {
+                padding: 3px 9px;
+                font-size: 9.5px;
+                letter-spacing: 0.06em;
+            }
         }
     </style>
 </head>
@@ -254,31 +662,25 @@ if ($role === 'admin') {
 
     <main id="atas" class="profile-container">
 
-        <!-- KARTU PROFIL UTAMA -->
-        <div class="profile-card">
-            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
-                <div style="display: flex; align-items: center; gap: 20px;">
-                    <?php if (!empty($fotoProfil) && file_exists(__DIR__ . '/' . $fotoProfil)): ?>
-                        <img src="<?= htmlspecialchars($fotoProfil); ?>" alt="Avatar" class="avatar-circle">
-                    <?php else: ?>
-                        <div class="avatar-circle"><?= $hurufDepan; ?></div>
-                    <?php endif; ?>
+        <!-- KARTU ANGGOTA -->
+        <section class="pf-hero" aria-label="Kartu anggota perpustakaan">
+            <div class="pf-hero-main">
+                <?php if (!empty($fotoProfil) && file_exists(__DIR__ . '/' . $fotoProfil)): ?>
+                    <img src="<?= htmlspecialchars($fotoProfil); ?>" alt="Foto profil <?= htmlspecialchars($namaLengkap); ?>" class="pf-avatar" width="96" height="96">
+                <?php else: ?>
+                    <div class="pf-avatar" aria-hidden="true"><?= $hurufDepan; ?></div>
+                <?php endif; ?>
 
-                    <div>
-                        <h1 class="text-kuning" style="font-family: var(--font-display); font-size: 24px; font-weight: 800; margin: 0 0 4px;">
-                            @<?= htmlspecialchars($username); ?>
-                        </h1>
-                        <p style="font-size: 15px; font-weight: 600; color: var(--muted); margin: 0 0 8px;">
-                            <?= htmlspecialchars($namaLengkap); ?>
-                        </p>
-                        <span style="display: inline-block; padding: 4px 12px; background: <?= $role === 'admin' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(37, 99, 235, 0.12)'; ?>; color: <?= $role === 'admin' ? '#D97706' : '#2563EB'; ?>; font-size: 11px; font-weight: 700; border-radius: 999px; text-transform: uppercase;">
-                            <?= $role === 'admin' ? 'ADMINISTRATOR' : 'SISWA PERPUSTAKAAN'; ?>
-                        </span>
-                    </div>
+                <div class="pf-identity">
+                    <h1 class="pf-handle">@<?= htmlspecialchars($username); ?></h1>
+                    <p class="pf-fullname"><?= htmlspecialchars($namaLengkap); ?></p>
+                    <span class="pf-role <?= $role === 'admin' ? 'pf-role--admin' : ''; ?>">
+                        <?= $role === 'admin' ? 'ADMINISTRATOR' : 'SISWA PERPUSTAKAAN'; ?>
+                    </span>
                 </div>
 
-                <a href="pengaturan.php" class="btn-edit-profil">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <a href="pengaturan.php" class="pf-edit">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M12 20h9"></path>
                         <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
                     </svg>
@@ -286,99 +688,151 @@ if ($role === 'admin') {
                 </a>
             </div>
 
-            <!-- TIGA METRIK UTAMA SESUAI STATUS ROLE -->
-            <?php if ($role === 'admin'): ?>
-                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center;">
-                    <div>
-                        <div class="stat-metric"><?= $totalBuku; ?></div>
-                        <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Koleksi Buku</div>
+            <div class="pf-stats">
+                <?php if ($role === 'admin'): ?>
+                    <div class="pf-stat pf-stat--blue">
+                        <span class="pf-stat-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
+                        </span>
+                        <span class="pf-stat-value"><?= $totalBuku; ?></span>
+                        <span class="pf-stat-label">Koleksi Buku</span>
                     </div>
-                    <div>
-                        <div class="stat-metric" style="color: #EA580C;"><?= $totalSirkulasi; ?></div>
-                        <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Buku Sedang Dipinjam</div>
+                    <div class="pf-stat pf-stat--amber">
+                        <span class="pf-stat-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        </span>
+                        <span class="pf-stat-value"><?= $totalSirkulasi; ?></span>
+                        <span class="pf-stat-label">Buku Sedang Dipinjam</span>
                     </div>
-                    <div>
-                        <div class="stat-metric" style="color: #16A34A;"><?= $totalKunjungan; ?></div>
-                        <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Total Kunjungan</div>
+                    <div class="pf-stat pf-stat--green">
+                        <span class="pf-stat-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v16"/><path d="M2 21h20"/><path d="M13 12h.01"/></svg>
+                        </span>
+                        <span class="pf-stat-value"><?= $totalKunjungan; ?></span>
+                        <span class="pf-stat-label">Total Kunjungan</span>
                     </div>
-                </div>
-            <?php else: ?>
-                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center;">
-                    <div>
-                        <div class="stat-metric"><?= $poinSiswa; ?></div>
-                        <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Poin Literasi</div>
+                <?php else: ?>
+                    <div class="pf-stat pf-stat--blue">
+                        <span class="pf-stat-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                        </span>
+                        <span class="pf-stat-value"><?= $poinSiswa; ?></span>
+                        <span class="pf-stat-label">Poin Literasi</span>
                     </div>
-                    <div>
-                        <div class="stat-metric" style="color: #F59E0B;">#<?= $rankSiswa; ?></div>
-                        <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Peringkat Leaderboard</div>
+                    <div class="pf-stat pf-stat--amber">
+                        <span class="pf-stat-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/></svg>
+                        </span>
+                        <span class="pf-stat-value">#<?= $rankSiswa; ?></span>
+                        <span class="pf-stat-label">Peringkat Leaderboard</span>
                     </div>
-                    <div>
-                        <div class="stat-metric"><?= $totalDibaca; ?></div>
-                        <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;">Buku Dibaca</div>
+                    <div class="pf-stat pf-stat--green">
+                        <span class="pf-stat-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2V4Z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7V4Z"/></svg>
+                        </span>
+                        <span class="pf-stat-value"><?= $totalDibaca; ?></span>
+                        <span class="pf-stat-label">Buku Dibaca</span>
                     </div>
-                </div>
-            <?php endif; ?>
+                <?php endif; ?>
+            </div>
+        </section>
 
-            <!-- DETAIL IDENTITAS USER -->
-            <div class="info-grid">
-                <div class="info-item">
-                    <small><?= $role === 'admin' ? 'NIP / ID Petugas' : 'NIS / Nomor Induk'; ?></small>
-                    <span><?= htmlspecialchars($nisUser); ?></span>
-                </div>
-                <div class="info-item">
-                    <small><?= $role === 'admin' ? 'Jabatan' : 'Kelas'; ?></small>
-                    <span><?= htmlspecialchars($role === 'admin' ? 'Pengelola Perpustakaan' : $kelasUser); ?></span>
-                </div>
-                <div class="info-item">
-                    <small>Email Terdaftar</small>
-                    <span><?= htmlspecialchars($emailUser); ?></span>
-                </div>
-                <div class="info-item">
-                    <small>Status Akun</small>
-                    <span style="color: #16A34A; display: inline-flex; align-items: center; gap: 6px;">
-                        <span style="width: 8px; height: 8px; border-radius: 50%; background: #16A34A;"></span> Aktif
+        <!-- IDENTITAS -->
+        <section class="pf-card" aria-label="Informasi akun">
+            <div class="pf-info-grid">
+                <div class="pf-info">
+                    <span class="pf-info-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.4 1.7-2 3-2s2.4.6 3 2"/><path d="M14 10h4"/><path d="M14 14h4"/></svg>
                     </span>
+                    <div>
+                        <span class="pf-info-label"><?= $role === 'admin' ? 'NIP / ID Petugas' : 'NIS / Nomor Induk'; ?></span>
+                        <span class="pf-info-value"><?= htmlspecialchars($nisUser); ?></span>
+                    </div>
+                </div>
+                <div class="pf-info">
+                    <span class="pf-info-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </span>
+                    <div>
+                        <span class="pf-info-label"><?= $role === 'admin' ? 'Jabatan' : 'Kelas'; ?></span>
+                        <span class="pf-info-value"><?= htmlspecialchars($role === 'admin' ? 'Pengelola Perpustakaan' : $kelasUser); ?></span>
+                    </div>
+                </div>
+                <div class="pf-info">
+                    <span class="pf-info-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                    </span>
+                    <div>
+                        <span class="pf-info-label">Email Terdaftar</span>
+                        <span class="pf-info-value"><?= htmlspecialchars($emailUser); ?></span>
+                    </div>
+                </div>
+                <div class="pf-info">
+                    <span class="pf-info-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/><path d="m9 11 2 2 4-4"/></svg>
+                    </span>
+                    <div>
+                        <span class="pf-info-label">Status Akun</span>
+                        <span class="pf-info-value pf-status-inline"><span class="pf-dot" aria-hidden="true"></span>Aktif</span>
+                    </div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- SEKSI AKTIVITAS: BUKU PINJAMAN SISWA / SIRKULASI ADMIN -->
-        <div class="profile-card">
+        <!-- AKTIVITAS -->
+        <section class="pf-card" aria-label="<?= $role === 'admin' ? 'Sirkulasi terakhir' : 'Buku yang sedang dipinjam'; ?>">
             <?php if ($role === 'admin'): ?>
-                <h3 class="text-kuning" style="font-family: var(--font-display); font-size: 17px; font-weight: 800; margin: 0 0 16px;">
-                    Sirkulasi Terakhir (Monitoring Admin)
-                </h3>
+                <h2 class="pf-section-title">Sirkulasi Terakhir (Monitoring Admin)</h2>
                 <?php if (empty($aktivitasTerbaru)): ?>
-                    <p style="color: var(--muted); font-size: 13px; margin: 0;">Belum ada riwayat transaksi peminjaman di sistem.</p>
+                    <p class="pf-empty">Belum ada riwayat transaksi peminjaman di sistem.</p>
                 <?php else: ?>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px;">
+                    <div class="pf-books">
                         <?php foreach ($aktivitasTerbaru as $trx): ?>
-                            <div style="padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0,0,0,0.02);">
-                                <div style="font-weight: 700; font-size: 13px; margin-bottom: 2px;"><?= htmlspecialchars($trx['judul']); ?></div>
-                                <div style="font-size: 12px; color: var(--primary); font-weight: 600;">Oleh: <?= htmlspecialchars($trx['nama_user']); ?></div>
-                                <div style="font-size: 11px; color: var(--muted); margin-top: 4px;">Status: <strong><?= ucfirst($trx['status_peminjaman']); ?></strong></div>
-                            </div>
+                            <?php
+                            $statusKey = (string)$trx['status_peminjaman'];
+                            $statusClass = in_array($statusKey, ['pending', 'dipinjam', 'kembali', 'ditolak', 'hilang'], true) ? $statusKey : 'pending';
+                            ?>
+                            <article class="pf-book">
+                                <div class="pf-book-body">
+                                    <div class="pf-book-title"><?= htmlspecialchars($trx['judul']); ?></div>
+                                    <div class="pf-book-owner">Oleh: <?= htmlspecialchars($trx['nama_user']); ?></div>
+                                    <div class="pf-status-row">
+                                        Status:
+                                        <span class="pf-status pf-status--<?= $statusClass; ?>"><?= ucfirst($statusKey); ?></span>
+                                    </div>
+                                </div>
+                            </article>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
             <?php else: ?>
-                <h3 class="text-kuning" style="font-family: var(--font-display); font-size: 17px; font-weight: 800; margin: 0 0 16px;">
-                    Buku yang Sedang Dipinjam
-                </h3>
+                <h2 class="pf-section-title">Buku yang Sedang Dipinjam</h2>
                 <?php if (empty($bukuAktif)): ?>
-                    <p style="color: var(--muted); font-size: 13px; margin: 0;">Saat ini tidak ada buku yang sedang kamu pinjam.</p>
+                    <p class="pf-empty">Saat ini tidak ada buku yang sedang kamu pinjam.</p>
                 <?php else: ?>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;">
+                    <div class="pf-books">
                         <?php foreach ($bukuAktif as $b): ?>
-                            <div style="padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0,0,0,0.02);">
-                                <div style="font-weight: 700; font-size: 13px; margin-bottom: 4px;"><?= htmlspecialchars($b['judul']); ?></div>
-                                <div style="font-size: 11px; color: var(--muted);">Jatuh tempo: <?= !empty($b['tgl_jatuh_tempo']) ? date('d M Y', strtotime($b['tgl_jatuh_tempo'])) : '-'; ?></div>
-                            </div>
+                            <article class="pf-book">
+                                <?php if (!empty($b['cover_path']) && file_exists(__DIR__ . '/' . $b['cover_path'])): ?>
+                                    <img class="pf-cover" src="<?= htmlspecialchars($b['cover_path']); ?>" alt="" width="54" height="76" loading="lazy">
+                                <?php else: ?>
+                                    <span class="pf-cover" aria-hidden="true">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                                    </span>
+                                <?php endif; ?>
+                                <div class="pf-book-body">
+                                    <div class="pf-book-title"><?= htmlspecialchars($b['judul']); ?></div>
+                                    <div class="pf-book-meta">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M3 11h18"/></svg>
+                                        <span>Jatuh tempo: <?= !empty($b['tgl_jatuh_tempo']) ? date('d M Y', strtotime($b['tgl_jatuh_tempo'])) : '-'; ?></span>
+                                    </div>
+                                </div>
+                            </article>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
             <?php endif; ?>
-        </div>
+        </section>
 
     </main>
 

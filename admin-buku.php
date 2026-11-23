@@ -455,7 +455,7 @@ ksort($genreOptions);
                 <input type="text" id="searchBuku" placeholder="Cari judul, penulis, atau kategori..." class="search-input-box" onkeyup="filterTabelBuku()">
             </div>
 
-            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; width: 100%;">
+            <div class="table-wrap cards-mobile cards-mobile--book" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; width: 100%;">
                 <table class="data" id="tabelBuku">
                     <thead>
                         <tr>

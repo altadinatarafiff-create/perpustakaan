@@ -630,7 +630,7 @@ if (is_file(__DIR__ . '/Navbar-admin.php')) {
             <?php if (empty($dataPengembalian)): ?>
                 <div style="border: 1px solid var(--line); border-radius: 12px; padding: 28px; text-align: center; color: var(--muted);">Belum ada pengajuan pengembalian dari siswa.</div>
             <?php else: ?>
-                <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
+                <div class="table-wrap cards-mobile" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
                     <table class="data">
                     <thead>
                         <tr>

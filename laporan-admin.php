@@ -361,7 +361,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { transition:none !important; } }
 
 /* ---- Kerapian halaman laporan (tema tetap: night/cream/gold/blue) ---- */
-main.lap-main { flex: 1; padding: 32px 0 56px; }
+main.lap-main { flex: 1; padding: 32px 16px 56px; }
 .lap-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
 .lap-title { font-family: var(--font-display); font-size: 26px; font-weight: 800; line-height: 1.15; }
 .lap-sub { color: var(--muted); font-size: 13px; line-height: 1.6; margin-top: 5px; }
@@ -400,7 +400,7 @@ main.lap-main { flex: 1; padding: 32px 0 56px; }
     .lap-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 639px) {
-    main.lap-main { padding: 22px 0 40px; }
+    main.lap-main { padding: 22px 16px 40px; }
     .lap-title { font-size: 24px; }
     .lap-toolbar { align-items: stretch; }
     .lap-tabs { width: 100%; }

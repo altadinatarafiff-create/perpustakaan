@@ -799,7 +799,7 @@ unset($_SESSION['flash_pengembalian']);
 
             <?php else: ?>
 
-                <div class="table-wrap">
+                <div class="table-wrap cards-mobile">
                     <table>
                         <thead>
                             <tr>

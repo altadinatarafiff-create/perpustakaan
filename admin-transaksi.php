@@ -3,6 +3,7 @@ session_start();
 require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/helper_notif.php';
 require_once __DIR__ . '/helper_telepon.php';
+require_once __DIR__ . '/excel_helper.php';
 
 // Cek Login Admin
 $roleAdmin = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
@@ -174,6 +175,33 @@ if ($resLit) { $litTotal = (int)mysqli_fetch_assoc($resLit)['c']; }
 $resLit2 = mysqli_query($conn, "SELECT COUNT(*) c FROM peminjaman WHERE tgl_pinjam >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND status_peminjaman = 'kembali'");
 if ($resLit2) { $litKembali = (int)mysqli_fetch_assoc($resLit2)['c']; }
 $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
+
+// Unduh statistik peminjaman sebagai berkas Excel (.xlsx)
+if (($_GET['export'] ?? '') === 'statistik') {
+    $totalBulan = 0;
+    foreach ($chartBulan as $b) $totalBulan += (int)$b['c'];
+
+    $baris = [];
+    $baris[] = [['v' => 'Statistik Peminjaman Buku', 's' => 1]];
+    $baris[] = ['Perpustakaan Skaju SMK Negeri 7 Batam'];
+    $baris[] = ['Dicetak', date('d M Y H:i'), 'oleh', $username];
+    $baris[] = [];
+    $baris[] = [['v' => 'Bulan', 's' => 1], ['v' => 'Jumlah Peminjaman', 's' => 1]];
+    foreach ($chartBulan as $b) {
+        $baris[] = [$b['label'] . ' ' . substr($b['ym'], 0, 4), (int)$b['c']];
+    }
+    $baris[] = [['v' => 'Total 6 bulan', 's' => 1], ['v' => $totalBulan, 's' => 1]];
+    $baris[] = [];
+    $baris[] = [['v' => 'Target Literasi Siswa', 's' => 1]];
+    $baris[] = ['Transaksi selesai (dikembalikan)', $litKembali];
+    $baris[] = ['Total transaksi 6 bulan', $litTotal];
+    $baris[] = ['Capaian', ['v' => $literasiPct / 100, 's' => 2]];
+
+    skaju_kirim_xlsx('statistik-peminjaman-' . date('Y-m-d') . '.xlsx', $baris, [
+        'sheet' => 'Statistik Peminjaman',
+        'widths' => ['A' => 38, 'B' => 22],
+    ]);
+}
 ?>
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -401,6 +429,84 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
             margin-top: 6px;
             font-weight: 600;
         }
+
+        .stat-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .stat-export {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 14px;
+            min-height: 38px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--card-bg);
+            color: var(--primary);
+            font-family: var(--font-body);
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .stat-export:hover {
+            background: rgba(37, 99, 235, 0.08);
+            border-color: var(--primary);
+        }
+
+        .stat-export:active {
+            transform: translateY(1px);
+        }
+
+        .stat-export:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        html.dark .stat-export,
+        html.dark-mode .stat-export {
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        /* Kolom ID dan aksi transaksi tidak pecah jadi dua baris. */
+        .tbl-transaksi th:first-child,
+        .tbl-transaksi td:first-child,
+        .tbl-transaksi th:last-child,
+        .tbl-transaksi td:last-child {
+            white-space: nowrap;
+        }
+
+        @media (max-width: 900px) {
+            #statistik-peminjaman {
+                grid-template-columns: 1fr !important;
+            }
+
+            .stat-export {
+                min-height: 44px;
+            }
+
+            #statistik-peminjaman .chart-label {
+                font-size: 10px;
+                white-space: nowrap;
+            }
+        }
+
+        @media (max-width: 639px) {
+            /* Di ponsel kolom ID tidak lengket supaya tombol aksi tidak tertutup. */
+            table.data.tbl-transaksi th:first-child,
+            table.data.tbl-transaksi td:first-child {
+                position: static;
+                box-shadow: none;
+            }
+        }
     </style>
 </head>
 <body>
@@ -437,9 +543,15 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
 
         <div id="statistik-peminjaman" style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 24px; scroll-margin-top: 120px;">
             <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <div class="stat-head">
                     <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 800; margin: 0;">Statistik Peminjaman Buku</h3>
-                    <span style="font-size: 12px; color: var(--muted);">6 Bulan Terakhir (data live)</span>
+                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <span style="font-size: 12px; color: var(--muted);">6 Bulan Terakhir (data live)</span>
+                        <a class="stat-export" href="admin-transaksi.php?export=statistik">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                            Unduh Excel
+                        </a>
+                    </div>
                 </div>
 
                 <div class="chart-container" role="img" aria-label="Grafik peminjaman 6 bulan terakhir">
@@ -471,8 +583,8 @@ $literasiPct = $litTotal > 0 ? (int)round($litKembali / $litTotal * 100) : 0;
         <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); margin-bottom: 24px;">
             <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 800; margin: 0 0 16px;">Semua Transaksi Peminjaman Buku</h3>
 
-            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; width: 100%;">
-                <table class="data">
+            <div class="table-wrap cards-mobile" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; width: 100%;">
+                <table class="data tbl-transaksi">
                     <thead>
                         <tr>
                             <th>ID Transaksi</th>

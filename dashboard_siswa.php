@@ -476,7 +476,7 @@ if ($stmtLog) {
                 </a>
             </div>
 
-            <div class="table-wrap">
+            <div class="table-wrap cards-mobile">
                 <table class="data">
                     <thead>
                         <tr>
@@ -525,7 +525,7 @@ if ($stmtLog) {
                 </a>
             </div>
 
-            <div class="table-wrap">
+            <div class="table-wrap cards-mobile">
                 <table class="data">
                     <thead>
                         <tr>

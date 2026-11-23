@@ -31,6 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'siswa
 
     $filterStatus = $_POST['filter_status'] ?? 'semua';
     $filterQ = trim($_POST['filter_q'] ?? '');
+    $filterTelp = ($_POST['filter_telp'] ?? '') === 'belum' ? 'belum' : '';
 
     $hasil = 'gagal';
 
@@ -134,6 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'siswa
     $paramsRedir = [];
     if ($filterStatus !== 'semua' && $filterStatus !== '') $paramsRedir['status'] = $filterStatus;
     if ($filterQ !== '') $paramsRedir['q'] = $filterQ;
+    if ($filterTelp === 'belum') $paramsRedir['telp'] = 'belum';
     $paramsRedir['hasil'] = $hasil;
 
     header("Location: admin-pengguna.php?" . http_build_query($paramsRedir));
@@ -152,6 +154,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'telep
 
     $filterStatus = $_POST['filter_status'] ?? 'semua';
     $filterQ = trim($_POST['filter_q'] ?? '');
+    $filterTelp = ($_POST['filter_telp'] ?? '') === 'belum' ? 'belum' : '';
 
     $hasil = 'telepon_gagal';
 
@@ -213,6 +216,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'telep
     $paramsRedir = [];
     if ($filterStatus !== 'semua' && $filterStatus !== '') $paramsRedir['status'] = $filterStatus;
     if ($filterQ !== '') $paramsRedir['q'] = $filterQ;
+    if ($filterTelp === 'belum') $paramsRedir['telp'] = 'belum';
     $paramsRedir['hasil'] = $hasil;
 
     header("Location: admin-pengguna.php?" . http_build_query($paramsRedir));
@@ -229,6 +233,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'atur_
     $keteranganPoin = trim((string)($_POST['keterangan_poin'] ?? ''));
     $filterStatus = $_POST['filter_status'] ?? 'semua';
     $filterQ = trim($_POST['filter_q'] ?? '');
+    $filterTelp = ($_POST['filter_telp'] ?? '') === 'belum' ? 'belum' : '';
 
     if (!in_array($filterStatus, ['semua', 'pending', 'aktif', 'nonaktif'], true)) {
         $filterStatus = 'semua';
@@ -254,6 +259,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'atur_
     $paramsRedir = [];
     if ($filterStatus !== 'semua' && $filterStatus !== '') $paramsRedir['status'] = $filterStatus;
     if ($filterQ !== '') $paramsRedir['q'] = $filterQ;
+    if ($filterTelp === 'belum') $paramsRedir['telp'] = 'belum';
     $paramsRedir['hasil'] = $hasil;
 
     header("Location: admin-pengguna.php?" . http_build_query($paramsRedir));
@@ -271,6 +277,7 @@ if (!in_array($statusFilter, ['semua', 'pending', 'aktif', 'nonaktif'], true)) {
 }
 
 $cariQ = trim($_GET['q'] ?? '');
+$telpFilter = ($_GET['telp'] ?? '') === 'belum' ? 'belum' : '';
 
 $where = ["LOWER(u.role) = 'siswa'"];
 $params = [];
@@ -280,6 +287,9 @@ if ($statusFilter !== 'semua') {
     $where[] = "u.status = ?";
     $params[] = $statusFilter;
     $types .= 's';
+}
+if ($telpFilter === 'belum') {
+    $where[] = "(u.telepon = '' OR u.telepon_terverifikasi = 0)";
 }
 if ($cariQ !== '') {
     $where[] = "(u.nama LIKE ? OR u.nis LIKE ? OR u.email LIKE ? OR u.kelas LIKE ?)";
@@ -338,6 +348,8 @@ $resVerif = $conn->query("SELECT COUNT(*) AS c FROM user WHERE LOWER(role) = 'si
 if ($resVerif) {
     $belumVerifikasiTelp = (int)$resVerif->fetch_assoc()['c'];
 }
+
+$jumlahMasalah = ($statSiswa['pending'] > 0 ? 1 : 0) + ($belumVerifikasiTelp > 0 ? 1 : 0);
 
 $labelStatus = [
     'pending' => 'Menunggu ACC',
@@ -708,6 +720,651 @@ $hasilAksi = $_GET['hasil'] ?? '';
         .alert-box.error { background: rgba(239, 68, 68, 0.15); color: #DC2626; }
         .alert-box.peringatan { background: rgba(245, 158, 11, 0.15); color: #B45309; }
         .alert-box.info { background: rgba(37, 99, 235, 0.12); color: #2563eb; }
+
+        /* ---------- Ikon tugas admin ---------- */
+
+        .ds-head-side {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ds-borrow {
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #2563eb;
+        }
+
+        html.dark .ds-borrow,
+        html.dark-mode .ds-borrow {
+            color: #7dd3fc;
+        }
+
+        .ds-warn {
+            position: relative;
+        }
+
+        .ds-warn-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 10px;
+            border: 1px solid #fcd34d;
+            background: #fef3c7;
+            color: #b45309;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .ds-warn-btn:hover {
+            background: #fde68a;
+        }
+
+        .ds-warn-btn:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+        }
+
+        .ds-warn-count {
+            position: absolute;
+            top: -7px;
+            right: -7px;
+            min-width: 19px;
+            height: 19px;
+            padding: 0 5px;
+            border-radius: 999px;
+            border: 2px solid var(--bg-body);
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 15px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        html.dark .ds-warn-btn,
+        html.dark-mode .ds-warn-btn {
+            background: rgba(180, 83, 9, 0.28);
+            border-color: rgba(252, 211, 77, 0.4);
+            color: #fcd34d;
+        }
+
+        html.dark .ds-warn-btn:hover,
+        html.dark-mode .ds-warn-btn:hover {
+            background: rgba(180, 83, 9, 0.42);
+        }
+
+        html.dark .ds-warn-btn:focus-visible,
+        html.dark-mode .ds-warn-btn:focus-visible {
+            outline-color: #facc15;
+        }
+
+        .ds-warn-panel {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            z-index: 40;
+            width: min(370px, calc(100vw - 32px));
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--card-bg);
+            box-shadow: 0 24px 48px -24px rgba(15, 23, 42, 0.55);
+            text-align: left;
+        }
+
+        .ds-warn-panel[hidden] {
+            display: none;
+        }
+
+        .ds-warn-title {
+            margin: 0 0 12px;
+            font-family: var(--font-display);
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--ink);
+        }
+
+        .ds-warn-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 14px;
+        }
+
+        .ds-warn-item {
+            display: flex;
+            gap: 10px;
+        }
+
+        .ds-warn-item > svg {
+            flex: 0 0 auto;
+            margin-top: 2px;
+            color: #b45309;
+        }
+
+        html.dark .ds-warn-item > svg,
+        html.dark-mode .ds-warn-item > svg {
+            color: #fcd34d;
+        }
+
+        .ds-warn-item strong {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .ds-warn-item p {
+            margin: 2px 0 6px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--muted);
+        }
+
+        .ds-warn-link {
+            font-size: 12px;
+            font-weight: 700;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .ds-warn-link:hover {
+            text-decoration: underline;
+        }
+
+        .ds-warn-link:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        html.dark .ds-warn-link,
+        html.dark-mode .ds-warn-link {
+            color: #7dd3fc;
+        }
+
+        /* ---------- Tabel data siswa ---------- */
+
+        .ds-table {
+            width: 100%;
+        }
+
+        .ds-table th {
+            white-space: nowrap;
+        }
+
+        .ds-table td {
+            vertical-align: middle;
+        }
+
+        .ds-table .ds-center {
+            text-align: center;
+        }
+
+        .ds-person {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .ds-person-body {
+            min-width: 0;
+        }
+
+        .ds-name {
+            display: block;
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 13px;
+        }
+
+        .ds-uid {
+            display: block;
+            margin-top: 1px;
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: var(--muted);
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ds-stack {
+            display: grid;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .ds-nis {
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ds-muted {
+            font-size: 11.5px;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .ds-email {
+            display: block;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 12.5px;
+            color: var(--ink);
+            text-decoration: none;
+        }
+
+        .ds-email:hover {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+
+        .ds-phone-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+
+        .ds-phone {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink);
+            text-decoration: none;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ds-phone:hover {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+
+        .ds-phone--empty {
+            color: var(--muted);
+            font-weight: 500;
+            font-style: italic;
+        }
+
+        .ds-wa {
+            display: inline-flex;
+            color: #16a34a;
+            flex: 0 0 auto;
+        }
+
+        .ds-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .ds-chip--ok {
+            background: #dcfce7;
+            color: #166534;
+            border-color: #86efac;
+        }
+
+        .ds-chip--warn {
+            background: #fef3c7;
+            color: #b45309;
+            border-color: #fcd34d;
+        }
+
+        .ds-chip--off {
+            background: #f1f5f9;
+            color: #475569;
+            border-color: #cbd5e1;
+        }
+
+        html.dark .ds-chip--ok,
+        html.dark-mode .ds-chip--ok {
+            background: rgba(22, 101, 52, 0.32);
+            color: #86efac;
+            border-color: rgba(134, 239, 172, 0.35);
+        }
+
+        html.dark .ds-chip--warn,
+        html.dark-mode .ds-chip--warn {
+            background: rgba(180, 83, 9, 0.28);
+            color: #fcd34d;
+            border-color: rgba(252, 211, 77, 0.35);
+        }
+
+        html.dark .ds-chip--off,
+        html.dark-mode .ds-chip--off {
+            background: rgba(71, 85, 105, 0.32);
+            color: #cbd5e1;
+            border-color: rgba(203, 213, 225, 0.3);
+        }
+
+        .ds-actions {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+
+        .ds-ico {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .ds-ico svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .ds-ico:hover {
+            background: rgba(15, 23, 42, 0.06);
+            color: var(--ink);
+        }
+
+        .ds-ico:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+        }
+
+        .ds-ico--ok {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .ds-ico--ok:hover {
+            background: #bbf7d0;
+            color: #14532d;
+        }
+
+        .ds-ico--no {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .ds-ico--no:hover {
+            background: #fecaca;
+            color: #991b1b;
+        }
+
+        .ds-ico--neutral {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .ds-ico--neutral:hover {
+            background: #bae6fd;
+            color: #075985;
+        }
+
+        .ds-ico--outline {
+            border-color: #fca5a5;
+            color: #b91c1c;
+        }
+
+        .ds-ico--outline:hover {
+            background: #fef2f2;
+        }
+
+        html.dark .ds-ico:hover,
+        html.dark-mode .ds-ico:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f1f5f9;
+        }
+
+        html.dark .ds-ico--ok,
+        html.dark-mode .ds-ico--ok {
+            background: rgba(22, 101, 52, 0.35);
+            color: #4ade80;
+        }
+
+        html.dark .ds-ico--no,
+        html.dark-mode .ds-ico--no {
+            background: rgba(153, 27, 27, 0.35);
+            color: #fca5a5;
+        }
+
+        html.dark .ds-ico--neutral,
+        html.dark-mode .ds-ico--neutral {
+            background: rgba(3, 105, 161, 0.3);
+            color: #7dd3fc;
+        }
+
+        html.dark .ds-ico--outline,
+        html.dark-mode .ds-ico--outline {
+            border-color: rgba(252, 165, 165, 0.4);
+            color: #fca5a5;
+        }
+
+        html.dark .ds-ico:focus-visible,
+        html.dark-mode .ds-ico:focus-visible {
+            outline-color: #facc15;
+        }
+
+        .ds-num {
+            font-size: 13px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .ds-poin {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .ds-hint {
+            margin: 0 0 10px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .empty-note::before {
+            content: none;
+        }
+
+        .ds-filter-note {
+            display: flex;
+            align-items: center;
+            gap: 6px 10px;
+            flex-wrap: wrap;
+            margin: 0 0 12px;
+            padding: 8px 12px;
+            border: 1px solid #fcd34d;
+            border-radius: 10px;
+            background: #fef3c7;
+            font-size: 12px;
+            font-weight: 600;
+            color: #b45309;
+        }
+
+        .ds-filter-note a {
+            color: #92400e;
+            font-weight: 700;
+        }
+
+        html.dark .ds-filter-note,
+        html.dark-mode .ds-filter-note {
+            background: rgba(180, 83, 9, 0.28);
+            border-color: rgba(252, 211, 77, 0.35);
+            color: #fcd34d;
+        }
+
+        html.dark .ds-filter-note a,
+        html.dark-mode .ds-filter-note a {
+            color: #fde68a;
+        }
+
+        @media (max-width: 900px) {
+            .ds-warn-btn {
+                width: 44px;
+                height: 44px;
+            }
+
+            .ds-table-wrap--cards {
+                overflow: visible;
+                border: 0;
+            }
+
+            .ds-table-wrap--cards table.data {
+                display: block;
+                width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            .ds-table-wrap--cards thead {
+                display: none;
+            }
+
+            .ds-table-wrap--cards tbody,
+            .ds-table-wrap--cards tr {
+                display: block;
+            }
+
+            .ds-table-wrap--cards tr {
+                padding: 14px 16px;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                background: var(--card-bg);
+            }
+
+            .ds-table-wrap--cards tr + tr {
+                margin-top: 10px;
+            }
+
+            .ds-table-wrap--cards td {
+                display: grid;
+                grid-template-columns: 96px minmax(0, 1fr);
+                gap: 10px;
+                padding: 4px 0 !important;
+                border: 0 !important;
+                text-align: left !important;
+                white-space: normal !important;
+            }
+
+            .ds-table-wrap--cards td::before {
+                content: attr(data-label);
+                font-size: 10.5px;
+                font-weight: 700;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+                color: var(--muted);
+                padding-top: 2px;
+            }
+
+            .ds-table-wrap--cards td[data-label="Siswa"] {
+                grid-template-columns: 1fr;
+                padding-bottom: 10px !important;
+                margin-bottom: 6px;
+                border-bottom: 1px solid var(--line) !important;
+            }
+
+            .ds-table-wrap--cards td[data-label="Siswa"]::before,
+            .ds-table-wrap--cards td[data-label="Aksi"]::before {
+                content: none;
+            }
+
+            .ds-table-wrap--cards td[data-label="Aksi"] {
+                grid-template-columns: 1fr;
+                padding-top: 10px !important;
+                margin-top: 6px;
+                border-top: 1px solid var(--line) !important;
+            }
+
+            .ds-table-wrap--cards .ds-actions {
+                justify-content: flex-start;
+            }
+
+            .ds-table-wrap--cards .ds-chip,
+            .ds-table-wrap--cards .badge-status {
+                justify-self: start;
+            }
+
+            .ds-table-wrap--cards .ds-poin {
+                justify-content: flex-start;
+            }
+
+            .ds-table-wrap--cards .ds-ico {
+                width: 44px;
+                height: 44px;
+            }
+
+            .ds-table-wrap--cards .ds-ico svg {
+                width: 18px;
+                height: 18px;
+            }
+
+            .ds-table-wrap--cards .ds-name,
+            .ds-table-wrap--cards .ds-email {
+                max-width: 100%;
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+
+            .ds-table-wrap--cards table.data td:first-child {
+                position: static !important;
+                box-shadow: none !important;
+            }
+
+            .ds-table-wrap--cards td.empty-note {
+                display: block;
+                text-align: center !important;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .ds-table-wrap--cards td {
+                grid-template-columns: 1fr;
+                gap: 2px;
+            }
+
+            .ds-warn-panel {
+                position: fixed;
+                left: 16px;
+                right: 16px;
+                top: auto;
+                bottom: 16px;
+                width: auto;
+                max-height: 70vh;
+                overflow-y: auto;
+            }
+        }
     </style>
 </head>
 <body>
@@ -725,8 +1382,41 @@ $hasilAksi = $_GET['hasil'] ?? '';
                 <h1 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">Data Siswa</h1>
                 <p style="color: var(--muted); font-size: 13px; margin-top: 4px;">Setujui pendaftar baru, atur status akun, dan pantau poin serta peminjaman siswa.</p>
             </div>
-            <div style="background: var(--card-bg); border: 1px solid var(--line); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #2563eb;">
-                Sedang meminjam: <?= $sedangPinjam; ?> buku
+            <div class="ds-head-side">
+                <?php if ($jumlahMasalah > 0): ?>
+                <div class="ds-warn" id="dsWarn">
+                    <button type="button" class="ds-warn-btn" id="dsWarnBtn" aria-expanded="false" aria-controls="dsWarnPanel" aria-label="Buka <?= $jumlahMasalah; ?> hal yang perlu ditindaklanjuti" title="Perlu ditindaklanjuti">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                        <span class="ds-warn-count" aria-hidden="true"><?= $jumlahMasalah; ?></span>
+                    </button>
+                    <div class="ds-warn-panel" id="dsWarnPanel" role="region" aria-labelledby="dsWarnTitle" hidden>
+                        <p class="ds-warn-title" id="dsWarnTitle">Perlu ditindaklanjuti</p>
+                        <ul class="ds-warn-list">
+                            <?php if ($statSiswa['pending'] > 0): ?>
+                            <li class="ds-warn-item">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>
+                                <div>
+                                    <strong><?= $statSiswa['pending']; ?> pendaftar menunggu ACC</strong>
+                                    <p>Pendaftar belum bisa masuk sampai disetujui atau ditolak.</p>
+                                    <a class="ds-warn-link" href="admin-pengguna.php?status=pending">Buka tab Menunggu ACC</a>
+                                </div>
+                            </li>
+                            <?php endif; ?>
+                            <?php if ($belumVerifikasiTelp > 0): ?>
+                            <li class="ds-warn-item">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><path d="M22 2 2 22"/></svg>
+                                <div>
+                                    <strong><?= $belumVerifikasiTelp; ?> siswa belum punya nomor terverifikasi</strong>
+                                    <p>Mereka belum bisa mengajukan peminjaman sampai nomornya dikonfirmasi.</p>
+                                    <a class="ds-warn-link" href="admin-pengguna.php?telp=belum">Lihat siswa tanpa nomor</a>
+                                </div>
+                            </li>
+                            <?php endif; ?>
+                        </ul>
+                    </div>
+                </div>
+                <?php endif; ?>
+                <div class="ds-borrow">Sedang meminjam: <?= $sedangPinjam; ?> buku</div>
             </div>
         </div>
 
@@ -762,13 +1452,10 @@ $hasilAksi = $_GET['hasil'] ?? '';
             <div class="alert-box error">Aksi gagal diproses. Data siswa tidak ditemukan atau statusnya sudah sesuai.</div>
         <?php endif; ?>
 
-        <?php if ($statSiswa['pending'] > 0): ?>
-            <div class="alert-box peringatan">Ada <?= $statSiswa['pending']; ?> pendaftar yang menunggu persetujuan (ACC). Pilih tab Menunggu ACC lalu tekan Setujui atau Tolak.</div>
-        <?php endif; ?>
-
-        <?php if ($belumVerifikasiTelp > 0): ?>
-            <div class="alert-box peringatan">
-                <?= $belumVerifikasiTelp; ?> siswa belum punya nomor telepon terverifikasi. Mereka belum bisa mengajukan peminjaman sampai nomornya dikonfirmasi lewat WhatsApp atau telepon.
+        <?php if ($telpFilter === 'belum'): ?>
+            <div class="ds-filter-note">
+                Menampilkan siswa yang nomor teleponnya belum terverifikasi.
+                <a href="admin-pengguna.php<?= $statusFilter !== 'semua' ? '?status=' . htmlspecialchars($statusFilter) : ''; ?>">Tampilkan semua siswa</a>
             </div>
         <?php endif; ?>
 
@@ -816,6 +1503,7 @@ $hasilAksi = $_GET['hasil'] ?? '';
                         $p = [];
                         if ($nilai !== 'semua') $p['status'] = $nilai;
                         if ($cariQ !== '') $p['q'] = $cariQ;
+                        if ($telpFilter === 'belum') $p['telp'] = 'belum';
                         $tautan = 'admin-pengguna.php' . (!empty($p) ? '?' . http_build_query($p) : '');
                     ?>
                         <a href="<?= htmlspecialchars($tautan); ?>" class="filter-tab <?= $statusFilter === $nilai ? 'active' : ''; ?>"><?= $label; ?></a>
@@ -826,39 +1514,45 @@ $hasilAksi = $_GET['hasil'] ?? '';
                     <?php if ($statusFilter !== 'semua'): ?>
                         <input type="hidden" name="status" value="<?= htmlspecialchars($statusFilter); ?>">
                     <?php endif; ?>
+                    <?php if ($telpFilter === 'belum'): ?>
+                        <input type="hidden" name="telp" value="belum">
+                    <?php endif; ?>
                     <input type="text" name="q" class="input-ctrl" placeholder="Cari nama, NIS, email, atau kelas..." value="<?= htmlspecialchars($cariQ); ?>" aria-label="Cari siswa" style="min-width: 260px;">
                     <button type="submit" class="btn-aksi" style="background: #2563eb; color: #ffffff; padding: 9px 16px;">Terapkan</button>
                     <?php if ($cariQ !== ''): ?>
-                        <a href="admin-pengguna.php<?= $statusFilter !== 'semua' ? '?status=' . htmlspecialchars($statusFilter) : ''; ?>" class="btn-aksi" style="background: var(--line); color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; padding: 9px 16px; box-sizing: border-box;">Reset</a>
+                        <?php
+                        $resetParams = [];
+                        if ($statusFilter !== 'semua') $resetParams['status'] = $statusFilter;
+                        if ($telpFilter === 'belum') $resetParams['telp'] = 'belum';
+                        $resetUrl = 'admin-pengguna.php' . (!empty($resetParams) ? '?' . http_build_query($resetParams) : '');
+                        ?>
+                        <a href="<?= htmlspecialchars($resetUrl); ?>" class="btn-aksi" style="background: var(--line); color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; padding: 9px 16px; box-sizing: border-box;">Reset</a>
                     <?php endif; ?>
                 </form>
             </div>
 
-            <p style="margin: 0 0 10px; font-size: 11px; color: var(--muted);">
-                Nomor telepon hanya terlihat oleh admin. Siswa lain tidak bisa melihatnya.
+            <p class="ds-hint">
+                Nomor telepon hanya terlihat oleh admin. Arahkan kursor ke ikon untuk melihat fungsinya.
             </p>
 
-            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
-                <table class="data">
+            <div class="table-wrap ds-table-wrap ds-table-wrap--cards" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
+                <table class="data ds-table">
                     <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Nama</th>
-                            <th>NIS</th>
-                            <th>Kelas</th>
-                            <th>Email</th>
-                            <th>Telepon (admin)</th>
+                            <th>Siswa</th>
+                            <th>NIS / Kelas</th>
+                            <th>Kontak</th>
                             <th>Status</th>
-                            <th style="text-align: center;">Poin</th>
-                            <th style="text-align: center;">Dipinjam</th>
-                            <th style="text-align: center;">Aksi</th>
+                            <th class="ds-center">Poin</th>
+                            <th class="ds-center">Dipinjam</th>
+                            <th class="ds-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php if (empty($daftarSiswa)): ?>
                             <tr>
-                                <td colspan="10" style="text-align: center; padding: 28px; color: var(--muted);">
-                                    <?php if ($cariQ !== '' || $statusFilter !== 'semua'): ?>
+                                <td colspan="7" class="empty-note" data-label="" style="text-align: center; padding: 28px; color: var(--muted);">
+                                    <?php if ($cariQ !== '' || $statusFilter !== 'semua' || $telpFilter === 'belum'): ?>
                                         Tidak ada siswa yang cocok dengan filter ini.
                                     <?php else: ?>
                                         Belum ada akun siswa yang terdaftar.
@@ -872,94 +1566,122 @@ $hasilAksi = $_GET['hasil'] ?? '';
                                 $fotoS = trim((string)($siswa['foto'] ?? ''));
                                 $punyaFotoS = $fotoS !== '' && file_exists(__DIR__ . '/' . $fotoS);
                                 $namaS = (string)$siswa['nama'];
+                                $namaAttrS = htmlspecialchars($namaS, ENT_QUOTES);
                                 $teleponS = trim((string)($siswa['telepon'] ?? ''));
                                 $terverifikasiS = (int)($siswa['telepon_terverifikasi'] ?? 0) === 1;
                                 $waS = $teleponS !== '' ? preg_replace('/^0/', '62', $teleponS) : '';
                                 $waPesanS = rawurlencode('Halo ' . $namaS . ', ini Pustakawan Skaju. Kami ingin konfirmasi nomor telepon untuk akun perpustakaan. Apakah nomor ini benar milik kamu?');
+                                $uidS = 'USR-' . str_pad((string)$siswa['UserID'], 5, '0', STR_PAD_LEFT);
                                 ?>
                                 <tr>
-                                    <td><strong>USR-<?= str_pad((string)$siswa['UserID'], 5, '0', STR_PAD_LEFT); ?></strong></td>
-                                    <td>
-                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                    <td data-label="Siswa">
+                                        <div class="ds-person">
                                             <?php if ($punyaFotoS): ?>
                                                 <img class="avatar-siswa" src="<?= htmlspecialchars($fotoS, ENT_QUOTES); ?>" alt="">
                                             <?php else: ?>
                                                 <span class="avatar-huruf" aria-hidden="true"><?= htmlspecialchars(strtoupper(substr($namaS, 0, 1))); ?></span>
                                             <?php endif; ?>
-                                            <strong><?= htmlspecialchars($namaS); ?></strong>
-                                        </div>
-                                    </td>
-                                    <td><?= htmlspecialchars((string)$siswa['nis']); ?></td>
-                                    <td><?= htmlspecialchars((string)$siswa['kelas']); ?></td>
-                                    <td><?= htmlspecialchars((string)$siswa['email']); ?></td>
-                                    <td>
-                                        <?php if ($teleponS !== ''): ?>
-                                            <div style="display: flex; align-items: center; gap: 6px;">
-                                                <a href="tel:<?= htmlspecialchars($teleponS, ENT_QUOTES); ?>" style="color: inherit; text-decoration: none; white-space: nowrap;"><?= htmlspecialchars($teleponS); ?></a>
-                                                <a href="https://wa.me/<?= htmlspecialchars($waS, ENT_QUOTES); ?>?text=<?= htmlspecialchars($waPesanS, ENT_QUOTES); ?>" target="_blank" rel="noopener" title="Chat WhatsApp" aria-label="Chat WhatsApp" style="color: #16a34a; text-decoration: none; display: inline-flex; flex: 0 0 auto;">
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-                                                </a>
+                                            <div class="ds-person-body">
+                                                <strong class="ds-name" title="<?= $namaAttrS; ?>"><?= htmlspecialchars($namaS); ?></strong>
+                                                <span class="ds-uid"><?= $uidS; ?></span>
                                             </div>
-                                        <?php else: ?>
-                                            <span style="color: var(--muted);">-</span>
-                                        <?php endif; ?>
-
-                                        <div style="margin-top: 4px;">
-                                            <?php if ($teleponS === ''): ?>
-                                                <span style="font-size: 10px; font-weight: 700; color: var(--muted);">Nomor kosong</span>
-                                            <?php elseif ($terverifikasiS): ?>
-                                                <span style="font-size: 10px; font-weight: 700; color: #16a34a;">Terverifikasi</span>
-                                            <?php else: ?>
-                                                <span style="font-size: 10px; font-weight: 700; color: #b45309;">Belum verifikasi</span>
-                                            <?php endif; ?>
                                         </div>
-
-                                        <form action="admin-pengguna.php" method="POST" style="display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 4px;">
-                                            <input type="hidden" name="action" value="telepon">
-                                            <input type="hidden" name="user_id" value="<?= (int)$siswa['UserID']; ?>">
-                                            <input type="hidden" name="filter_status" value="<?= htmlspecialchars($statusFilter); ?>">
-                                            <input type="hidden" name="filter_q" value="<?= htmlspecialchars($cariQ); ?>">
-
-                                            <button type="button" class="btn-aksi btn-netral" style="padding: 2px 7px; font-size: 10px; line-height: 1.3;" onclick="ubahTeleponSiswa(<?= (int)$siswa['UserID']; ?>, <?= htmlspecialchars(json_encode($teleponS, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES); ?>)">
-                                                <?= $teleponS === '' ? 'Isi nomor' : 'Ubah'; ?>
-                                            </button>
-
-                                            <?php if ($teleponS !== '' && !$terverifikasiS): ?>
-                                                <button type="submit" name="subaksi" value="verifikasi" class="btn-aksi btn-setuju" style="padding: 2px 7px; font-size: 10px; line-height: 1.3;" title="Tandai nomor sudah dikonfirmasi lewat telepon atau WhatsApp">Verifikasi</button>
-                                            <?php elseif ($terverifikasiS): ?>
-                                                <button type="submit" name="subaksi" value="batal" class="btn-aksi btn-netral" style="padding: 2px 7px; font-size: 10px; line-height: 1.3;" onclick="return confirm('Cabut verifikasi nomor telepon siswa ini?');">Batal</button>
-                                            <?php endif; ?>
-                                        </form>
                                     </td>
-                                    <td>
+                                    <td data-label="NIS / Kelas">
+                                        <div class="ds-stack">
+                                            <span class="ds-nis"><?= htmlspecialchars((string)$siswa['nis']); ?></span>
+                                            <span class="ds-muted"><?= htmlspecialchars((string)$siswa['kelas']); ?></span>
+                                        </div>
+                                    </td>
+                                    <td data-label="Kontak">
+                                        <div class="ds-stack">
+                                            <a class="ds-email" href="mailto:<?= htmlspecialchars((string)$siswa['email'], ENT_QUOTES); ?>" title="<?= htmlspecialchars((string)$siswa['email'], ENT_QUOTES); ?>"><?= htmlspecialchars((string)$siswa['email']); ?></a>
+                                            <div class="ds-phone-row">
+                                                <?php if ($teleponS !== ''): ?>
+                                                    <a class="ds-phone" href="tel:<?= htmlspecialchars($teleponS, ENT_QUOTES); ?>"><?= htmlspecialchars($teleponS); ?></a>
+                                                    <a class="ds-wa" href="https://wa.me/<?= htmlspecialchars($waS, ENT_QUOTES); ?>?text=<?= htmlspecialchars($waPesanS, ENT_QUOTES); ?>" target="_blank" rel="noopener" title="Chat WhatsApp" aria-label="Chat WhatsApp dengan <?= $namaAttrS; ?>">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                                                    </a>
+                                                <?php else: ?>
+                                                    <span class="ds-phone ds-phone--empty">Belum ada nomor</span>
+                                                <?php endif; ?>
+
+                                                <?php if ($teleponS === ''): ?>
+                                                    <span class="ds-chip ds-chip--off">Tanpa nomor</span>
+                                                <?php elseif ($terverifikasiS): ?>
+                                                    <span class="ds-chip ds-chip--ok">Terverifikasi</span>
+                                                <?php else: ?>
+                                                    <span class="ds-chip ds-chip--warn">Belum verifikasi</span>
+                                                <?php endif; ?>
+
+                                                <form action="admin-pengguna.php" method="POST" style="display: inline-flex; align-items: center; gap: 4px; margin: 0;">
+                                                    <input type="hidden" name="action" value="telepon">
+                                                    <input type="hidden" name="user_id" value="<?= (int)$siswa['UserID']; ?>">
+                                                    <input type="hidden" name="filter_status" value="<?= htmlspecialchars($statusFilter); ?>">
+                                                    <input type="hidden" name="filter_q" value="<?= htmlspecialchars($cariQ); ?>">
+                                                    <input type="hidden" name="filter_telp" value="<?= htmlspecialchars($telpFilter); ?>">
+
+                                                    <button type="button" class="ds-ico ds-ico--neutral" title="<?= $teleponS === '' ? 'Isi nomor telepon' : 'Ubah nomor telepon'; ?>" aria-label="<?= $teleponS === '' ? 'Isi nomor telepon' : 'Ubah nomor telepon'; ?> <?= $namaAttrS; ?>" onclick="ubahTeleponSiswa(<?= (int)$siswa['UserID']; ?>, <?= htmlspecialchars(json_encode($teleponS, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES); ?>)">
+                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                                    </button>
+
+                                                    <?php if ($teleponS !== '' && !$terverifikasiS): ?>
+                                                        <button type="submit" name="subaksi" value="verifikasi" class="ds-ico ds-ico--ok" title="Tandai nomor terverifikasi" aria-label="Tandai nomor <?= $namaAttrS; ?> terverifikasi">
+                                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                                        </button>
+                                                    <?php elseif ($terverifikasiS): ?>
+                                                        <button type="submit" name="subaksi" value="batal" class="ds-ico" title="Cabut verifikasi nomor" aria-label="Cabut verifikasi nomor <?= $namaAttrS; ?>" onclick="return confirm('Cabut verifikasi nomor telepon siswa ini?');">
+                                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                                                        </button>
+                                                    <?php endif; ?>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td data-label="Status">
                                         <span class="badge-status badge-<?= htmlspecialchars($statusS); ?>">
                                             <?= htmlspecialchars($labelStatus[$statusS] ?? ucfirst($statusS)); ?>
                                         </span>
                                     </td>
-                                    <td style="text-align: center;">
-                                        <div><?= (int)$siswa['poin']; ?></div>
-                                        <button type="button" class="btn-aksi btn-netral" style="margin-top: 3px; padding: 2px 7px; font-size: 10px; line-height: 1.3;" title="Atur poin siswa" onclick="aturPoinSiswa(<?= (int)$siswa['UserID']; ?>)">Atur</button>
+                                    <td data-label="Poin" class="ds-center">
+                                        <span class="ds-poin">
+                                            <span class="ds-num"><?= (int)$siswa['poin']; ?></span>
+                                            <button type="button" class="ds-ico ds-ico--neutral" title="Atur poin siswa" aria-label="Atur poin <?= $namaAttrS; ?>" onclick="aturPoinSiswa(<?= (int)$siswa['UserID']; ?>)">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                            </button>
+                                        </span>
                                     </td>
-                                    <td style="text-align: center;" title="Total peminjaman: <?= (int)$siswa['total_pinjam']; ?>">
-                                        <?= (int)$siswa['dipinjam']; ?>
+                                    <td data-label="Dipinjam" class="ds-center" title="Total peminjaman: <?= (int)$siswa['total_pinjam']; ?>">
+                                        <span class="ds-num"><?= (int)$siswa['dipinjam']; ?></span>
                                     </td>
-                                    <td style="text-align: center;">
-                                        <form action="admin-pengguna.php" method="POST" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;">
+                                    <td data-label="Aksi" class="ds-center">
+                                        <form action="admin-pengguna.php" method="POST" class="ds-actions">
                                             <input type="hidden" name="action" value="siswa">
                                             <input type="hidden" name="user_id" value="<?= (int)$siswa['UserID']; ?>">
                                             <input type="hidden" name="filter_status" value="<?= htmlspecialchars($statusFilter); ?>">
                                             <input type="hidden" name="filter_q" value="<?= htmlspecialchars($cariQ); ?>">
+                                            <input type="hidden" name="filter_telp" value="<?= htmlspecialchars($telpFilter); ?>">
 
                                             <?php if ($statusS === 'pending'): ?>
-                                                <button type="submit" name="aksi" value="setujui" class="btn-aksi btn-setuju">Setujui</button>
-                                                <button type="submit" name="aksi" value="tolak" class="btn-aksi btn-tolak" onclick="return confirm('Tolak pendaftaran ini? Akun dinonaktifkan dan siswa diberi notifikasi.');">Tolak</button>
+                                                <button type="submit" name="aksi" value="setujui" class="ds-ico ds-ico--ok" title="Setujui pendaftaran" aria-label="Setujui pendaftaran <?= $namaAttrS; ?>">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                                </button>
+                                                <button type="submit" name="aksi" value="tolak" class="ds-ico ds-ico--no" title="Tolak pendaftaran" aria-label="Tolak pendaftaran <?= $namaAttrS; ?>" onclick="return confirm('Tolak pendaftaran ini? Akun dinonaktifkan dan siswa diberi notifikasi.');">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                                </button>
                                             <?php elseif ($statusS === 'aktif'): ?>
-                                                <button type="submit" name="aksi" value="nonaktifkan" class="btn-aksi btn-netral" onclick="return confirm('Nonaktifkan akun siswa ini? Siswa tidak bisa login sampai diaktifkan lagi.');">Nonaktifkan</button>
+                                                <button type="submit" name="aksi" value="nonaktifkan" class="ds-ico ds-ico--neutral" title="Nonaktifkan akun" aria-label="Nonaktifkan akun <?= $namaAttrS; ?>" onclick="return confirm('Nonaktifkan akun siswa ini? Siswa tidak bisa login sampai diaktifkan lagi.');">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                                </button>
                                             <?php else: ?>
-                                                <button type="submit" name="aksi" value="aktifkan" class="btn-aksi btn-setuju">Aktifkan</button>
+                                                <button type="submit" name="aksi" value="aktifkan" class="ds-ico ds-ico--ok" title="Aktifkan akun" aria-label="Aktifkan akun <?= $namaAttrS; ?>">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+                                                </button>
                                             <?php endif; ?>
 
-                                            <button type="submit" name="aksi" value="hapus" class="btn-aksi btn-hapus" onclick="return confirm('Hapus akun siswa ini permanen? Tindakan ini tidak bisa dibatalkan.');">Hapus</button>
+                                            <button type="submit" name="aksi" value="hapus" class="ds-ico ds-ico--outline" title="Hapus akun" aria-label="Hapus akun <?= $namaAttrS; ?>" onclick="return confirm('Hapus akun siswa ini permanen? Tindakan ini tidak bisa dibatalkan.');">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                                            </button>
                                         </form>
                                     </td>
                                 </tr>
@@ -1109,7 +1831,8 @@ $hasilAksi = $_GET['hasil'] ?? '';
                 perubahan_poin: delta,
                 keterangan_poin: ket.trim(),
                 filter_status: <?= json_encode($statusFilter, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>,
-                filter_q: <?= json_encode($cariQ, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>
+                filter_q: <?= json_encode($cariQ, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>,
+                filter_telp: <?= json_encode($telpFilter, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>
             };
 
             Object.keys(fields).forEach(function (name) {
@@ -1145,7 +1868,8 @@ $hasilAksi = $_GET['hasil'] ?? '';
                 user_id: userId,
                 telepon_baru: nomor,
                 filter_status: <?= json_encode($statusFilter, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>,
-                filter_q: <?= json_encode($cariQ, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>
+                filter_q: <?= json_encode($cariQ, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>,
+                filter_telp: <?= json_encode($telpFilter, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>
             };
 
             Object.keys(fields).forEach(function (name) {
@@ -1159,6 +1883,39 @@ $hasilAksi = $_GET['hasil'] ?? '';
             document.body.appendChild(form);
             form.submit();
         }
+
+        /* ==================================================
+           Warning popover (DS issues): open/close/Escape
+           ================================================== */
+        (function () {
+            var btn = document.getElementById('dsWarnBtn');
+            var panel = document.getElementById('dsWarnPanel');
+            if (!btn || !panel) return;
+
+            function buka() {
+                panel.hidden = false;
+                btn.setAttribute('aria-expanded', 'true');
+                btn.focus();
+            }
+
+            function tutup() {
+                panel.hidden = true;
+                btn.setAttribute('aria-expanded', 'false');
+            }
+
+            btn.addEventListener('click', function (event) {
+                event.stopPropagation();
+                if (panel.hidden) buka(); else tutup();
+            });
+
+            document.addEventListener('click', function (event) {
+                if (!panel.contains(event.target) && !btn.contains(event.target)) tutup();
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && !panel.hidden) tutup();
+            });
+        })();
     </script>
 </body>
 </html>

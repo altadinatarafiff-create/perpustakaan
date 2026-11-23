@@ -106,7 +106,7 @@ if (!function_exists('skaju_admin_sub_aktif')) {
                 </div>
             </div>
 
-            <div class="nav-dropdown<?= skaju_admin_grup_aktif(['pengguna', 'buku', 'kunjungan'], $activePage); ?>">
+            <div class="nav-dropdown<?= skaju_admin_grup_aktif(['pengguna', 'buku', 'kunjungan', 'data-admin'], $activePage); ?>">
                 <button type="button" class="nav-dropdown-btn" aria-expanded="false" aria-controls="menuData">
                     Data
                     <svg class="nav-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -115,7 +115,7 @@ if (!function_exists('skaju_admin_sub_aktif')) {
                 </button>
                 <div class="nav-dropdown-menu" id="menuData">
                     <a href="admin-pengguna.php"<?= skaju_admin_sub_aktif('pengguna', $activePage); ?>>Data Siswa</a>
-                    <a href="dashboard_admin.php#daftar-admin"<?= skaju_admin_sub_aktif('data-admin', $activePage); ?>>Data Admin</a>
+                    <a href="admin-admin.php"<?= skaju_admin_sub_aktif('data-admin', $activePage); ?>>Data Admin</a>
                     <a href="admin-buku.php"<?= skaju_admin_sub_aktif('buku', $activePage); ?>>Data Buku</a>
                     <a href="admin-kunjungan.php"<?= skaju_admin_sub_aktif('kunjungan', $activePage); ?>>Data Kunjungan</a>
                 </div>
@@ -308,7 +308,7 @@ if (!function_exists('skaju_admin_sub_aktif')) {
                 </summary>
                 <div class="mobile-sub">
                     <a href="admin-pengguna.php">Data Siswa</a>
-                    <a href="dashboard_admin.php#daftar-admin">Data Admin</a>
+                    <a href="admin-admin.php">Data Admin</a>
                     <a href="admin-buku.php">Data Buku</a>
                     <a href="admin-kunjungan.php">Data Kunjungan</a>
                 </div>
@@ -707,6 +707,7 @@ html.dark-mode .mobile-group[open] summary,
     background: rgba(56, 189, 248, 0.12) !important;
 }
 </style>
+<link rel="stylesheet" href="style-admin-fresh.css?v=20261120-admin4">
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -804,3 +805,4 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
+<script src="table-cards.js" defer></script>

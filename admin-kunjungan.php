@@ -617,7 +617,7 @@ $hasilAksi = $_GET['hasil'] ?? '';
                 </form>
             </div>
 
-            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
+            <div class="table-wrap cards-mobile" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
                 <table class="data">
                     <thead>
                         <tr>

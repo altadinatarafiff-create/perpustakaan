@@ -318,6 +318,7 @@ html.dark-mode .profile-menu-inner,
     border-bottom-color: #334155 !important;
 }
 </style>
+<link rel="stylesheet" href="style-admin-fresh.css?v=20261120-admin4">
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {

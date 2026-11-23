@@ -425,3 +425,4 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 </script>
+<script src="table-cards.js" defer></script>

@@ -593,6 +593,66 @@ foreach ($dataPerpanjangan as $item) {
             color: #b45309;
         }
 
+        /* ---------- Ikon aksi admin (mirip Data Siswa) ---------- */
+        .perpanjang-ico {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            padding: 0;
+        }
+        .perpanjang-ico svg {
+            width: 16px;
+            height: 16px;
+            display: block;
+        }
+        .perpanjang-ico--terima {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        html.dark .perpanjang-ico--terima,
+        html.dark-mode .perpanjang-ico--terima {
+            background: rgba(22, 101, 52, 0.3);
+            border-color: rgba(34, 197, 94, 0.35);
+            color: #4ade80;
+        }
+        .perpanjang-ico--terima:hover {
+            background: #bbf7d0;
+            transform: translateY(-1px);
+        }
+        html.dark .perpanjang-ico--terima:hover,
+        html.dark-mode .perpanjang-ico--terima:hover {
+            background: rgba(22, 101, 52, 0.45);
+        }
+
+        .perpanjang-ico--tolak {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+        html.dark .perpanjang-ico--tolak,
+        html.dark-mode .perpanjang-ico--tolak {
+            background: rgba(153, 27, 27, 0.3);
+            border-color: rgba(153, 27, 27, 0.35);
+            color: #fca5a5;
+        }
+        .perpanjang-ico--tolak:hover {
+            background: #fecaca;
+            transform: translateY(-1px);
+        }
+        html.dark .perpanjang-ico--tolak:hover,
+        html.dark-mode .perpanjang-ico--tolak:hover {
+            background: rgba(153, 27, 27, 0.45);
+        }
+
         .count-pill {
             color: #2563eb;
         }
@@ -674,7 +734,7 @@ if (is_file(__DIR__ . '/Navbar-admin.php')) {
             <?php if (empty($dataPerpanjangan)): ?>
                 <div style="border: 1px solid var(--line); border-radius: 12px; padding: 28px; text-align: center; color: var(--muted);">Belum ada pengajuan perpanjangan dari siswa.</div>
             <?php else: ?>
-                <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
+                <div class="table-wrap cards-mobile" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;">
                     <table class="data">
                     <thead>
                         <tr>
@@ -708,8 +768,12 @@ if (is_file(__DIR__ . '/Navbar-admin.php')) {
                                         <?php if ($status === 'pending'): ?>
                                             <form method="post" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;">
                                                 <input type="hidden" name="perpanjangan_id" value="<?= (int)$baris['PerpanjanganID'] ?>">
-                                                <button type="submit" name="aksi" value="terima" class="btn-aksi btn-setuju" onclick="return confirm('Setujui perpanjangan buku ini?')">Terima</button>
-                                                <button type="submit" name="aksi" value="tolak" class="btn-aksi btn-tolak" onclick="return confirm('Yakin ingin menolak pengajuan ini?')">Tolak</button>
+                                                <button type="submit" name="aksi" value="terima" class="perpanjang-ico perpanjang-ico--terima" title="Setujui perpanjangan" aria-label="Setujui perpanjangan buku" onclick="return confirm('Setujui perpanjangan buku ini?')">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                                </button>
+                                                <button type="submit" name="aksi" value="tolak" class="perpanjang-ico perpanjang-ico--tolak" title="Tolak perpanjangan" aria-label="Tolak perpanjangan buku" onclick="return confirm('Yakin ingin menolak pengajuan ini?')">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                                </button>
                                             </form>
                                         <?php else: ?>
                                             <span style="font-size: 12px; color: var(--muted);">Selesai</span>

@@ -2958,3 +2958,174 @@ html, body { overflow-x: hidden; max-width: 100%; }
 @media (max-width: 639px) {
     :focus-visible { outline: 3px solid var(--blue-600); outline-offset: 2px; }
 }
+
+/* ============================================================
+   NAVBAR PONSEL — semua kontrol tetap utuh di 375px
+   ============================================================ */
+@media (max-width: 639px) {
+    .site-header .header-inner { gap: 8px; }
+    /* Panah kembali tidak diperlukan: logo sudah menuju beranda/dashboard. */
+    .site-header .back-btn { display: none !important; }
+    .site-header .brand { min-width: 0; }
+    .site-header .brand-text { min-width: 0; }
+    .site-header .brand-title { white-space: nowrap; font-size: 15px !important; }
+    .site-header .header-actions { gap: 6px !important; flex-shrink: 0; }
+
+    .site-header .notif-btn,
+    .site-header #themeToggle,
+    .site-header .menu-btn {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+    }
+
+    .site-header .profile-btn {
+        min-width: 44px;
+        min-height: 44px;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 399px) {
+    /* Layar sangat sempit: sisakan logo saja, nama ada di topbar. */
+    .site-header .brand-text { display: none !important; }
+}
+
+/* ============================================================
+   TABEL MENJADI KARTU DI PONSEL
+   ============================================================ */
+@media (max-width: 639px) {
+    .table-wrap.cards-mobile {
+        overflow: visible !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+    }
+
+    .table-wrap.cards-mobile table {
+        display: block;
+        width: 100% !important;
+        min-width: 0 !important;
+        border-collapse: separate;
+    }
+
+    .table-wrap.cards-mobile thead { display: none; }
+    .table-wrap.cards-mobile tbody { display: block; }
+
+    .table-wrap.cards-mobile tbody tr {
+        display: block;
+        padding: 14px;
+        border: 1px solid var(--line, #DCE7F3);
+        border-radius: 12px;
+        background: var(--card-bg, #FFFFFF);
+    }
+
+    .table-wrap.cards-mobile tbody tr + tr { margin-top: 10px; }
+
+    .table-wrap.cards-mobile tbody td {
+        display: grid;
+        grid-template-columns: 104px minmax(0, 1fr);
+        gap: 8px;
+        align-items: start;
+        position: static !important;
+        left: auto !important;
+        z-index: auto !important;
+        min-width: 0 !important;
+        padding: 4px 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        text-align: left !important;
+        white-space: normal !important;
+        overflow-wrap: break-word !important;
+        word-break: normal !important;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .table-wrap.cards-mobile tbody td::before {
+        content: attr(data-label);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: var(--muted, #64748B);
+        padding-top: 2px;
+    }
+
+    .table-wrap.cards-mobile tbody td:first-child {
+        display: block;
+        padding: 0 0 9px !important;
+        margin-bottom: 6px;
+        border-bottom: 1px solid var(--line, #DCE7F3) !important;
+        font-weight: 800;
+        font-size: 14px;
+    }
+
+    .table-wrap.cards-mobile tbody td:first-child::before { content: none; }
+
+    .table-wrap.cards-mobile tbody td[data-label="Aksi"],
+    .table-wrap.cards-mobile tbody td[data-label="Aksi Admin"] {
+        display: block;
+        padding-top: 10px !important;
+        margin-top: 8px;
+        border-top: 1px solid var(--line, #DCE7F3) !important;
+    }
+
+    .table-wrap.cards-mobile tbody td[data-label="Aksi"]::before,
+    .table-wrap.cards-mobile tbody td[data-label="Aksi Admin"]::before { content: none; }
+
+    .table-wrap.cards-mobile tbody td[data-label="Aksi"] form,
+    .table-wrap.cards-mobile tbody td[data-label="Aksi Admin"] form {
+        display: flex !important;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .table-wrap.cards-mobile tbody td button,
+    .table-wrap.cards-mobile tbody td .btn-aksi {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 9px 14px !important;
+        font-size: 13px !important;
+        border-radius: 8px;
+    }
+
+    .table-wrap.cards-mobile tbody td a.btn,
+    .table-wrap.cards-mobile tbody td .btn { min-height: 44px; }
+
+    .table-wrap.cards-mobile .catatan-input {
+        flex: 1 1 100%;
+        min-height: 44px;
+    }
+
+    .table-wrap.cards-mobile tbody td[colspan] {
+        display: block;
+        text-align: center !important;
+        padding: 12px 0 !important;
+    }
+
+    .table-wrap.cards-mobile tbody td[colspan]::before { content: none; }
+
+    /* Kartu buku: cover tetap tampil, tetapi bukan sebagai judul kartu. */
+    .table-wrap.cards-mobile--book tbody td:first-child { display: none; }
+
+    html.dark .table-wrap.cards-mobile tbody tr,
+    html.dark-mode .table-wrap.cards-mobile tbody tr {
+        background: #14233C;
+        border-color: #1E3A5F;
+    }
+
+    html.dark .table-wrap.cards-mobile tbody td,
+    html.dark-mode .table-wrap.cards-mobile tbody td {
+        color: #E2E8F0;
+        border-color: #1E3A5F;
+    }
+
+    html.dark .table-wrap.cards-mobile tbody td::before,
+    html.dark-mode .table-wrap.cards-mobile tbody td::before {
+        color: #94A3B8;
+    }
+}
