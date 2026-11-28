@@ -427,6 +427,21 @@ body {
     color: #2563EB;
 }
 
+@media (max-width: 639px) {
+    .nav-links {
+        gap: 12px;
+    }
+
+    .nav-links a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 56px;
+        padding: 0 8px;
+    }
+}
+
 
 /* ==================================================
    FORM CONTENT
@@ -531,6 +546,15 @@ h1 span {
     color: #2563EB;
     font-weight: 700;
     text-decoration: none;
+}
+
+@media (max-width: 639px) {
+    .login-text a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 2px;
+    }
 }
 
 
@@ -1405,6 +1429,29 @@ select:focus {
     .clear,
     .submit {
         width: 100%;
+    }
+}
+
+@media (max-width: 639px) {
+    .password-toggle {
+        width: 44px;
+        height: 44px;
+    }
+
+    .back-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    select {
+        min-height: 44px;
+    }
+
+    /* Cegah iOS memperbesar halaman saat input difokuskan. */
+    input,
+    select {
+        height: 44px;
+        font-size: 16px;
     }
 }
 

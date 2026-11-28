@@ -652,7 +652,7 @@ if (($_GET['export'] ?? '') === 'statistik') {
                                                 <button type="submit" style="padding: 6px 12px; background: #dcfce7; color: #166534; border: none; border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer;">Setujui</button>
                                             </form>
                                         <?php else: ?>
-                                            <a href="admin-pengguna.php?q=<?= urlencode((string)$trx['nama_user']); ?>" style="display:inline-block; padding: 6px 10px; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 11px; font-weight: 600; text-decoration: none;" title="Buka Data Siswa untuk mengisi dan memverifikasi nomor">
+                                            <a href="admin-pengguna.php?q=<?= urlencode((string)$trx['nama_user']); ?>" class="verify-phone-link" style="display:inline-block; padding: 6px 10px; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 11px; font-weight: 600; text-decoration: none;" title="Buka Data Siswa untuk mengisi dan memverifikasi nomor">
                                                 Verifikasi nomor dulu
                                             </a>
                                         <?php endif; ?>

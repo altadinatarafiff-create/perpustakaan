@@ -736,6 +736,50 @@ html.dark .site-footer-navy {
         width: 100%;
     }
 }
+
+/* Ponsel: judul boleh 2 baris, tombol tetap 44px agar mudah disentuh. */
+@media(max-width:639px){
+    .book-name {
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        min-height: 2.7em;
+    }
+    .book-fav {
+        top: 0;
+        right: 0;
+        width: 44px;
+        height: 44px;
+    }
+    .borrow-btn {
+        height: auto;
+        min-height: 44px;
+        padding: 9px 8px;
+        white-space: normal;
+        line-height: 1.25;
+    }
+
+    /* Jumlah buku ganjil: kartu terakhir melebar penuh, cover di kiri,
+       supaya kolom kanan tidak menganggur. */
+    .book-grid-new > .book-item:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 108px minmax(0, 1fr);
+        column-gap: 12px;
+        align-items: start;
+    }
+
+    .book-grid-new > .book-item:last-child:nth-child(odd) .book-content {
+        padding-top: 0;
+    }
+
+    .book-grid-new > .book-item:last-child:nth-child(odd) .book-name {
+        min-height: 0;
+        margin-bottom: 6px;
+    }
+    .genre-list {
+        padding-right: 16px;
+    }
+}
 </style>
 </head>
 

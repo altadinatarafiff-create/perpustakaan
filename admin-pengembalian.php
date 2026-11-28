@@ -595,7 +595,7 @@ if (is_file(__DIR__ . '/Navbar-admin.php')) {
             </div>
         <?php endif; ?>
 
-        <section id="statistik-pengembalian" aria-label="Statistik pengajuan pengembalian" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 24px; scroll-margin-top: 120px;">
+        <section id="statistik-pengembalian" class="stat-grid-mobile stat-grid-mobile--3" aria-label="Statistik pengajuan pengembalian" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 24px; scroll-margin-top: 120px;">
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); position: relative; overflow: hidden;">
                 <div style="position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: #d97706;"></div>
                 <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Menunggu Konfirmasi</div>

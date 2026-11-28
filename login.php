@@ -2,6 +2,15 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 
+// Auto-redirect ke versi mobile jika dari HP
+if (!isset($_GET['desktop']) && !isset($_SESSION['prefer_desktop'])) {
+    $ua = strtolower($_SERVER['HTTP_USER_AGENT'] ?? '');
+    if (preg_match('/mobile|android|iphone|ipod|blackberry|opera mini|iemobile|wpdesktop/i', $ua)) {
+        header("Location: mobile/login.php");
+        exit;
+    }
+}
+
 $pesan = '';
 
 if (isset($_POST['login'])) {
@@ -604,6 +613,21 @@ if (isset($_POST['login'])) {
         color: #2563EB;
     }
 
+    @media (max-width: 639px) {
+        .nav-links {
+            gap: 12px;
+        }
+
+        .nav-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            min-width: 56px;
+            padding: 0 8px;
+        }
+    }
+
     /* ==================================================
        FORM
        ================================================== */
@@ -678,6 +702,15 @@ if (isset($_POST['login'])) {
 
     .register-text a:hover {
         background: #DBEAFE;
+    }
+
+    @media (max-width: 639px) {
+        .register-text a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            padding: 0 2px;
+        }
     }
 
     /* ==================================================
@@ -1082,6 +1115,23 @@ if (isset($_POST['login'])) {
     .clear,
     .submit {
         width: 100%;
+    }
+}
+
+@media (max-width: 639px) {
+    .password-toggle {
+        width: 44px;
+        height: 44px;
+    }
+
+    .back-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    /* Cegah iOS memperbesar halaman saat input difokuskan. */
+    input {
+        font-size: 16px;
     }
 }
 

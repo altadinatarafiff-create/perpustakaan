@@ -1,5 +1,5 @@
 /* ============================================================
-   Perpus SKaju — CSS Murni
+   Perpus SKaju â€” CSS Murni
    File: style-skaju-murni.css
    ============================================================ */
 
@@ -1459,7 +1459,14 @@ img {
 .rails {
     margin-top: 24px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 32px;
+}
+
+/* Tanpa ini, kolom grid melebar mengikuti isi rail dan link
+   "Lihat semua" terdorong keluar layar pada ponsel. */
+.rail {
+    min-width: 0;
 }
 
 .rail-head {
@@ -2494,7 +2501,7 @@ table.data tr:first-child td {
 }
 
 /* ============================================================
-   LOGO NAVBAR — gambar dari navbaruser.php (pic/logobuk.jpg)
+   LOGO NAVBAR â€” gambar dari navbaruser.php (pic/logobuk.jpg)
    Dipakai di navbar-user, navbar-guest, navbar-admin.
    Ukuran disamakan dengan .brand-logo (40x40, rounded 10px).
    ============================================================ */
@@ -2871,7 +2878,7 @@ html.dark-mode .site-footer-navy {
 }
 
 /* ============================================================
-   RESPONSIVE — ALL DEVICES (mobile-first)
+   RESPONSIVE â€” ALL DEVICES (mobile-first)
    ============================================================ */
 .container { width: 100%; margin-left: auto; margin-right: auto; padding-left: 16px; padding-right: 16px; }
 @media (min-width: 640px) { .container { padding-left: 24px; padding-right: 24px; } }
@@ -2960,7 +2967,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
 }
 
 /* ============================================================
-   NAVBAR PONSEL — semua kontrol tetap utuh di 375px
+   NAVBAR PONSEL â€” semua kontrol tetap utuh di 375px
    ============================================================ */
 @media (max-width: 639px) {
     .site-header .header-inner { gap: 8px; }
@@ -3127,5 +3134,327 @@ html, body { overflow-x: hidden; max-width: 100%; }
     html.dark .table-wrap.cards-mobile tbody td::before,
     html.dark-mode .table-wrap.cards-mobile tbody td::before {
         color: #94A3B8;
+    }
+}
+
+/* ============================================================
+   SENTUHAN AKHIR PONSEL â€” target sentuh minimal 44px
+   ============================================================ */
+.notif-read-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+}
+
+.card-link-action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+}
+
+.logout-link {
+    min-height: 32px;
+}
+
+@media (max-width: 639px) {
+    .notif-read-link {
+        min-height: 44px;
+        padding: 0 4px;
+    }
+
+    .card-link-action,
+    .logout-link {
+        min-height: 44px;
+    }
+
+    .verify-phone-link {
+        display: inline-flex !important;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .btn-primary-skaju {
+        min-height: 44px;
+    }
+}
+
+/* ============================================================
+   KEPADATAN PONSEL â€” memakai ruang layar, bukan menyisakannya
+   ============================================================ */
+@media (max-width: 639px) {
+    /* --- KPI: dua kolom; tiga angka tetap tiga kolom --- */
+    .stat-grid-mobile {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        margin-bottom: 18px !important;
+    }
+
+    .stat-grid-mobile--3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    .stat-grid-mobile > * {
+        min-width: 0;
+        padding: 12px 12px 10px !important;
+        border-radius: 14px !important;
+    }
+
+    .stat-grid-mobile [style*="font-size: 32px"],
+    .stat-grid-mobile [style*="font-size:32px"],
+    .stat-grid-mobile .stat-number,
+    .stat-grid-mobile .visit-stat-number,
+    .stat-grid-mobile .summary-box-number {
+        font-size: 23px !important;
+        line-height: 1.05;
+        margin-top: 3px !important;
+    }
+
+    .stat-grid-mobile .lap-value {
+        font-size: 22px !important;
+        margin-top: 4px !important;
+    }
+
+    .stat-grid-mobile .lap-value--sm {
+        font-size: 13px !important;
+    }
+
+    .stat-grid-mobile [style*="font-size: 11px"],
+    .stat-grid-mobile [style*="font-size:11px"],
+    .stat-grid-mobile .stat-card-label,
+    .stat-grid-mobile .visit-stat-label,
+    .stat-grid-mobile .summary-box-label,
+    .stat-grid-mobile .lap-label {
+        font-size: 9.5px !important;
+        line-height: 1.25;
+        letter-spacing: .03em;
+    }
+
+    .stat-grid-mobile [style*="font-size: 12px"],
+    .stat-grid-mobile [style*="font-size:12px"],
+    .stat-grid-mobile .visit-stat-desc,
+    .stat-grid-mobile .lap-note-sm {
+        font-size: 10px !important;
+        line-height: 1.3;
+        margin-top: 2px !important;
+    }
+
+    .stat-grid-mobile .stat-box small {
+        font-size: 9.5px !important;
+        line-height: 1.25;
+    }
+
+    .stat-grid-mobile .stat-box strong {
+        font-size: 23px !important;
+        margin-top: 3px !important;
+    }
+
+    /* --- Kartu data: dua kolom isian, bukan satu baris per isian --- */
+    .table-wrap.cards-mobile tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-flow: dense;
+        gap: 7px 12px;
+        padding: 12px;
+    }
+
+    .table-wrap.cards-mobile tbody td {
+        display: block;
+        padding: 0 !important;
+        min-width: 0;
+    }
+
+    .table-wrap.cards-mobile tbody td::before {
+        display: block;
+        margin-bottom: 1px;
+        padding-top: 0;
+        line-height: 1.2;
+        font-size: 9.5px;
+    }
+
+    .table-wrap.cards-mobile tbody td:first-child {
+        grid-column: 1 / -1;
+        padding: 0 0 7px !important;
+        margin-bottom: 1px;
+    }
+
+    .table-wrap.cards-mobile tbody td[colspan],
+    .table-wrap.cards-mobile tbody td[data-label="Aksi"],
+    .table-wrap.cards-mobile tbody td[data-label="Aksi Admin"],
+    .table-wrap.cards-mobile tbody td[data-label="Perpanjangan"],
+    .table-wrap.cards-mobile tbody td[data-label="Pengembalian"],
+    .table-wrap.cards-mobile tbody td[data-label="Keterangan"],
+    .table-wrap.cards-mobile tbody td[data-label="Catatan"],
+    .table-wrap.cards-mobile tbody td[data-label="Keperluan"],
+    .table-wrap.cards-mobile tbody td[data-label="Keperluan / Tanggal"],
+    .table-wrap.cards-mobile tbody td[data-label="Judul Buku"],
+    .table-wrap.cards-mobile tbody td[data-label="Buku"],
+    .table-wrap.cards-mobile tbody td[data-label="Kategori"],
+    .table-wrap.cards-mobile tbody td[data-label="Email"],
+    .table-wrap.cards-mobile tbody td[data-label="Kontak"] {
+        grid-column: 1 / -1;
+    }
+
+    .table-wrap.cards-mobile tbody td[data-label="Aksi"] form,
+    .table-wrap.cards-mobile tbody td[data-label="Aksi Admin"] form,
+    .table-wrap.cards-mobile tbody td[data-label="Perpanjangan"] form,
+    .table-wrap.cards-mobile tbody td[data-label="Pengembalian"] form {
+        display: inline-flex !important;
+        width: auto;
+        margin: 0 6px 6px 0;
+        vertical-align: top;
+    }
+
+    .table-wrap.cards-mobile tbody td[data-label="Aksi"],
+    .table-wrap.cards-mobile tbody td[data-label="Aksi Admin"],
+    .table-wrap.cards-mobile tbody td[data-label="Perpanjangan"],
+    .table-wrap.cards-mobile tbody td[data-label="Pengembalian"] {
+        padding-top: 8px !important;
+        margin-top: 1px;
+        border-top: 1px solid var(--line, #DCE7F3) !important;
+    }
+
+    /* Kartu buku: judul menjadi kepala kartu. */
+    .table-wrap.cards-mobile--book tbody td:nth-child(2) {
+        grid-column: 1 / -1;
+        padding: 0 0 7px !important;
+        margin-bottom: 1px;
+        border-bottom: 1px solid var(--line, #DCE7F3) !important;
+        font-weight: 800;
+        font-size: 13.5px;
+    }
+
+    .table-wrap.cards-mobile--book tbody td:nth-child(2)::before {
+        content: none;
+    }
+
+    /* --- Panel, notifikasi, dan footer ikut dirapatkan --- */
+    .card-table,
+    .visit-card,
+    .notif-card-box {
+        padding: 14px !important;
+        border-radius: 14px !important;
+    }
+
+    .notif-item {
+        padding: 12px !important;
+        gap: 12px !important;
+    }
+
+    .notif-container {
+        padding-top: 20px !important;
+        padding-bottom: 32px !important;
+    }
+
+    .student-welcome {
+        padding: 18px 16px !important;
+        margin-bottom: 18px !important;
+        border-radius: 16px !important;
+    }
+
+    .student-welcome h2 {
+        font-size: 20px !important;
+    }
+
+    .rails {
+        gap: 20px;
+        margin-top: 18px;
+    }
+
+    .rail-item {
+        width: 136px;
+    }
+
+    .rail-item img {
+        height: 132px;
+    }
+
+    .picks-grid-wrap {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .pick-card img {
+        height: 132px;
+    }
+
+    /* Bila jumlah pilihan ganjil, kartu terakhir melebar penuh
+       dengan cover di kiri supaya tidak ada kolom kosong. */
+    .picks-grid-wrap > .pick-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 104px minmax(0, 1fr);
+        grid-template-areas:
+            "img label"
+            "img title"
+            "img rating"
+            "img desc"
+            "img link";
+        column-gap: 12px;
+        align-content: start;
+    }
+
+    .picks-grid-wrap > .pick-card:last-child:nth-child(odd) > img {
+        grid-area: img;
+        width: 104px;
+        height: 148px;
+        margin: 0;
+    }
+
+    .picks-grid-wrap > .pick-card:last-child:nth-child(odd) > .pick-label { grid-area: label; }
+    .picks-grid-wrap > .pick-card:last-child:nth-child(odd) > .pick-title { grid-area: title; }
+    .picks-grid-wrap > .pick-card:last-child:nth-child(odd) > .pick-rating { grid-area: rating; }
+    .picks-grid-wrap > .pick-card:last-child:nth-child(odd) > .pick-desc { grid-area: desc; }
+    .picks-grid-wrap > .pick-card:last-child:nth-child(odd) > .pick-link { grid-area: link; }
+
+    #pilihan {
+        padding-top: 20px !important;
+        padding-bottom: 36px !important;
+        min-height: 0;
+    }
+
+    .picks-side {
+        padding: 20px 16px;
+    }
+
+    .picks-title {
+        font-size: 23px;
+    }
+
+    /* Footer: dua kolom tautan, bukan tiga tumpukan panjang. */
+    .footer-navy-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 20px;
+        padding-top: 28px;
+    }
+
+    .footer-navy-grid > div:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .footer-navy-desc {
+        margin-top: 10px;
+        font-size: 13px;
+        line-height: 1.55;
+    }
+
+    .footer-navy-list {
+        margin-top: 10px;
+        font-size: 13px;
+    }
+
+    .footer-navy-row span:last-child {
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+
+    .footer-dot {
+        margin-top: 12px;
+    }
+
+    .footer-navy-bottom {
+        margin-top: 22px !important;
+        padding-top: 16px !important;
+        padding-bottom: 24px !important;
     }
 }

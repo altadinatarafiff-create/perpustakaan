@@ -749,7 +749,7 @@ unset($_SESSION['flash_pengembalian']);
         </section>
 
         <!-- KARTU STATISTIK -->
-        <section class="stats-grid">
+        <section class="stats-grid stat-grid-mobile stat-grid-mobile--3">
             <div class="stat-box">
                 <small>Total Transaksi</small>
                 <strong><?= $totalPeminjaman; ?></strong>

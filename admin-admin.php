@@ -781,6 +781,45 @@ $totalAdmin = count($adminList);
             .admin-card-head { flex-direction: column; align-items: flex-start; gap: 8px; }
         }
 
+        /* Ponsel: isian kartu dua kolom supaya tidak memanjang ke bawah. */
+        @media (max-width: 639px) {
+            table.data-admin tr {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-auto-flow: dense;
+                gap: 8px 14px;
+                padding: 12px 14px;
+            }
+
+            table.data-admin td {
+                display: block;
+                padding: 0 !important;
+            }
+
+            table.data-admin td::before {
+                display: block;
+                margin-bottom: 2px;
+                font-size: 9.5px;
+                line-height: 1.2;
+            }
+
+            table.data-admin td[data-label="Nama"],
+            table.data-admin td[data-label="Email"],
+            table.data-admin td[data-label="Aksi"] {
+                grid-column: 1 / -1;
+            }
+
+            table.data-admin td[data-label="Nama"] {
+                padding-bottom: 7px !important;
+                border-bottom: 1px solid var(--line) !important;
+            }
+
+            table.data-admin td[data-label="Aksi"] {
+                padding-top: 8px !important;
+                border-top: 1px solid var(--line) !important;
+            }
+        }
+
     </style>
 </head>
 <body>

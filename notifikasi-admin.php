@@ -299,7 +299,7 @@ function aman($data) {
 
                                 <?php if ($isUnread): ?>
                                     <div style="margin-top:8px;">
-                                        <a href="notifikasi-admin.php?baca_id=<?= (int)$n['NotifikasiID']; ?>" onclick="event.stopPropagation();" style="font-size:11px; font-weight:700; color:var(--primary); text-decoration:none;">
+                                        <a href="notifikasi-admin.php?baca_id=<?= (int)$n['NotifikasiID']; ?>" class="notif-read-link" onclick="event.stopPropagation();" style="font-size:11px; font-weight:700; color:var(--primary); text-decoration:none;">
                                             Tandai sudah dibaca
                                         </a>
                                     </div>

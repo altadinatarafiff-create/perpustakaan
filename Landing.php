@@ -1,3 +1,13 @@
+<?php
+// Auto-redirect ke versi mobile jika dari HP
+if (!isset($_GET['desktop'])) {
+    $ua = strtolower($_SERVER['HTTP_USER_AGENT'] ?? '');
+    if (preg_match('/mobile|android|iphone|ipod|blackberry|opera mini|iemobile|wpdesktop/i', $ua)) {
+        header("Location: mobile/login.php");
+        exit;
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
@@ -45,6 +55,103 @@
             document.documentElement.classList.remove('dark');
         }
     </script>
+    <style>
+        /* Ponsel: tombol utama, chip filter, dan toggle tema minimal 44px. */
+        @media (max-width: 639px) {
+            header a[href="daftar.php"],
+            header a[href="login.php"],
+            .filter-chip {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 44px;
+            }
+
+            #themeToggle {
+                width: 44px;
+                height: 44px;
+                flex-shrink: 0;
+            }
+
+            /* Header harus muat satu baris: teks brand menyusut, tombol tetap utuh. */
+            header > div { gap: 8px; }
+
+            header .brand {
+                min-width: 0;
+                flex: 1 1 auto;
+            }
+
+            header .brand-text { min-width: 0; }
+
+            header .brand-title {
+                font-size: 14px;
+                line-height: 1.2;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            header .brand-sub { display: none; }
+
+            header .header-actions {
+                gap: 6px;
+                flex-shrink: 0;
+            }
+
+            header .header-actions a[href="daftar.php"],
+            header .header-actions a[href="login.php"] {
+                padding-left: 10px;
+                padding-right: 10px;
+                font-size: 12px;
+                white-space: nowrap;
+            }
+
+            /* Hero tidak dipaksa setinggi layar; section dirapatkan. */
+            main > section:first-of-type {
+                min-height: auto;
+                padding-top: 32px;
+                padding-bottom: 32px;
+            }
+
+            #fiturGrid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            #fiturGrid > div {
+                padding: 16px;
+            }
+
+            #fiturGrid > div > div:first-child {
+                width: 32px;
+                height: 32px;
+                margin-bottom: 8px;
+                font-size: 13px;
+            }
+
+            #fiturGrid h3 {
+                font-size: 14px;
+                line-height: 1.3;
+            }
+
+            #fiturGrid p {
+                font-size: 12px;
+                line-height: 1.45;
+                margin-top: 2px;
+            }
+
+            #katalog,
+            #program,
+            #informasi {
+                padding-top: 40px;
+                padding-bottom: 40px;
+            }
+        }
+
+        @media (max-width: 359px) {
+            header .brand-text { display: none; }
+        }
+    </style>
 </head> 
 
 <body id="atas" class="bg-white dark:bg-darkbg text-ink dark:text-darktext font-body antialiased transition-colors duration-300">
@@ -52,11 +159,11 @@
     <!-- NAVBAR -->
     <header class="sticky top-0 z-40 bg-white/95 dark:bg-darkcard/95 border-b border-line dark:border-darkborder backdrop-blur-md">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-            <a href="#" class="flex items-center gap-2">
+            <a href="#" class="brand flex items-center gap-2">
                 <img src="pic/logo-skaju.png" alt="Logo Skaju Pustaka" class="w-12 h-12 object-contain bg-transparent" onerror="this.src='logo-skaju.png'">
-                <div class="flex flex-col">
-                    <span class="font-display font-bold text-base text-navy dark:text-white leading-tight">Skaju Pustaka</span>
-                    <span class="font-display text-[10px] font-semibold text-muted dark:text-darkmuted tracking-wider uppercase">Perpustakaan Digital</span>
+                <div class="brand-text flex flex-col">
+                    <span class="brand-title font-display font-bold text-base text-navy dark:text-white leading-tight">Skaju Pustaka</span>
+                    <span class="brand-sub font-display text-[10px] font-semibold text-muted dark:text-darkmuted tracking-wider uppercase">Perpustakaan Digital</span>
                 </div>
             </a>
 
@@ -66,7 +173,7 @@
                 <a href="#informasi" class="text-navy dark:text-darktext hover:text-blue-600 dark:hover:text-sky-400 transition-colors">Informasi</a>
             </nav>
 
-            <div class="flex items-center gap-3">
+            <div class="header-actions flex items-center gap-3">
                 <a href="daftar.php" class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors shadow-sm">Daftar</a>
                 <a href="login.php" class="px-4 py-2 text-sm border border-blue-600 text-blue-600 dark:text-sky-400 dark:border-sky-400 hover:bg-blue-50 dark:hover:bg-slate-800 font-semibold rounded-lg transition-colors">Login</a>
                 
@@ -125,7 +232,7 @@
         <!-- FITUR -->
         <section class="py-12 bg-white dark:bg-darkbg border-b border-line dark:border-darkborder transition-colors">
             <div class="max-w-6xl mx-auto px-4 sm:px-6">
-                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div id="fiturGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     <div class="p-6 rounded-xl border border-line dark:border-darkborder bg-cream/50 dark:bg-darkcard">
                         <div class="w-10 h-10 rounded-lg bg-navytint dark:bg-slate-700 text-navy dark:text-sky-300 flex items-center justify-center font-bold mb-4">1</div>
                         <h3 class="font-display font-bold text-lg text-navy dark:text-skajuyellow">Peminjaman Mudah</h3>

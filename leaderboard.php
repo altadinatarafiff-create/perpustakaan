@@ -239,6 +239,38 @@ $top3 = $semuaSiswa[2] ?? null;
             color: #FFFFFF;
         }
 
+        .podium-name {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .podium-class {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .podium-points {
+            margin-top: 12px;
+            font-weight: 800;
+            font-size: 18px;
+        }
+
+        .podium-points span {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .podium-books {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .podium-1 .podium-name { font-size: 15px; }
+        .podium-1 .podium-points { font-size: 22px; }
+        .podium-1 .podium-points span { font-size: 13px; }
+
         /* TABEL PERINGKAT */
         .rank-card {
             background: var(--card-bg);
@@ -282,6 +314,15 @@ $top3 = $semuaSiswa[2] ?? null;
             border-bottom: 0;
         }
 
+        .rank-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .podium-box > div {
+            overflow-wrap: anywhere;
+        }
+
         .rank-pill {
             padding: 4px 10px;
             border-radius: 8px;
@@ -299,15 +340,193 @@ $top3 = $semuaSiswa[2] ?? null;
         }
 
         @media (max-width: 650px) {
+            .leaderboard-hero {
+                padding: 18px 4px 12px;
+            }
+
+            .leaderboard-hero h1 {
+                font-size: 23px;
+                gap: 8px;
+            }
+
+            .leaderboard-hero h1 svg {
+                width: 22px;
+                height: 22px;
+            }
+
+            .leaderboard-hero p {
+                font-size: 12px !important;
+            }
+
+            .my-rank-banner {
+                padding: 12px 14px;
+                margin: 6px auto 18px;
+                border-radius: 14px;
+            }
+
+            .my-rank-banner strong {
+                font-size: 13px !important;
+            }
+
+            .my-rank-banner small {
+                font-size: 11px !important;
+            }
+
+            /* Podium tetap berbentuk podium: 2 - 1 - 3, juara 1 paling tinggi. */
             .podium-wrap {
-                flex-direction: column;
-                align-items: stretch;
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                align-items: end;
+                gap: 8px;
+                padding: 20px 0 0;
+                margin: 0 auto 22px;
             }
-            .podium-1, .podium-2, .podium-3 {
-                order: initial;
+
+            .podium-box {
+                padding: 18px 8px 12px;
+                border-radius: 14px 14px 10px 10px;
             }
+
+            .podium-1 {
+                grid-column: 2;
+                grid-row: 1;
+                padding-bottom: 20px;
+            }
+
+            .podium-2 {
+                grid-column: 1;
+                grid-row: 1;
+            }
+
+            .podium-3 {
+                grid-column: 3;
+                grid-row: 1;
+            }
+
             .podium-badge {
-                margin: 0 auto 10px;
+                width: 30px;
+                height: 30px;
+                font-size: 11px;
+                margin: -30px auto 6px;
+                border-width: 2px;
+            }
+
+            .podium-1 .podium-badge {
+                width: 38px;
+                height: 38px;
+                font-size: 12px;
+                margin-top: -37px;
+            }
+
+            .podium-name {
+                font-size: 12px;
+                line-height: 1.25;
+                overflow-wrap: anywhere;
+            }
+
+            .podium-1 .podium-name {
+                font-size: 13px;
+            }
+
+            .podium-class {
+                font-size: 9.5px;
+            }
+
+            .podium-points {
+                margin-top: 6px;
+                font-size: 15px;
+                line-height: 1.15;
+                overflow-wrap: anywhere;
+            }
+
+            .podium-1 .podium-points {
+                font-size: 17px;
+            }
+
+            .podium-points span {
+                font-size: 9.5px;
+            }
+
+            .podium-books {
+                font-size: 9px;
+                line-height: 1.25;
+                margin-top: 1px;
+            }
+
+            .rank-card {
+                padding: 14px;
+                border-radius: 14px;
+                margin-bottom: 32px;
+            }
+
+            .rank-card h3 {
+                font-size: 14px !important;
+                margin-bottom: 10px !important;
+            }
+
+            /* Tabel klasemen menjadi kartu: poin tetap terlihat tanpa scroll. */
+            .rank-scroll { overflow: visible; }
+
+            table.rank-table {
+                display: block;
+                width: 100%;
+            }
+
+            table.rank-table thead { display: none; }
+            table.rank-table tbody { display: block; }
+
+            table.rank-table tr {
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr) auto;
+                grid-template-areas:
+                    "rank name points"
+                    "rank class points"
+                    "rank books points";
+                align-items: center;
+                column-gap: 12px;
+                padding: 9px 0;
+                border-bottom: 1px solid var(--line);
+            }
+
+            table.rank-table tr:last-child { border-bottom: 0; }
+
+            table.rank-table td {
+                display: block;
+                padding: 0 !important;
+                border: 0 !important;
+                text-align: left !important;
+                background: transparent !important;
+            }
+
+            table.rank-table td:nth-child(1) { grid-area: rank; }
+            table.rank-table td:nth-child(2) {
+                grid-area: name;
+                font-weight: 700;
+                overflow-wrap: anywhere;
+            }
+            table.rank-table td:nth-child(3) {
+                grid-area: class;
+                font-size: 12px;
+                color: var(--muted);
+            }
+            table.rank-table td:nth-child(4) {
+                grid-area: books;
+                font-size: 12px;
+                color: var(--muted);
+            }
+            table.rank-table td:nth-child(4)::before {
+                content: "Buku selesai: ";
+            }
+            table.rank-table td:nth-child(5) {
+                grid-area: points;
+                text-align: right !important;
+                white-space: nowrap;
+                font-size: 13px;
+            }
+            table.rank-table td[colspan] {
+                grid-column: 1 / -1;
+                grid-row: 1;
+                text-align: center !important;
             }
         }
     </style>
@@ -380,12 +599,12 @@ $top3 = $semuaSiswa[2] ?? null;
             <?php if ($top2): ?>
             <div class="podium-box podium-2">
                 <div class="podium-badge">2nd</div>
-                <strong style="display:block; font-size:14px; margin-bottom:2px;"><?= skaju_leaderboard_aman($top2['nama']); ?></strong>
-                <span style="font-size:11px; color:var(--muted);"><?= skaju_leaderboard_aman($top2['kelas']); ?></span>
-                <div style="margin-top:12px; font-weight:800; color:#94A3B8; font-size:18px;">
-                    <?= (int)$top2['total_poin']; ?> <span style="font-size:12px; font-weight:600;">pts</span>
+                <strong class="podium-name"><?= skaju_leaderboard_aman($top2['nama']); ?></strong>
+                <span class="podium-class"><?= skaju_leaderboard_aman($top2['kelas']); ?></span>
+                <div class="podium-points" style="color:#94A3B8;">
+                    <?= (int)$top2['total_poin']; ?> <span>pts</span>
                 </div>
-                <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+                <div class="podium-books">
                     <?= (int)$top2['total_baca']; ?> buku selesai
                 </div>
             </div>
@@ -395,12 +614,12 @@ $top3 = $semuaSiswa[2] ?? null;
             <?php if ($top1): ?>
             <div class="podium-box podium-1">
                 <div class="podium-badge">1st</div>
-                <strong style="display:block; font-size:15px; margin-bottom:2px; color:var(--gold);"><?= skaju_leaderboard_aman($top1['nama']); ?></strong>
-                <span style="font-size:11px; color:var(--muted);"><?= skaju_leaderboard_aman($top1['kelas']); ?></span>
-                <div style="margin-top:12px; font-weight:800; color:#F59E0B; font-size:22px;">
-                    <?= (int)$top1['total_poin']; ?> <span style="font-size:13px; font-weight:600;">pts</span>
+                <strong class="podium-name" style="color:var(--gold);"><?= skaju_leaderboard_aman($top1['nama']); ?></strong>
+                <span class="podium-class"><?= skaju_leaderboard_aman($top1['kelas']); ?></span>
+                <div class="podium-points" style="color:#F59E0B;">
+                    <?= (int)$top1['total_poin']; ?> <span>pts</span>
                 </div>
-                <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+                <div class="podium-books">
                     <?= (int)$top1['total_baca']; ?> buku selesai
                 </div>
             </div>
@@ -410,12 +629,12 @@ $top3 = $semuaSiswa[2] ?? null;
             <?php if ($top3): ?>
             <div class="podium-box podium-3">
                 <div class="podium-badge">3rd</div>
-                <strong style="display:block; font-size:14px; margin-bottom:2px;"><?= skaju_leaderboard_aman($top3['nama']); ?></strong>
-                <span style="font-size:11px; color:var(--muted);"><?= skaju_leaderboard_aman($top3['kelas']); ?></span>
-                <div style="margin-top:12px; font-weight:800; color:#D97706; font-size:18px;">
-                    <?= (int)$top3['total_poin']; ?> <span style="font-size:12px; font-weight:600;">pts</span>
+                <strong class="podium-name"><?= skaju_leaderboard_aman($top3['nama']); ?></strong>
+                <span class="podium-class"><?= skaju_leaderboard_aman($top3['kelas']); ?></span>
+                <div class="podium-points" style="color:#D97706;">
+                    <?= (int)$top3['total_poin']; ?> <span>pts</span>
                 </div>
-                <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+                <div class="podium-books">
                     <?= (int)$top3['total_baca']; ?> buku selesai
                 </div>
             </div>
@@ -427,7 +646,7 @@ $top3 = $semuaSiswa[2] ?? null;
         <!-- TABEL KLASEMEN -->
         <div class="rank-card">
             <h3 style="margin:0 0 16px; font-size:16px; font-weight:800;">Klasemen Seluruh Siswa</h3>
-            <div style="overflow-x:auto;">
+            <div class="rank-scroll">
                 <table class="rank-table">
                     <thead>
                         <tr>

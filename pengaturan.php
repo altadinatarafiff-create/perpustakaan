@@ -475,7 +475,7 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
         <div class="settings-card">
             <h2 class="text-kuning" style="font-family: var(--font-display); font-size: 16px; font-weight: 800; margin: 0 0 6px;">Keluar</h2>
             <p style="color: var(--muted); font-size: 12px; margin: 0 0 16px;">Keluar dari sesi akun Perpustakaan Skaju di perangkat ini.</p>
-            <a href="logout.php" style="display: inline-flex; align-items: center; gap: 8px; color: #DC2626; font-size: 13px; font-weight: 700; text-decoration: none;">
+            <a href="logout.php" class="logout-link" style="display: inline-flex; align-items: center; gap: 8px; color: #DC2626; font-size: 13px; font-weight: 700; text-decoration: none;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                     <polyline points="16 17 21 12 16 7"></polyline>

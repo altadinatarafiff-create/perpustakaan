@@ -415,7 +415,7 @@ if ($stmtLog) {
         </section>
 
         <!-- KARTU STATISTIK -->
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:18px; margin-bottom:28px;">
+        <div class="stat-grid-mobile" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:18px; margin-bottom:28px;">
 
             <!-- 1. Buku Dipinjam -->
             <div class="stat-card" style="border-radius:18px; padding:22px; border-top:3px solid #2563EB;">
@@ -471,7 +471,7 @@ if ($stmtLog) {
                 <h3 class="section-heading" style="font-family:var(--font-display); font-size:16px; font-weight:800; margin:0;">
                     Riwayat Perolehan Poin Terakhir
                 </h3>
-                <a href="leaderboard.php" style="font-size:12px; font-weight:700; color:var(--primary); text-decoration:none;">
+                <a href="leaderboard.php" class="card-link-action" style="font-size:12px; font-weight:700; color:var(--primary); text-decoration:none;">
                     Buka Leaderboard &rarr;
                 </a>
             </div>
@@ -520,7 +520,7 @@ if ($stmtLog) {
                 <h3 class="section-heading" style="font-family:var(--font-display); font-size:16px; font-weight:800; margin:0;">
                     Peminjaman Terakhir
                 </h3>
-                <a href="riwayat-peminjaman.php" style="font-size:12px; font-weight:700; color:var(--primary); text-decoration:none;">
+                <a href="riwayat-peminjaman.php" class="card-link-action" style="font-size:12px; font-weight:700; color:var(--primary); text-decoration:none;">
                     Lihat Semua &rarr;
                 </a>
             </div>

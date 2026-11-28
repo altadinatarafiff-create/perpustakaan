@@ -8,6 +8,17 @@ if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     exit;
 }
 
+// Auto-redirect ke versi mobile jika dari HP (kecuali user pilih desktop)
+if (!isset($_GET['desktop']) && !isset($_SESSION['prefer_desktop'])) {
+    $ua = strtolower($_SERVER['HTTP_USER_AGENT'] ?? '');
+    $isMobile = preg_match('/mobile|android|iphone|ipod|blackberry|opera mini|iemobile|wpdesktop/i', $ua);
+    if ($isMobile) {
+        header("Location: mobile/index.php");
+        exit;
+    }
+}
+if (isset($_GET['desktop'])) $_SESSION['prefer_desktop'] = true;
+
 global $conn;
 
 $userID = (int)($_SESSION['UserID'] ?? 0);

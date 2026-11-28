@@ -1258,7 +1258,11 @@ $hasilAksi = $_GET['hasil'] ?? '';
             }
 
             .ds-table-wrap--cards tr {
-                padding: 14px 16px;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-auto-flow: dense;
+                gap: 7px 14px;
+                padding: 12px 14px;
                 border: 1px solid var(--line);
                 border-radius: 12px;
                 background: var(--card-bg);
@@ -1269,10 +1273,8 @@ $hasilAksi = $_GET['hasil'] ?? '';
             }
 
             .ds-table-wrap--cards td {
-                display: grid;
-                grid-template-columns: 96px minmax(0, 1fr);
-                gap: 10px;
-                padding: 4px 0 !important;
+                display: block;
+                padding: 0 !important;
                 border: 0 !important;
                 text-align: left !important;
                 white-space: normal !important;
@@ -1280,18 +1282,25 @@ $hasilAksi = $_GET['hasil'] ?? '';
 
             .ds-table-wrap--cards td::before {
                 content: attr(data-label);
-                font-size: 10.5px;
+                display: block;
+                margin-bottom: 1px;
+                font-size: 9.5px;
                 font-weight: 700;
                 letter-spacing: 0.04em;
                 text-transform: uppercase;
                 color: var(--muted);
-                padding-top: 2px;
+                padding-top: 0;
+            }
+
+            .ds-table-wrap--cards td[data-label="Siswa"],
+            .ds-table-wrap--cards td[data-label="Kontak"],
+            .ds-table-wrap--cards td[data-label="Aksi"] {
+                grid-column: 1 / -1;
             }
 
             .ds-table-wrap--cards td[data-label="Siswa"] {
-                grid-template-columns: 1fr;
-                padding-bottom: 10px !important;
-                margin-bottom: 6px;
+                padding-bottom: 8px !important;
+                margin-bottom: 1px;
                 border-bottom: 1px solid var(--line) !important;
             }
 
@@ -1301,9 +1310,8 @@ $hasilAksi = $_GET['hasil'] ?? '';
             }
 
             .ds-table-wrap--cards td[data-label="Aksi"] {
-                grid-template-columns: 1fr;
-                padding-top: 10px !important;
-                margin-top: 6px;
+                padding-top: 8px !important;
+                margin-top: 1px;
                 border-top: 1px solid var(--line) !important;
             }
 
@@ -1459,7 +1467,7 @@ $hasilAksi = $_GET['hasil'] ?? '';
             </div>
         <?php endif; ?>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 24px;">
+        <div class="stat-grid-mobile" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 24px;">
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); position: relative; overflow: hidden;">
                 <div style="position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: #2563eb;"></div>
                 <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Total Siswa</div>

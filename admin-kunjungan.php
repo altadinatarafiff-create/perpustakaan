@@ -558,7 +558,7 @@ $hasilAksi = $_GET['hasil'] ?? '';
             <div class="alert-box error">Aksi gagal diproses. Data kunjungan tidak ditemukan atau sudah berstatus sama.</div>
         <?php endif; ?>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 24px;">
+        <div class="stat-grid-mobile" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 24px;">
             <div class="stat-card" style="border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.03); position: relative; overflow: hidden;">
                 <div style="position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: #2563eb;"></div>
                 <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Total Pengajuan</div>

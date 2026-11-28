@@ -258,7 +258,29 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
 
         @media (max-width: 600px) {
             .stats-grid-4 {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+                margin-bottom: 18px;
+            }
+
+            .stats-grid-4 .stat-card {
+                padding: 12px !important;
+                border-radius: 14px !important;
+            }
+
+            .stats-grid-4 .stat-number {
+                font-size: 23px;
+                margin-top: 3px;
+            }
+
+            .stats-grid-4 .stat-card > div:first-of-type {
+                font-size: 9.5px !important;
+                line-height: 1.25;
+            }
+
+            .stats-grid-4 .stat-card > div:last-child {
+                font-size: 10px !important;
+                line-height: 1.3;
             }
         }
 
@@ -485,10 +507,10 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
         <div class="card-table" style="border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
                 <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 800; margin: 0;">Transaksi Terakhir</h3>
-                <a href="admin-transaksi.php" style="font-size: 12px; font-weight: 700; color: #2563eb; text-decoration: none;">Kelola Transaksi &rarr;</a>
+                <a href="admin-transaksi.php" class="card-link-action" style="font-size: 12px; font-weight: 700; color: #2563eb; text-decoration: none;">Kelola Transaksi &rarr;</a>
             </div>
 
-            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; width:100%;">
+            <div class="table-wrap cards-mobile" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; width:100%;">
                 <table class="data">
                     <thead>
                         <tr>
@@ -556,7 +578,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
                 <div><button type="submit" class="btn-primary">Simpan Teks</button></div>
             </form>
 
-            <div class="table-wrap" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; margin-bottom:16px; width:100%;">
+            <div class="table-wrap cards-mobile" style="overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; margin-bottom:16px; width:100%;">
                 <table class="data">
                     <thead><tr><th>Buku</th><th>Penulis</th><th>Rating</th><th>Stok</th><th>Aksi</th></tr></thead>
                     <tbody>

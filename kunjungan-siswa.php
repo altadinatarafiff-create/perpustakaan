@@ -601,7 +601,7 @@ foreach ($dataKunjungan as $kunjungan) {
         </section>
 
         <!-- Kartu Statistik -->
-        <div class="visit-stats">
+        <div class="visit-stats stat-grid-mobile">
             <div class="visit-stat">
                 <div class="visit-stat-label">Total Kunjungan</div>
                 <div class="visit-stat-number"><?= $totalKunjungan; ?></div>

@@ -653,6 +653,15 @@ function infoStatus($status)
                 justify-content: flex-start;
             }
         }
+
+        @media (max-width: 639px) {
+            .back-button,
+            .borrow-again {
+                min-height: 44px;
+                padding-top: 9px;
+                padding-bottom: 9px;
+            }
+        }
     </style>
 </head>
 
@@ -699,7 +708,7 @@ function infoStatus($status)
         <?php endif; ?>
 
         <!-- RINGKASAN STATISTIK -->
-        <section class="summary-grid" aria-label="Ringkasan peminjaman">
+        <section class="summary-grid stat-grid-mobile stat-grid-mobile--3" aria-label="Ringkasan peminjaman">
             <div class="summary-box">
                 <div class="summary-box-label">Total Peminjaman</div>
                 <div class="summary-box-number"><?= $totalRiwayat; ?></div>
