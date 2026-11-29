@@ -17,6 +17,9 @@ if (
     exit;
 }
 
+require_once __DIR__ . '/mobile_guard.php';
+skaju_jaga_mobile('mobile/peminjaman.php');
+
 $UserID = (int) ($_SESSION['UserID'] ?? 0);
 $username = $_SESSION['username'] ?? 'Siswa Skaju';
 $siswaNama = $username;

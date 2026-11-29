@@ -8,6 +8,13 @@ if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     exit;
 }
 
+if (isset($_GET['mobile'])) {
+    unset($_SESSION['prefer_desktop']);
+}
+if (isset($_GET['desktop'])) {
+    $_SESSION['prefer_desktop'] = true;
+}
+
 // Auto-redirect ke versi mobile jika dari HP (kecuali user pilih desktop)
 if (!isset($_GET['desktop']) && !isset($_SESSION['prefer_desktop'])) {
     $ua = strtolower($_SERVER['HTTP_USER_AGENT'] ?? '');
@@ -17,7 +24,6 @@ if (!isset($_GET['desktop']) && !isset($_SESSION['prefer_desktop'])) {
         exit;
     }
 }
-if (isset($_GET['desktop'])) $_SESSION['prefer_desktop'] = true;
 
 global $conn;
 

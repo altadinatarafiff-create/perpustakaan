@@ -23,10 +23,13 @@ $action = (string)($_POST['action'] ?? 'simpan');
 $bukuID = (int)($_POST['buku_id'] ?? 0);
 
 function balikKeBuku($bukuID, $pesan, $tipe) {
+    $isMobile = (($_POST['redirect'] ?? '') === 'mobile');
+    $baseDetail = $isMobile ? 'mobile/detail-buku.php' : 'detail-buku.php';
+    $baseKatalog = $isMobile ? 'mobile/katalog.php' : 'katalog.php';
     if ($bukuID > 0) {
-        header("Location: detail-buku.php?id=" . $bukuID . "&pesan=" . rawurlencode($pesan) . "&tipe=" . $tipe);
+        header("Location: " . $baseDetail . "?id=" . $bukuID . "&pesan=" . rawurlencode($pesan) . "&tipe=" . $tipe);
     } else {
-        header("Location: katalog.php");
+        header("Location: " . $baseKatalog);
     }
     exit;
 }

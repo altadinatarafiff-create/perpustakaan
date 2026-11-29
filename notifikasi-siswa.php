@@ -9,6 +9,9 @@ if (!isset($_SESSION['login']) || $_SESSION['login'] !== true || $role !== 'sisw
     exit;
 }
 
+require_once __DIR__ . '/mobile_guard.php';
+skaju_jaga_mobile('mobile/notifikasi.php');
+
 $userID = (int)($_SESSION['UserID'] ?? 0);
 $username = $_SESSION['username'] ?? 'Siswa';
 $hurufProfil = strtoupper(substr($username, 0, 1));

@@ -9,6 +9,9 @@ if (!isset($_SESSION['login']) || $_SESSION['login'] !== true || $role !== 'admi
     exit;
 }
 
+require_once __DIR__ . '/mobile_guard.php';
+skaju_jaga_mobile('mobile/admin.php');
+
 $username = $_SESSION['username'] ?? 'Admin Skaju';
 $hurufProfil = strtoupper(substr($username, 0, 1));
 

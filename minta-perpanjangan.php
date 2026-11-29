@@ -19,7 +19,10 @@ function selesai_perpanjangan(
         'berhasil' => $berhasil
     ];
 
-    header('Location: peminjaman-siswa.php');
+    $target = (($_POST['redirect'] ?? '') === 'mobile')
+        ? 'mobile/peminjaman.php'
+        : 'peminjaman-siswa.php';
+    header('Location: ' . $target);
     exit;
 }
 

@@ -257,9 +257,10 @@ $currentPage = $halamanAktifKatalog ?? basename($_SERVER['PHP_SELF'], ".php");
 
     </div>
 
-    <!-- MENU MOBILE (BERANDA SUDAH DIHAPUS) -->
+    <!-- MENU MOBILE -->
     <div id="menu-mobile" class="mobile-menu">
         <nav class="mobile-nav" aria-label="Navigasi seluler">
+            <a href="index.php">Beranda</a>
             <a href="katalog.php">Katalog Buku</a>
             <a href="pilihan.php">Pilihan Pustakawan</a>
             <a href="leaderboard.php">Leaderboard</a>

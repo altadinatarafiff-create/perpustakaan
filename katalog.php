@@ -9,6 +9,9 @@ if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     exit;
 }
 
+require_once __DIR__ . '/mobile_guard.php';
+skaju_jaga_mobile('mobile/katalog.php');
+
 $userID  = (int)($_SESSION['UserID'] ?? 0);
 $username =$_SESSION['username'] ?? 'Pengunjung';
 $role =$_SESSION['level'] ?? 'siswa';

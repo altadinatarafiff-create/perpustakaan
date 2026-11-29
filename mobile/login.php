@@ -1,8 +1,8 @@
 <?php
 session_start();
 require_once __DIR__ . '/../koneksi.php';
+require_once __DIR__ . '/helper.php';
 
-// Sudah login? redirect
 if (isset($_SESSION['login']) && $_SESSION['login'] === true) {
     header("Location: index.php");
     exit;
@@ -64,8 +64,6 @@ if (isset($_POST['login'])) {
         $pesan = "Nama atau password salah.";
     }
 }
-
-function mAman($s) { return htmlspecialchars((string)($s ?? ''), ENT_QUOTES, 'UTF-8'); }
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -74,64 +72,68 @@ function mAman($s) { return htmlspecialchars((string)($s ?? ''), ENT_QUOTES, 'UT
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#2563EB">
     <title>Masuk | Skaju Pustaka Mobile</title>
-    <link rel="stylesheet" href="style-mobile.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="style-mobile.css?v=20261129">
     <script>
         (function(){
             var t = localStorage.getItem('theme');
-            if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme:dark)').matches))
+            if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme:dark)').matches)) {
                 document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark-mode');
+            }
         })();
     </script>
 </head>
 <body style="padding-bottom: 0;">
 
 <div class="m-login-page">
-    <div class="m-login-card m-animate">
+    <div class="m-login-card">
         <div class="m-login-logo">
-            <img src="../pic/logo-skaju.png" alt="Logo" onerror="this.style.display='none'">
+            <img src="../pic/logo-skaju.png" alt="Logo Skaju Pustaka" onerror="this.style.display='none'">
             <div class="m-login-logo-title">Skaju Pustaka</div>
             <div class="m-login-logo-sub">Perpustakaan Digital</div>
         </div>
 
         <?php if ($pesan): ?>
             <div class="m-alert m-alert-error">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
-                <?= mAman($pesan) ?>
+                <i class="bi bi-exclamation-circle"></i>
+                <span><?= mAman($pesan) ?></span>
             </div>
         <?php endif; ?>
 
         <form method="POST" action="">
             <div class="m-form-group">
-                <label class="m-form-label">Nama Pengguna</label>
-                <input type="text" name="nama" class="m-form-input" placeholder="Masukkan nama" required autocomplete="username" value="<?= mAman($_POST['nama'] ?? '') ?>">
+                <label class="m-form-label" for="nama">Nama Pengguna</label>
+                <input id="nama" type="text" name="nama" class="m-form-input" placeholder="Masukkan nama" required autocomplete="username" value="<?= mAman($_POST['nama'] ?? '') ?>">
             </div>
 
             <div class="m-form-group">
-                <label class="m-form-label">Password</label>
-                <input type="password" name="password" class="m-form-input" placeholder="Masukkan password" required autocomplete="current-password">
+                <label class="m-form-label" for="password">Password</label>
+                <input id="password" type="password" name="password" class="m-form-input" placeholder="Masukkan password" required autocomplete="current-password">
             </div>
 
             <button type="submit" name="login" class="m-btn m-btn-primary m-btn-block" style="margin-top: 8px;">
-                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
-                Masuk
+                <i class="bi bi-box-arrow-in-right"></i>
+                <span>Masuk</span>
             </button>
         </form>
 
         <div style="text-align: center; margin-top: 16px;">
-            <a href="../daftar.php" style="color: var(--primary); font-size: 13px; font-weight: 600;">Belum punya akun? Daftar</a>
+            <a href="daftar.php" style="color: var(--primary); font-size: 13px; font-weight: 600;">Belum punya akun? Daftar</a>
         </div>
     </div>
 
-    <div style="margin-top: 20px; text-align: center; padding-bottom: 24px;">
-        <a href="../Landing.php" style="color: var(--muted); font-size: 12px;">← Kembali ke Desktop</a>
+    <div style="margin-top: 18px; text-align: center; padding-bottom: 20px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+        <a href="landing.php" style="color: var(--muted); font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px;">
+            <i class="bi bi-arrow-left"></i>
+            <span>Beranda Publik</span>
+        </a>
+        <a href="../login.php?desktop=1" style="color: var(--muted); font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px;">
+            <i class="bi bi-display"></i>
+            <span>Versi Desktop</span>
+        </a>
     </div>
 </div>
 
-<script>
-function toggleDark() {
-    var d = document.documentElement.classList.toggle('dark');
-    localStorage.setItem('theme', d ? 'dark' : 'light');
-}
-</script>
 </body>
 </html>

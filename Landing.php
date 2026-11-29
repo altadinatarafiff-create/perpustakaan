@@ -1,6 +1,13 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) session_start();
+if (isset($_GET['mobile'])) {
+    unset($_SESSION['prefer_desktop']);
+}
+if (isset($_GET['desktop'])) {
+    $_SESSION['prefer_desktop'] = true;
+}
 // Auto-redirect ke versi mobile jika dari HP
-if (!isset($_GET['desktop'])) {
+if (!isset($_GET['desktop']) && !isset($_SESSION['prefer_desktop'])) {
     $ua = strtolower($_SERVER['HTTP_USER_AGENT'] ?? '');
     if (preg_match('/mobile|android|iphone|ipod|blackberry|opera mini|iemobile|wpdesktop/i', $ua)) {
         header("Location: mobile/login.php");

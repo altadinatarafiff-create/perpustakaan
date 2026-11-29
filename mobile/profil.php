@@ -2,6 +2,7 @@
 session_start();
 require_once __DIR__ . '/../koneksi.php';
 require_once __DIR__ . '/../helper_notif.php';
+require_once __DIR__ . '/helper.php';
 
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     header("Location: login.php"); exit;
@@ -11,7 +12,6 @@ $userID   = (int)($_SESSION['UserID'] ?? 0);
 $username = $_SESSION['username'] ?? 'User';
 $role     = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? 'siswa');
 
-// Ambil data user
 $userData = [];
 $st = mysqli_prepare($conn, "SELECT * FROM user WHERE UserID = ? LIMIT 1");
 if ($st) { mysqli_stmt_bind_param($st,"i",$userID); mysqli_stmt_execute($st); $r=mysqli_stmt_get_result($st); if($r) $userData=mysqli_fetch_assoc($r)??[]; mysqli_stmt_close($st); }
@@ -24,8 +24,7 @@ $foto  = $userData['foto'] ?? '';
 $huruf = strtoupper(substr($namaLengkap, 0, 1));
 $punyaFoto = $foto !== '' && file_exists(__DIR__ . '/../' . $foto);
 
-// Stats siswa
-$poin = 0; $rank = '-'; $totalDibaca = 0;
+$poin = 0; $rank = '-'; $totalDibaca = 0; $bukuAktif = [];
 if ($role === 'siswa') {
     $dataRank = ambilPeringkatDanPoinSiswa($conn, $userID);
     $poin = $dataRank['poin'];
@@ -33,6 +32,9 @@ if ($role === 'siswa') {
 
     $st = mysqli_prepare($conn, "SELECT COUNT(*) as t FROM peminjaman WHERE UserID = ? AND status_peminjaman = 'kembali'");
     if ($st) { mysqli_stmt_bind_param($st,"i",$userID); mysqli_stmt_execute($st); $r=mysqli_stmt_get_result($st); if($r && $row=mysqli_fetch_assoc($r)) $totalDibaca=(int)$row['t']; mysqli_stmt_close($st); }
+
+    $stA = mysqli_prepare($conn, "SELECT p.PeminjamanID, p.tgl_jatuh_tempo, b.BukuID, b.judul, b.cover_path, b.cover_mime, b.cover_updated FROM peminjaman p JOIN buku b ON p.BukuID = b.BukuID WHERE p.UserID = ? AND p.status_peminjaman = 'dipinjam' ORDER BY p.PeminjamanID DESC");
+    if ($stA) { mysqli_stmt_bind_param($stA,"i",$userID); mysqli_stmt_execute($stA); $rA=mysqli_stmt_get_result($stA); if($rA) while($row=mysqli_fetch_assoc($rA)) $bukuAktif[]=$row; mysqli_stmt_close($stA); }
 }
 
 $pageTitle = 'Profil';
@@ -41,40 +43,38 @@ include 'header.php';
 ?>
 
 <div class="m-page">
-    <!-- PROFILE HEADER -->
-    <div class="m-profile-header m-animate">
+    <div class="m-profile-header">
         <div class="m-avatar m-avatar-xl">
             <?php if ($punyaFoto): ?>
-                <img src="../<?= mAman($foto) ?>" alt="Foto">
+                <img src="../<?= mAman($foto) ?>" alt="Foto profil">
             <?php else: ?>
                 <?= mAman($huruf) ?>
             <?php endif; ?>
         </div>
         <div class="m-profile-name"><?= mAman($namaLengkap) ?></div>
-        <div class="m-profile-role"><?= ucfirst($role) ?> • <?= mAman($kelas) ?></div>
+        <div class="m-profile-role"><?= ucfirst($role) ?> &middot; <?= mAman($kelas) ?></div>
 
         <?php if ($role === 'siswa'): ?>
         <div class="m-profile-badges">
             <span class="m-pill m-pill-gold">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9H4.5a2.5 2.5 0 010-5H6M18 9h1.5a2.5 2.5 0 000-5H18M4 22h16M18 2H6v7a6 6 0 0012 0V2z"/></svg>
+                <i class="bi bi-award"></i>
                 Rank #<?= $rank ?>
             </span>
             <span class="m-pill m-pill-blue">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <i class="bi bi-star-fill" style="font-size:10px;"></i>
                 <?= $poin ?> Poin
             </span>
         </div>
         <?php endif; ?>
     </div>
 
-    <!-- INFO CARD -->
-    <div class="m-card m-animate m-animate-delay-1">
+    <div class="m-card">
         <div class="m-table-row">
             <span class="m-table-label">Email</span>
             <span class="m-table-value"><?= mAman($email) ?></span>
         </div>
         <div class="m-table-row">
-            <span class="m-table-label">NIS</span>
+            <span class="m-table-label"><?= $role === 'admin' ? 'NIP / ID' : 'NIS' ?></span>
             <span class="m-table-value"><?= mAman($nis) ?></span>
         </div>
         <div class="m-table-row">
@@ -89,36 +89,62 @@ include 'header.php';
         <?php endif; ?>
     </div>
 
-    <!-- MENU -->
-    <div class="m-profile-menu m-animate m-animate-delay-2">
-        <a href="../profil.php" class="m-profile-menu-item">
-            <div class="m-profile-menu-icon">
-                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+    <?php if ($role === 'siswa' && !empty($bukuAktif)): ?>
+    <div class="m-section-title">Sedang Dipinjam</div>
+    <div class="m-card">
+        <?php foreach ($bukuAktif as $bk): ?>
+        <a href="detail-buku.php?id=<?= (int)$bk['BukuID'] ?>" class="m-list-item">
+            <img src="<?= mAman(mCoverUrl($bk)) ?>" alt="Cover <?= mAman($bk['judul']) ?>" class="m-thumb" onerror="this.onerror=null;this.src='<?= mAman(mCoverFallback()) ?>'">
+            <div class="m-list-content">
+                <div class="m-list-title"><?= mAman($bk['judul']) ?></div>
+                <div class="m-list-sub">Jatuh tempo: <?= date('d M Y', strtotime($bk['tgl_jatuh_tempo'])) ?></div>
             </div>
-            Edit Profil
+            <span class="m-pill m-pill-blue">Dipinjam</span>
+        </a>
+        <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+
+    <div class="m-profile-menu">
+        <a href="pengaturan.php" class="m-profile-menu-item">
+            <div class="m-profile-menu-icon"><i class="bi bi-gear"></i></div>
+            <span>Edit Profil & Pengaturan</span>
         </a>
 
         <?php if ($role === 'siswa'): ?>
-        <a href="../pengaturan.php" class="m-profile-menu-item">
-            <div class="m-profile-menu-icon">
-                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
-            </div>
-            Pengaturan
+        <a href="riwayat.php" class="m-profile-menu-item">
+            <div class="m-profile-menu-icon"><i class="bi bi-clock-history"></i></div>
+            <span>Riwayat Peminjaman</span>
+        </a>
+        <a href="kunjungan.php" class="m-profile-menu-item">
+            <div class="m-profile-menu-icon"><i class="bi bi-calendar-event"></i></div>
+            <span>Kunjungan Perpustakaan</span>
+        </a>
+        <a href="leaderboard.php" class="m-profile-menu-item">
+            <div class="m-profile-menu-icon"><i class="bi bi-trophy"></i></div>
+            <span>Leaderboard Literasi</span>
+        </a>
+        <?php else: ?>
+        <a href="admin.php" class="m-profile-menu-item">
+            <div class="m-profile-menu-icon"><i class="bi bi-grid"></i></div>
+            <span>Panel Administrator</span>
+        </a>
+        <a href="laporan.php" class="m-profile-menu-item">
+            <div class="m-profile-menu-icon"><i class="bi bi-bar-chart"></i></div>
+            <span>Laporan Perpustakaan</span>
         </a>
         <?php endif; ?>
 
-        <a href="../index.php" class="m-profile-menu-item">
-            <div class="m-profile-menu-icon" style="background: var(--primary-light);">
-                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-            </div>
-            Versi Desktop
+        <a href="../index.php?desktop=1" class="m-profile-menu-item">
+            <div class="m-profile-menu-icon"><i class="bi bi-display"></i></div>
+            <span>Buka Versi Desktop</span>
         </a>
 
         <a href="../logout.php" class="m-profile-menu-item" style="color: var(--danger);" onclick="return confirm('Keluar dari akun?')">
             <div class="m-profile-menu-icon" style="background: rgba(220,38,38,0.1); color: var(--danger);">
-                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <i class="bi bi-box-arrow-right"></i>
             </div>
-            Keluar
+            <span>Keluar</span>
         </a>
     </div>
 </div>

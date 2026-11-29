@@ -1,16 +1,13 @@
 <?php
 session_start();
 require_once __DIR__ . '/../koneksi.php';
-require_once __DIR__ . '/../cover_helper.php';
 require_once __DIR__ . '/../genre_helper.php';
+require_once __DIR__ . '/helper.php';
 
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     header("Location: login.php");
     exit;
 }
-
-$userID = (int)($_SESSION['UserID'] ?? 0);
-$role   = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? 'siswa');
 
 $books = [];
 $genreList = [];
@@ -37,7 +34,7 @@ if ($query) {
             'stok'    => (int)$row['stok'],
             'rating'  => $row['rata_rating'] !== null ? round((float)$row['rata_rating'], 1) : 0,
             'ulasan'  => (int)($row['total_ulasan'] ?? 0),
-            'img'     => skaju_cover_url($row),
+            'img'     => mCoverUrl($row),
         ];
     }
 }
@@ -49,35 +46,42 @@ $activePage = 'katalog';
 include 'header.php';
 ?>
 
-<div class="m-page m-page-wide" style="padding: 12px;">
+<div class="m-page m-page-wide" style="padding: 14px;">
+    <div class="m-section-title" style="margin-top: 2px;">
+        <span>Katalog Buku</span>
+        <span id="bookCount" style="font-size: 12px; font-weight: 600; color: var(--muted);"><?= count($books) ?> buku</span>
+    </div>
+
     <!-- SEARCH -->
-    <div class="m-search m-animate">
-        <svg class="m-search-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    <div class="m-search">
+        <i class="bi bi-search m-search-icon"></i>
         <input type="text" id="searchInput" class="m-search-input" placeholder="Cari judul atau penulis...">
     </div>
 
     <!-- FILTER CHIPS -->
-    <div class="m-chips m-animate m-animate-delay-1">
-        <button class="m-chip active" data-genre="semua">Semua</button>
+    <div class="m-chips">
+        <button type="button" class="m-chip active" data-genre="semua">Semua</button>
         <?php foreach (array_slice($genreList, 0, 10) as $slug => $info): ?>
-            <button class="m-chip" data-genre="<?= mAman($slug) ?>"><?= mAman($info['nama']) ?></button>
+            <button type="button" class="m-chip" data-genre="<?= mAman($slug) ?>"><?= mAman($info['nama']) ?></button>
         <?php endforeach; ?>
     </div>
 
     <!-- BOOK GRID -->
-    <div class="m-book-grid m-animate m-animate-delay-2" id="bookGrid">
+    <div class="m-book-grid" id="bookGrid">
         <?php foreach ($books as $bk): ?>
         <a href="detail-buku.php?id=<?= $bk['id'] ?>" class="m-book-card" data-title="<?= mAman(strtolower($bk['title'])) ?>" data-author="<?= mAman(strtolower($bk['author'])) ?>" data-genres="<?= mAman(implode(',', $bk['genres'])) ?>">
-            <img src="<?= mAman($bk['img']) ?>" alt="Cover" class="m-book-cover" loading="lazy" onerror="this.src='../perpus-images/no-cover.svg'">
+            <div class="m-book-cover-wrap">
+                <img src="<?= mAman($bk['img']) ?>" alt="Cover <?= mAman($bk['title']) ?>" class="m-book-cover" loading="lazy" onerror="this.onerror=null;this.src='<?= mAman(mCoverFallback()) ?>'">
+            </div>
             <div class="m-book-info">
                 <div class="m-book-title"><?= mAman($bk['title']) ?></div>
                 <div class="m-book-author"><?= mAman($bk['author']) ?></div>
                 <div class="m-book-meta">
                     <?php if ($bk['rating'] > 0): ?>
-                        <span class="m-pill m-pill-gold">★ <?= $bk['rating'] ?></span>
+                        <span class="m-pill m-pill-gold"><i class="bi bi-star-fill" style="font-size:9px;"></i> <?= $bk['rating'] ?></span>
                     <?php endif; ?>
                     <span class="m-pill <?= $bk['stok'] > 0 ? 'm-pill-green' : 'm-pill-red' ?>">
-                        <?= $bk['stok'] > 0 ? 'Tersedia' : 'Habis' ?>
+                        <?= $bk['stok'] > 0 ? 'Stok ' . $bk['stok'] : 'Habis' ?>
                     </span>
                 </div>
             </div>
@@ -86,17 +90,17 @@ include 'header.php';
     </div>
 
     <!-- EMPTY STATE -->
-    <div class="m-empty" id="emptyState" style="display:none;">
-        <div class="m-empty-icon">📚</div>
+    <div class="m-empty" id="emptyState" style="display:none; margin-top: 12px;">
+        <div class="m-empty-icon"><i class="bi bi-book"></i></div>
         <div class="m-empty-text">Buku tidak ditemukan</div>
     </div>
 </div>
 
 <script>
-// Search & Filter
 var searchInput = document.getElementById('searchInput');
 var bookGrid = document.getElementById('bookGrid');
 var emptyState = document.getElementById('emptyState');
+var bookCount = document.getElementById('bookCount');
 var chips = document.querySelectorAll('.m-chip');
 var activeGenre = 'semua';
 
@@ -116,6 +120,7 @@ function filterBooks() {
         if (show) visible++;
     });
 
+    bookCount.textContent = visible + ' buku';
     emptyState.style.display = visible === 0 ? '' : 'none';
 }
 
@@ -123,7 +128,7 @@ searchInput.addEventListener('input', filterBooks);
 
 chips.forEach(function(chip) {
     chip.addEventListener('click', function() {
-        chips.forEach(c => c.classList.remove('active'));
+        chips.forEach(function(c){ c.classList.remove('active'); });
         chip.classList.add('active');
         activeGenre = chip.dataset.genre;
         filterBooks();

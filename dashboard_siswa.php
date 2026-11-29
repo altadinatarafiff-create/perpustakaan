@@ -16,6 +16,9 @@ if (
     exit;
 }
 
+require_once __DIR__ . '/mobile_guard.php';
+skaju_jaga_mobile('mobile/index.php');
+
 $UserID = (int) ($_SESSION['UserID'] ?? 0);
 $username = $_SESSION['username'] ?? 'Siswa Skaju';
 $hurufProfil = strtoupper(substr($username, 0, 1));

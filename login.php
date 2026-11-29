@@ -2,6 +2,13 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 
+if (isset($_GET['mobile'])) {
+    unset($_SESSION['prefer_desktop']);
+}
+if (isset($_GET['desktop'])) {
+    $_SESSION['prefer_desktop'] = true;
+}
+
 // Auto-redirect ke versi mobile jika dari HP
 if (!isset($_GET['desktop']) && !isset($_SESSION['prefer_desktop'])) {
     $ua = strtolower($_SERVER['HTTP_USER_AGENT'] ?? '');

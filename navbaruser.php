@@ -259,6 +259,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
     <!-- MENU MOBILE -->
     <div id="menu-mobile" class="mobile-menu">
         <nav class="mobile-nav" aria-label="Navigasi seluler">
+            <a href="index.php">Beranda</a>
             <a href="#katalog">Katalog</a>
             <a href="#pilihan">Pilihan Pustakawan</a>
             <a href="#baru">Buku Baru</a>

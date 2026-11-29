@@ -262,6 +262,7 @@ function skaju_siswa_aktif($nama, $aktif)
     <!-- MENU MOBILE -->
     <div id="menu-mobile" class="mobile-menu">
         <nav class="mobile-nav" aria-label="Navigasi seluler">
+            <a href="index.php">Beranda</a>
             <a href="dashboard_siswa.php">Dashboard</a>
             <a href="peminjaman-siswa.php">Peminjaman</a>
             <a href="riwayat-peminjaman.php">Riwayat</a>

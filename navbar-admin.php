@@ -284,6 +284,7 @@ if (!function_exists('skaju_admin_sub_aktif')) {
     <!-- MENU MOBILE -->
     <div id="menu-mobile" class="mobile-menu">
         <nav class="mobile-nav" aria-label="Navigasi seluler admin">
+            <a href="index.php">Beranda</a>
             <details class="mobile-group">
                 <summary>
                     Dashboard
