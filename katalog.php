@@ -536,6 +536,75 @@ if ($userID > 0) {
     margin: 0;
 }
 
+/* PAGINATION */
+.catalog-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 26px;
+}
+
+.catalog-pagination[hidden] {
+    display: none;
+}
+
+.page-btn {
+    min-width: 42px;
+    height: 42px;
+    padding: 0 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border: 1px solid #d8e3ef;
+    border-radius: 10px;
+    background: #fff;
+    color: #172033;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.page-btn:hover:not(:disabled):not([aria-current="page"]) {
+    border-color: #2454dc;
+    color: #2454dc;
+}
+
+.page-btn:focus-visible {
+    outline: 2px solid #2454dc;
+    outline-offset: 2px;
+}
+
+.page-btn[aria-current="page"] {
+    border-color: #2454dc;
+    background: #2454dc;
+    color: #fff;
+    cursor: default;
+}
+
+.page-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.page-ellipsis {
+    min-width: 26px;
+    text-align: center;
+    color: #60748c;
+    font-size: 14px;
+    font-weight: 600;
+    user-select: none;
+}
+
+#bookGrid {
+    scroll-margin-top: 90px;
+}
+
 /* =========================================================
    DARK MODE KATALOG
    ========================================================= */
@@ -679,6 +748,36 @@ html.dark .book-fav.active {
     color: #f87171 !important;
 }
 
+html.dark-mode .page-btn,
+html.dark .page-btn {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+    color: #E2E8F0 !important;
+}
+
+html.dark-mode .page-btn:hover:not(:disabled):not([aria-current="page"]),
+html.dark .page-btn:hover:not(:disabled):not([aria-current="page"]) {
+    border-color: #38bdf8 !important;
+    color: #38bdf8 !important;
+}
+
+html.dark-mode .page-btn[aria-current="page"],
+html.dark .page-btn[aria-current="page"] {
+    background: #38bdf8 !important;
+    border-color: #38bdf8 !important;
+    color: #0F172A !important;
+}
+
+html.dark-mode .page-btn:focus-visible,
+html.dark .page-btn:focus-visible {
+    outline-color: #38bdf8;
+}
+
+html.dark-mode .page-ellipsis,
+html.dark .page-ellipsis {
+    color: #94A3B8 !important;
+}
+
 html.dark-mode .book-item .borrow-btn.cancel,
 html.dark .book-item .borrow-btn.cancel {
     background: #302617 !important;
@@ -779,6 +878,13 @@ html.dark .site-footer-navy {
     .genre-list {
         padding-right: 16px;
     }
+    .page-btn {
+        min-width: 44px;
+        height: 44px;
+    }
+    .page-label {
+        display: none;
+    }
 }
 </style>
 </head>
@@ -828,6 +934,8 @@ html.dark .site-footer-navy {
     <p id="catalogInfo" class="catalog-info"></p>
 
     <div id="bookGrid" class="book-grid-new"></div>
+
+    <nav id="catalogPagination" class="catalog-pagination" aria-label="Navigasi halaman katalog" hidden></nav>
 
     <div id="emptyResult" class="empty-result" style="display:none;">
         <h2>Buku tidak ditemukan</h2>
@@ -931,10 +1039,14 @@ try {
 
 let activeFilter = 'semua';
 let searchText = '';
+let currentPage = 1;
+
+const PER_PAGE = 10;
 
 const grid = document.getElementById('bookGrid');
 const info = document.getElementById('catalogInfo');
 const empty = document.getElementById('emptyResult');
+const pagination = document.getElementById('catalogPagination');
 
 function esc(value) {
     return String(value ?? '').replace(/[&<>"']/g, function(char) {
@@ -1031,23 +1143,82 @@ function ratingHTML(book) {
 
 
 
+function pageNumbers(current, total) {
+    if (total <= 7) {
+        return Array.from({ length: total }, function(_, index) { return index + 1; });
+    }
+
+    const pages = [1];
+    const start = Math.max(2, current - 1);
+    const end = Math.min(total - 1, current + 1);
+
+    if (start > 2) pages.push('...');
+    for (let nomor = start; nomor <= end; nomor++) pages.push(nomor);
+    if (end < total - 1) pages.push('...');
+    pages.push(total);
+
+    return pages;
+}
+
+function renderPagination(totalItems) {
+    const totalPages = Math.ceil(totalItems / PER_PAGE);
+
+    if (totalPages <= 1) {
+        pagination.hidden = true;
+        pagination.innerHTML = '';
+        return;
+    }
+
+    pagination.hidden = false;
+
+    const chevronKiri = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>';
+    const chevronKanan = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+
+    let html = `<button type="button" class="page-btn page-nav" data-page="${currentPage - 1}"${currentPage <= 1 ? ' disabled' : ''} aria-label="Halaman sebelumnya">${chevronKiri}<span class="page-label">Sebelumnya</span></button>`;
+
+    pageNumbers(currentPage, totalPages).forEach(function(item) {
+        if (item === '...') {
+            html += '<span class="page-ellipsis" aria-hidden="true">&hellip;</span>';
+        } else if (item === currentPage) {
+            html += `<button type="button" class="page-btn" data-page="${item}" aria-current="page">${item}</button>`;
+        } else {
+            html += `<button type="button" class="page-btn" data-page="${item}" aria-label="Halaman ${item}">${item}</button>`;
+        }
+    });
+
+    html += `<button type="button" class="page-btn page-nav" data-page="${currentPage + 1}"${currentPage >= totalPages ? ' disabled' : ''} aria-label="Halaman berikutnya"><span class="page-label">Berikutnya</span>${chevronKanan}</button>`;
+
+    pagination.innerHTML = html;
+}
+
 function render() {
     const result = getBooks();
-    info.textContent = `Menampilkan ${result.length} dari ${books.length} buku`;
+    const totalPages = Math.max(1, Math.ceil(result.length / PER_PAGE));
+
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    const startIndex = (currentPage - 1) * PER_PAGE;
+    const pageItems = result.slice(startIndex, startIndex + PER_PAGE);
 
     if (result.length === 0) {
+        info.textContent = `Menampilkan 0 dari ${books.length} buku`;
         grid.innerHTML = '';
         empty.style.display = 'block';
+        renderPagination(0);
         return;
     }
 
     empty.style.display = 'none';
-    grid.innerHTML = result.map(bookCard).join('');
+    info.textContent = `Menampilkan ${startIndex + 1}\u2013${startIndex + pageItems.length} dari ${result.length} buku`;
+    grid.innerHTML = pageItems.map(bookCard).join('');
+    renderPagination(result.length);
 }
 
 document.querySelectorAll('.genre-btn').forEach(button => {
     button.addEventListener('click', function() {
         activeFilter = this.dataset.filter;
+        currentPage = 1;
         document.querySelectorAll('.genre-btn').forEach(btn => {
             btn.classList.toggle('active', btn === this);
         });
@@ -1058,12 +1229,34 @@ document.querySelectorAll('.genre-btn').forEach(button => {
 document.getElementById('searchForm').addEventListener('submit', function(event) {
     event.preventDefault();
     searchText = document.getElementById('searchInput').value;
+    currentPage = 1;
     render();
 });
 
 document.getElementById('searchInput').addEventListener('input', function() {
     searchText = this.value;
+    currentPage = 1;
     render();
+});
+
+pagination.addEventListener('click', function(event) {
+    const tombol = event.target.closest('[data-page]');
+    if (!tombol || tombol.disabled) return;
+
+    const tujuan = Number(tombol.dataset.page);
+    const totalPages = Math.max(1, Math.ceil(getBooks().length / PER_PAGE));
+
+    if (!Number.isInteger(tujuan) || tujuan < 1 || tujuan > totalPages || tujuan === currentPage) return;
+
+    currentPage = tujuan;
+    render();
+
+    // Pindahkan fokus ke kartu pertama supaya pengguna keyboard tidak kehilangan posisi.
+    const kartuPertama = grid.querySelector('.book-item');
+    if (kartuPertama) kartuPertama.focus({ preventScroll: true });
+
+    const perilaku = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    grid.scrollIntoView({ behavior: perilaku, block: 'start' });
 });
 
 grid.addEventListener('click', async function(event) {
