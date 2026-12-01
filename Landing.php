@@ -165,26 +165,27 @@ if (!isset($_GET['desktop']) && !isset($_SESSION['prefer_desktop'])) {
     
     <!-- NAVBAR -->
     <header class="sticky top-0 z-40 bg-white/95 dark:bg-darkcard/95 border-b border-line dark:border-darkborder backdrop-blur-md">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-            <a href="#" class="brand flex items-center gap-2">
-                <img src="pic/logo-skaju.png" alt="Logo Skaju Pustaka" class="w-12 h-12 object-contain bg-transparent" onerror="this.src='logo-skaju.png'">
-                <div class="brand-text flex flex-col">
-                    <span class="brand-title font-display font-bold text-base text-navy dark:text-white leading-tight">Skaju Pustaka</span>
-                    <span class="brand-sub font-display text-[10px] font-semibold text-muted dark:text-darkmuted tracking-wider uppercase">Perpustakaan Digital</span>
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 h-20 flex items-center justify-between gap-2">
+            <a href="#" class="brand flex min-w-0 items-center gap-2">
+                <img src="pic/logo-skaju.png" alt="Logo Skaju Pustaka" class="w-10 h-10 sm:w-12 sm:h-12 object-contain bg-transparent" onerror="this.src='logo-skaju.png'">
+                <div class="brand-text flex min-w-0 flex-col">
+                    <span class="brand-title font-display font-bold text-sm sm:text-base text-navy dark:text-white leading-tight">Skaju Pustaka</span>
+                    <span class="brand-sub font-display text-[9px] sm:text-[10px] font-semibold text-muted dark:text-darkmuted tracking-wide sm:tracking-wider uppercase">Perpustakaan Digital</span>
                 </div>
             </a>
 
-            <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
+            <nav class="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium">
                 <a href="#katalog" class="text-navy dark:text-darktext hover:text-blue-600 dark:hover:text-sky-400 transition-colors">Katalog</a>
                 <a href="#program" class="text-navy dark:text-darktext hover:text-blue-600 dark:hover:text-sky-400 transition-colors">Program</a>
                 <a href="#informasi" class="text-navy dark:text-darktext hover:text-blue-600 dark:hover:text-sky-400 transition-colors">Informasi</a>
+                <a href="tentang.php" class="text-navy dark:text-darktext hover:text-blue-600 dark:hover:text-sky-400 transition-colors">Tentang</a>
             </nav>
 
-            <div class="header-actions flex items-center gap-3">
-                <a href="daftar.php" class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors shadow-sm">Daftar</a>
-                <a href="login.php" class="px-4 py-2 text-sm border border-blue-600 text-blue-600 dark:text-sky-400 dark:border-sky-400 hover:bg-blue-50 dark:hover:bg-slate-800 font-semibold rounded-lg transition-colors">Login</a>
+            <div class="header-actions flex shrink-0 items-center gap-2 sm:gap-3">
+                <a href="daftar.php" class="hidden min-[360px]:inline-block px-3 py-2 text-xs sm:px-4 sm:text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors shadow-sm">Daftar</a>
+                <a href="login.php" class="px-3 py-2 text-xs sm:px-4 sm:text-sm border border-blue-600 text-blue-600 dark:text-sky-400 dark:border-sky-400 hover:bg-blue-50 dark:hover:bg-slate-800 font-semibold rounded-lg transition-colors">Login</a>
                 
-                <button id="themeToggle" onclick="toggleTheme()" class="w-10 h-10 bg-white dark:bg-slate-800 text-navy dark:text-skajuyellow border border-line dark:border-darkborder rounded-full shadow-sm hover:scale-105 transition-all flex items-center justify-center focus:outline-none" aria-label="Toggle Mode">
+                <button id="themeToggle" onclick="toggleTheme()" class="w-9 h-9 sm:w-10 sm:h-10 bg-white dark:bg-slate-800 text-navy dark:text-skajuyellow border border-line dark:border-darkborder rounded-full shadow-sm hover:scale-105 transition-all flex items-center justify-center focus:outline-none" aria-label="Toggle Mode">
                     <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                     </svg>
@@ -507,6 +508,7 @@ if (!isset($_GET['desktop']) && !isset($_SESSION['prefer_desktop'])) {
                     <ul class="mt-4 space-y-1 text-sm">
                         <li><a href="#katalog" class="inline-flex items-center min-h-[44px] py-2 text-navytint/80 hover:text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skajuyellow rounded">Jelajahi katalog</a></li>
                         <li><a href="katalog.php" class="inline-flex items-center min-h-[44px] py-2 text-navytint/80 hover:text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skajuyellow rounded">Katalog buku</a></li>
+                        <li><a href="tentang.php" class="inline-flex items-center min-h-[44px] py-2 text-navytint/80 hover:text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skajuyellow rounded">Tentang kami</a></li>
                         <li><a href="daftar.php" class="inline-flex items-center min-h-[44px] py-2 text-navytint/80 hover:text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skajuyellow rounded">Daftar akun</a></li>
                         <li><a href="login.php" class="inline-flex items-center min-h-[44px] py-2 text-navytint/80 hover:text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skajuyellow rounded">Login siswa dan admin</a></li>
                     </ul>
