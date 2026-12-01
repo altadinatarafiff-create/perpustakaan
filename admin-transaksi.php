@@ -5,6 +5,9 @@ require_once __DIR__ . '/helper_notif.php';
 require_once __DIR__ . '/helper_telepon.php';
 require_once __DIR__ . '/excel_helper.php';
 
+require_once __DIR__ . '/mobile_guard.php';
+skaju_jaga_mobile('mobile/admin-transaksi.php');
+
 // Cek Login Admin
 $roleAdmin = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true || $roleAdmin !== 'admin') {
@@ -515,7 +518,7 @@ if (($_GET['export'] ?? '') === 'statistik') {
     <?php 
     $adminNama = $username;
     $activePage = 'transaksi';
-    require __DIR__ . '/Navbar-admin.php'; 
+    require __DIR__ . '/navbar-admin.php'; 
     ?>
 
     <!-- CONTENT -->

@@ -371,7 +371,7 @@ if ($stmtLog) {
     <?php
     $siswaNama = $username;
     $activePage = 'dashboard';
-    require __DIR__ . '/Navbar-siswa.php';
+    require __DIR__ . '/navbar-siswa.php';
     ?>
 
     <main id="atas" class="container" style="flex:1; padding:32px 16px;">

@@ -89,6 +89,12 @@ include 'header.php';
         <?php endforeach; ?>
     </div>
 
+    <!-- PILIHAN PUSTAKAWAN -->
+    <a href="pilihan.php" class="m-btn m-btn-outline m-btn-sm m-btn-block" style="margin-top: 10px;">
+        <i class="bi bi-stars"></i>
+        <span>Pilihan Pustakawan</span>
+    </a>
+
     <!-- EMPTY STATE -->
     <div class="m-empty" id="emptyState" style="display:none; margin-top: 12px;">
         <div class="m-empty-icon"><i class="bi bi-book"></i></div>

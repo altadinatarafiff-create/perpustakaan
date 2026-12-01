@@ -2,9 +2,10 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/cover_helper.php';
+require_once __DIR__ . '/skaju-base.php';
 
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
-    header("Location: landing.php");
+    header("Location: Landing.php");
     exit;
 }
 
@@ -184,8 +185,8 @@ if ($userID > 0) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="manifest" href="/perpustakaan/manifest.json">
-<script src="/perpustakaan/push-client.js"></script>
+<link rel="manifest" href="<?= skaju_url('manifest.json') ?>">
+<script src="<?= skaju_url('push-client.js') ?>"></script>
 <title>Perpustakaan SKaju</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -543,7 +544,7 @@ html.dark-mode .challenge-progress-bar {
                         <p class="hero-desc">Temukan berbagai koleksi buku pelajaran, pengetahuan, dan bacaan menarik di perpustakaan sekolah.</p>
                         <div class="hero-cta">
                             <a href="#baru" class="btn btn-primary on-dark">Lihat buku baru</a>
-                            <a href="katalog.php" class="btn btn-outline">Cari di katalog</a>
+                            <a href="katalog.php" class="btn btn-outline">Pinjam buku</a>
                         </div>
                     </div>
                     <div class="slide-visual-dark">

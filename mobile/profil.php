@@ -43,6 +43,8 @@ include 'header.php';
 ?>
 
 <div class="m-page">
+    <?php include __DIR__ . '/../push-aktifkan.php'; ?>
+
     <div class="m-profile-header">
         <div class="m-avatar m-avatar-xl">
             <?php if ($punyaFoto): ?>
@@ -129,7 +131,7 @@ include 'header.php';
             <div class="m-profile-menu-icon"><i class="bi bi-grid"></i></div>
             <span>Panel Administrator</span>
         </a>
-        <a href="laporan.php" class="m-profile-menu-item">
+        <a href="laporan-admin.php" class="m-profile-menu-item">
             <div class="m-profile-menu-icon"><i class="bi bi-bar-chart"></i></div>
             <span>Laporan Perpustakaan</span>
         </a>

@@ -140,7 +140,7 @@ include 'header.php';
             <i class="bi bi-arrow-left"></i>
             <span>Panel Admin</span>
         </a>
-        <a href="laporan.php" class="m-section-link">Laporan &rarr;</a>
+        <a href="laporan-admin.php" class="m-section-link">Laporan &rarr;</a>
     </div>
 
     <div class="m-section-title" style="margin-top: 0;">Transaksi Peminjaman</div>

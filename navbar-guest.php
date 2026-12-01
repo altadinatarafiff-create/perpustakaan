@@ -91,7 +91,7 @@ if ($guest_variant === 'auth') :
         </a>
 
         <nav class="main-nav" aria-label="Navigasi utama">
-            <a href="#katalog">Katalog</a>
+            <a href="#katalog">Pinjam Buku</a>
             <a href="#pilihan">Pilihan Pustakawan</a>
             <a href="#kolaborasi">Kolaborasi</a>
             <a href="#baru">Buku Baru</a>
@@ -133,8 +133,8 @@ if ($guest_variant === 'auth') :
 
     <div id="menu-mobile" class="mobile-menu">
         <nav class="mobile-nav" aria-label="Navigasi seluler">
-            <a href="landing.php">Beranda</a>
-            <a href="#katalog">Katalog</a>
+            <a href="Landing.php">Beranda</a>
+            <a href="#katalog">Pinjam Buku</a>
             <a href="#pilihan">Pilihan Pustakawan</a>
             <a href="#kolaborasi">Kolaborasi</a>
             <a href="#baru">Buku Baru</a>

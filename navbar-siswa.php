@@ -43,6 +43,8 @@ function skaju_siswa_aktif($nama, $aktif)
 }
 ?>
 
+<script src="<?= skaju_url('push-client.js') ?>"></script>
+
 <!-- TOPBAR SISWA -->
 <div class="topbar" style="background: #0052b4 !important; color: #ffffff !important; border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;">
     <div class="container topbar-inner">

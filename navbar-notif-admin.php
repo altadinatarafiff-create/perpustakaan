@@ -30,6 +30,8 @@ $namaTampilAdmin = (count($pecahNamaAdmin) > 1) ? $namaPanggilanAdmin . '...' : 
 $jmlNotifAdmin = hitungNotifBelumDibaca($conn, 0, 'admin');
 ?>
 
+<script src="<?= skaju_url('push-client.js') ?>"></script>
+
 <!-- TOPBAR ADMIN -->
 <div class="topbar" style="background: #0052b4 !important; color: #ffffff !important; border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;">
     <div class="container topbar-inner">

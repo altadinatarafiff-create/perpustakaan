@@ -1,7 +1,100 @@
 <?php
 // helper_notif.php
 
+require_once __DIR__ . '/skaju-base.php';
 require_once __DIR__ . '/push-sender-lib.php';
+
+/**
+ * Ubah tautan notifikasi menjadi path lokal.
+ *
+ * Notifikasi lama bisa saja menyimpan alamat lengkap dari alamat uji
+ * (misalnya ngrok). Kalau alamatnya bukan situs yang sedang dibuka,
+ * ambil bagian path-nya saja supaya tidak melempar pengguna ke alamat mati.
+ */
+function skaju_link_lokal($link, string $cadangan = ''): string
+{
+    $link = trim((string) ($link ?? ''));
+
+    if ($link === '') {
+        return $cadangan;
+    }
+
+    $fragmen = '';
+    $posisiFragmen = strpos($link, '#');
+    if ($posisiFragmen !== false) {
+        $fragmen = substr($link, $posisiFragmen);
+        $link = substr($link, 0, $posisiFragmen);
+    }
+
+    if (preg_match('#^https?://#i', $link)) {
+        $bagian = parse_url($link);
+        $link = (string) ($bagian['path'] ?? '/');
+        if (isset($bagian['query'])) {
+            $link .= '?' . $bagian['query'];
+        }
+    }
+
+    $query = '';
+    $posisiQuery = strpos($link, '?');
+    if ($posisiQuery !== false) {
+        $query = substr($link, $posisiQuery);
+        $link = substr($link, 0, $posisiQuery);
+    }
+
+    return skaju_tautan_lokal($link) . $query . $fragmen;
+}
+
+/**
+ * Apakah tabel notifikasi punya kolom "link"?
+ * Sebagian database hosting lama belum punya kolom ini; notifikasi tetap
+ * harus masuk, jadi insert menyesuaikan.
+ */
+function skaju_kolom_notif_link(mysqli $conn): bool
+{
+    static $ada = null;
+    if ($ada !== null) {
+        return $ada;
+    }
+
+    $ada = false;
+    try {
+        $r = @$conn->query("SHOW COLUMNS FROM notifikasi LIKE 'link'");
+        if ($r instanceof mysqli_result) {
+            $ada = $r->num_rows > 0;
+            $r->free();
+        }
+    } catch (\Throwable $e) {
+        $ada = false;
+    }
+
+    return $ada;
+}
+
+/**
+ * Simpan satu baris notifikasi (tanpa mengirim push).
+ */
+function skaju_simpan_notifikasi(mysqli $conn, int $userId, string $judul, string $pesan, string $tipe, string $link): bool
+{
+    if (skaju_kolom_notif_link($conn)) {
+        $stmt = $conn->prepare("INSERT INTO notifikasi (UserID, judul, pesan, tipe, link, dibaca) VALUES (?, ?, ?, ?, ?, 0)");
+        if (!$stmt) {
+            return false;
+        }
+        $stmt->bind_param("issss", $userId, $judul, $pesan, $tipe, $link);
+        $res = $stmt->execute();
+        $stmt->close();
+        return (bool) $res;
+    }
+
+    $stmt = $conn->prepare("INSERT INTO notifikasi (UserID, judul, pesan, tipe, dibaca) VALUES (?, ?, ?, ?, 0)");
+    if (!$stmt) {
+        return false;
+    }
+    $stmt->bind_param("isss", $userId, $judul, $pesan, $tipe);
+    $res = $stmt->execute();
+    $stmt->close();
+    return (bool) $res;
+}
 
 /**
  * Hitung jumlah notifikasi belum dibaca
@@ -37,21 +130,19 @@ function kirimNotifSiswa($conn, $userId, $judul, $pesan, $tipe = 'info', $link =
     $userId = (int)$userId;
     if ($userId <= 0 || !($conn instanceof mysqli)) return false;
 
-    $link = $link ?? '/perpustakaan/notifikasi-siswa.php';
-
-    $stmt = $conn->prepare("INSERT INTO notifikasi (UserID, judul, pesan, tipe, link, dibaca) VALUES (?, ?, ?, ?, ?, 0)");
-    if ($stmt) {
-        $stmt->bind_param("issss", $userId, $judul, $pesan, $tipe, $link);
-        $res = $stmt->execute();
-        $stmt->close();
-
-        if ($res) {
-            // Kirim push notification ke HP Android siswa terkait
-            @sendPushToUser($conn, $userId, $judul, $pesan, $link);
-        }
-        return $res;
+    $link = skaju_link_lokal($link, skaju_url('notifikasi-siswa.php'));
+    if ($link === '') {
+        $link = skaju_url('notifikasi-siswa.php');
     }
-    return false;
+
+    $res = skaju_simpan_notifikasi($conn, $userId, (string)$judul, (string)$pesan, (string)$tipe, $link);
+
+    if ($res) {
+        // Kirim push notification ke HP siswa terkait
+        @sendPushToUser($conn, $userId, (string)$judul, (string)$pesan, $link);
+    }
+
+    return $res;
 }
 
 /**
@@ -62,20 +153,19 @@ function kirimNotifAdmin($conn, $judul, $pesan, $tipe = 'info', $link = null): b
     if (!($conn instanceof mysqli)) return false;
 
     $adminID = 0;
-    $link = $link ?? '/perpustakaan/notifikasi-admin.php';
-    $stmt = $conn->prepare("INSERT INTO notifikasi (UserID, judul, pesan, tipe, link, dibaca) VALUES (?, ?, ?, ?, ?, 0)");
-    if ($stmt) {
-        $stmt->bind_param("issss", $adminID, $judul, $pesan, $tipe, $link);
-        $res = $stmt->execute();
-        $stmt->close();
-
-        if ($res) {
-            // Kirim push notification hanya ke HP Android yang subscribe sebagai admin
-            @sendPushToAdmins($conn, $judul, $pesan, $link);
-        }
-        return $res;
+    $link = skaju_link_lokal($link, skaju_url('notifikasi-admin.php'));
+    if ($link === '') {
+        $link = skaju_url('notifikasi-admin.php');
     }
-    return false;
+
+    $res = skaju_simpan_notifikasi($conn, $adminID, (string)$judul, (string)$pesan, (string)$tipe, $link);
+
+    if ($res) {
+        // Kirim push notification hanya ke HP yang mendaftar sebagai admin
+        @sendPushToAdmins($conn, (string)$judul, (string)$pesan, $link);
+    }
+
+    return $res;
 }
 
 /**

@@ -453,7 +453,7 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
     <?php 
     $adminNama = $username;
     $activePage = 'dashboard';
-    require __DIR__ . '/Navbar-admin.php'; 
+    require __DIR__ . '/navbar-admin.php'; 
     ?>
 
     <!-- CONTENT -->

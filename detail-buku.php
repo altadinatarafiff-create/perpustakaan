@@ -3,6 +3,10 @@ session_start();
 require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/cover_helper.php';
 
+require_once __DIR__ . '/mobile_guard.php';
+$mIdBuku = (int)($_GET['id'] ?? 0);
+skaju_jaga_mobile('mobile/detail-buku.php' . ($mIdBuku > 0 ? '?id=' . $mIdBuku : ''));
+
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     header("Location: login.php");
     exit;

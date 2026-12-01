@@ -3,6 +3,9 @@ session_start();
 require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/helper_notif.php';
 
+require_once __DIR__ . '/mobile_guard.php';
+skaju_jaga_mobile('mobile/admin-perpanjangan.php');
+
 // ========================================
 // CEK LOGIN ADMIN
 // ========================================
@@ -676,8 +679,8 @@ foreach ($dataPerpanjangan as $item) {
 <body>
 
 <?php
-if (is_file(__DIR__ . '/Navbar-admin.php')) {
-    require __DIR__ . '/Navbar-admin.php';
+if (is_file(__DIR__ . '/navbar-admin.php')) {
+    require __DIR__ . '/navbar-admin.php';
 }
 ?>
 

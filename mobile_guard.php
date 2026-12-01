@@ -25,6 +25,12 @@ if (!function_exists('skaju_jaga_mobile')) {
             return;
         }
 
+        // Hanya alihkan permintaan GET. POST jangan dialihkan supaya data form
+        // tidak hilang di tengah jalan.
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+            return;
+        }
+
         $ua = strtolower($_SERVER['HTTP_USER_AGENT'] ?? '');
 
         if (preg_match('/mobile|android|iphone|ipad|ipod|blackberry|opera mini|iemobile|wpdesktop/i', $ua)) {

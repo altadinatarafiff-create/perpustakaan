@@ -1,10 +1,15 @@
+<?php
+require_once __DIR__ . '/mobile_guard.php';
+require_once __DIR__ . '/skaju-base.php';
+skaju_jaga_mobile('mobile/tentang.php');
+?>
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="/perpustakaan/manifest.json">
-    <script src="/perpustakaan/push-client.js"></script>
+    <link rel="manifest" href="<?= skaju_url('manifest.json') ?>">
+    <script src="<?= skaju_url('push-client.js') ?>"></script>
     <title>Tentang Kami - Skaju Pustaka</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">

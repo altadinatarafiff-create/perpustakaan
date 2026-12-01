@@ -1,5 +1,6 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) session_start();
+require_once __DIR__ . '/skaju-base.php';
 if (isset($_GET['mobile'])) {
     unset($_SESSION['prefer_desktop']);
 }
@@ -10,7 +11,7 @@ if (isset($_GET['desktop'])) {
 if (!isset($_GET['desktop']) && !isset($_SESSION['prefer_desktop'])) {
     $ua = strtolower($_SERVER['HTTP_USER_AGENT'] ?? '');
     if (preg_match('/mobile|android|iphone|ipod|blackberry|opera mini|iemobile|wpdesktop/i', $ua)) {
-        header("Location: mobile/login.php");
+        header("Location: mobile/landing.php");
         exit;
     }
 }
@@ -20,8 +21,8 @@ if (!isset($_GET['desktop']) && !isset($_SESSION['prefer_desktop'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="/perpustakaan/manifest.json">
-    <script src="/perpustakaan/push-client.js"></script>
+    <link rel="manifest" href="<?= skaju_url('manifest.json') ?>">
+    <script src="<?= skaju_url('push-client.js') ?>"></script>
     <title>Skaju Pustaka - SMK Negeri 7 Batam</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -175,7 +176,7 @@ if (!isset($_GET['desktop']) && !isset($_SESSION['prefer_desktop'])) {
             </a>
 
             <nav class="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium">
-                <a href="#katalog" class="text-navy dark:text-darktext hover:text-blue-600 dark:hover:text-sky-400 transition-colors">Katalog</a>
+                <a href="#katalog" class="text-navy dark:text-darktext hover:text-blue-600 dark:hover:text-sky-400 transition-colors">Pinjam Buku</a>
                 <a href="#program" class="text-navy dark:text-darktext hover:text-blue-600 dark:hover:text-sky-400 transition-colors">Program</a>
                 <a href="#informasi" class="text-navy dark:text-darktext hover:text-blue-600 dark:hover:text-sky-400 transition-colors">Informasi</a>
                 <a href="tentang.php" class="text-navy dark:text-darktext hover:text-blue-600 dark:hover:text-sky-400 transition-colors">Tentang</a>

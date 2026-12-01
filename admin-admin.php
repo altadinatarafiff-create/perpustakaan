@@ -2,6 +2,9 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 
+require_once __DIR__ . '/mobile_guard.php';
+skaju_jaga_mobile('mobile/admin-admin.php');
+
 // Cek autentikasi admin
 $role = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true || $role !== 'admin') {
@@ -828,7 +831,7 @@ $totalAdmin = count($adminList);
     <?php
     $adminNama = $username;
     $activePage = 'data-admin';
-    require __DIR__ . '/Navbar-admin.php';
+    require __DIR__ . '/navbar-admin.php';
     ?>
 
     <!-- CONTENT -->

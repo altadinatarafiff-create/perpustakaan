@@ -674,7 +674,7 @@ function infoStatus($status)
     <?php
     $siswaNama = $username;
     $activePage = 'riwayat';
-    require __DIR__ . '/Navbar-siswa.php';
+    require __DIR__ . '/navbar-siswa.php';
     ?>
 
     <!-- KONTEN UTAMA -->

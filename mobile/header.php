@@ -38,8 +38,10 @@ if ($mLoggedIn && ($mUserID > 0 || $mRole === 'admin')) {
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="theme-color" content="#2563EB">
     <title><?= mAman($mPageTitle) ?> | Skaju Pustaka Mobile</title>
+    <link rel="manifest" href="<?= skaju_url('manifest.json') ?>">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="style-mobile.css?v=20261129">
+    <script src="<?= skaju_url('push-client.js') ?>"></script>
     <script>
         (function(){
             var t = localStorage.getItem('theme');

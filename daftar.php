@@ -1,7 +1,10 @@
 <?php
 
 require_once __DIR__ . '/koneksi.php';
-require_once __DIR__ . '/Helper_notif.php';
+require_once __DIR__ . '/helper_notif.php';
+
+require_once __DIR__ . '/mobile_guard.php';
+skaju_jaga_mobile('mobile/daftar.php');
 
 $pesan = "";
 $tipe_pesan = "";

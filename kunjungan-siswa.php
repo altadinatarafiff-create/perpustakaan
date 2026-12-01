@@ -1,6 +1,9 @@
-﻿<?php
+<?php
 session_start();
 require_once __DIR__ . '/koneksi.php';
+
+require_once __DIR__ . '/mobile_guard.php';
+skaju_jaga_mobile('mobile/kunjungan.php');
 
 /* ==================================================
    CEK LOGIN SISWA
@@ -569,7 +572,7 @@ foreach ($dataKunjungan as $kunjungan) {
     <?php
     $siswaNama = $username;
     $activePage = 'kunjungan';
-    require __DIR__ . '/Navbar-siswa.php';
+    require __DIR__ . '/navbar-siswa.php';
     ?>
 
     <main id="atas" class="container" style="flex:1; padding:32px 16px;">

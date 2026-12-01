@@ -224,7 +224,7 @@ function aman($data) {
     <?php 
     $siswaNama = $username;
     $activePage = 'notifikasi';
-    require __DIR__ . '/Navbar-siswa.php'; 
+    require __DIR__ . '/navbar-siswa.php'; 
     ?>
 
     <main class="notif-container" id="atas">
@@ -247,6 +247,8 @@ function aman($data) {
             </div>
         </div>
 
+        <?php include __DIR__ . '/push-aktifkan.php'; ?>
+
         <div class="notif-card-box">
             <?php if (empty($notifList)): ?>
                 <div style="text-align:center; color:var(--muted); padding:50px 20px;">
@@ -262,7 +264,7 @@ function aman($data) {
                         <?php 
                         $tipe = strtolower($n['tipe'] ?? 'info');
                         $isUnread = !(bool)$n['dibaca'];
-                        $notifLinkSiswa = !empty($n['link']) ? htmlspecialchars((string)$n['link'], ENT_QUOTES, 'UTF-8') : 'notifikasi-siswa.php';
+                        $notifLinkSiswa = !empty($n['link']) ? htmlspecialchars(skaju_link_lokal($n['link'], 'notifikasi-siswa.php'), ENT_QUOTES, 'UTF-8') : 'notifikasi-siswa.php';
                         ?>
                         <div class="notif-item <?= $isUnread ? 'notif-unread' : 'notif-read'; ?> tipe-<?= aman($tipe); ?>" onclick="window.location.href='<?= $notifLinkSiswa; ?>';" style="cursor:pointer;">
                             

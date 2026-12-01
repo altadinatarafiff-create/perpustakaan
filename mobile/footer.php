@@ -21,7 +21,7 @@ if (!function_exists('mNavActive')) {
 
     <a href="katalog.php" class="m-nav-item<?= mNavActive('katalog', $activePage) ?>">
         <i class="bi <?= $activePage === 'katalog' ? 'bi-book-fill' : 'bi-book' ?> m-nav-icon"></i>
-        <span>Katalog</span>
+        <span>Pinjam Buku</span>
     </a>
 
     <?php if ($mRoleNav === 'siswa'): ?>

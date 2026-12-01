@@ -50,6 +50,8 @@ include 'header.php';
         <?php endif; ?>
     </div>
 
+    <?php include __DIR__ . '/../push-aktifkan.php'; ?>
+
     <?php if (empty($notifs)): ?>
         <div class="m-empty">
             <div class="m-empty-icon"><i class="bi bi-inbox"></i></div>
@@ -89,7 +91,7 @@ include 'header.php';
                 </div>
             </div>
             <?php if (!empty($n['link'])): ?>
-                <a href="<?= mAman($n['link']) ?>" class="m-btn m-btn-outline m-btn-sm m-btn-block" style="margin-top: 10px;">Lihat Detail &rarr;</a>
+                <a href="<?= mAman(skaju_link_lokal($n['link'], 'notifikasi.php')) ?>" class="m-btn m-btn-outline m-btn-sm m-btn-block" style="margin-top: 10px;">Lihat Detail &rarr;</a>
             <?php endif; ?>
         </div>
         <?php endforeach; ?>

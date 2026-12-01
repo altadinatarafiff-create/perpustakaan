@@ -132,6 +132,14 @@ try {
         $stmt->execute();
         $stmt->close();
 
+        kirimNotifAdmin(
+            $conn,
+            'Ulasan Baru Masuk',
+            ($_SESSION['username'] ?? 'Siswa') . ' menulis ulasan untuk buku "' . ($judulBuku !== '' ? $judulBuku : ('#' . $bukuID)) . '".',
+            'info',
+            '/perpustakaan/detail-buku.php?id=' . $bukuID
+        );
+
         // 2. Poin +1 untuk ulasan pertama per buku (tidak bisa diulang dengan hapus lalu tulis lagi)
         $catatanPoin = 'Menulis ulasan buku: ' . ($judulBuku !== '' ? $judulBuku : ('#' . $bukuID));
         $sudahPoinUlasan = 0;

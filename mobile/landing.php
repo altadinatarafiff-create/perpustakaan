@@ -146,6 +146,10 @@ if ($r) {
     </div>
 
     <div style="text-align: center; margin-top: 16px;">
+        <a href="tentang.php" class="m-btn m-btn-outline m-btn-sm m-btn-block" style="margin-bottom: 12px;">
+            <i class="bi bi-people"></i>
+            <span>Tentang Kami</span>
+        </a>
         <a href="../Landing.php?desktop=1" style="color: var(--muted); font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;">
             <i class="bi bi-display"></i>
             <span>Buka Versi Desktop</span>

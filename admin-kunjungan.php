@@ -3,6 +3,9 @@ session_start();
 require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/helper_notif.php';
 
+require_once __DIR__ . '/mobile_guard.php';
+skaju_jaga_mobile('mobile/admin-kunjungan.php');
+
 /* ==================================================
    CEK LOGIN ADMIN
 ================================================== */
@@ -535,7 +538,7 @@ $hasilAksi = $_GET['hasil'] ?? '';
     <?php
     $adminNama = $username;
     $activePage = 'kunjungan';
-    require __DIR__ . '/Navbar-admin.php';
+    require __DIR__ . '/navbar-admin.php';
     ?>
 
     <main id="atas" class="container" style="flex:1; padding: 36px 24px;">

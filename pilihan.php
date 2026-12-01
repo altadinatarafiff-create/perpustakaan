@@ -2,6 +2,9 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 
+require_once __DIR__ . '/mobile_guard.php';
+skaju_jaga_mobile('mobile/pilihan.php');
+
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     header("Location: login.php");
     exit;
@@ -141,7 +144,7 @@ html.dark .site-footer-navy {
 <?php 
 // Set penanda halaman aktif untuk navbar
 $halamanAktifKatalog = 'pilihan';
-require __DIR__ . '/Navbarkatalog.php'; 
+require __DIR__ . '/navbarkatalog.php'; 
 ?>
 
 <section id="pilihan" class="section large">

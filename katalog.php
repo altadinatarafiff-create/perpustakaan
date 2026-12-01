@@ -5,7 +5,7 @@ require_once __DIR__ . '/cover_helper.php';
 require_once __DIR__ . '/genre_helper.php';
 
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
-    header("Location: landing.php");
+    header("Location: Landing.php");
     exit;
 }
 
@@ -894,7 +894,7 @@ html.dark .site-footer-navy {
 
 <body>
 
-<?php require __DIR__ . '/Navbarkatalog.php'; ?>
+<?php require __DIR__ . '/navbarkatalog.php'; ?>
 
 <!-- KATALOG -->
 <main id="atas" class="catalog-page">
@@ -994,7 +994,7 @@ html.dark .site-footer-navy {
                     <a href="index.php#kunjungan" class="footer-navy-link">Jadwal kunjungan kelas</a>
                 </li>
                 <li>
-                    <a href="index.php#pilihan" class="footer-navy-link">Pilihan pustakawan</a>
+                    <a href="pilihan.php" class="footer-navy-link">Pilihan pustakawan</a>
                 </li>
             </ul>
         </nav>

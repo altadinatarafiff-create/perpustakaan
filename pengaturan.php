@@ -3,6 +3,9 @@ session_start();
 require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/helper_telepon.php';
 
+require_once __DIR__ . '/mobile_guard.php';
+skaju_jaga_mobile('mobile/pengaturan.php');
+
 // Cek Login
 $role = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
@@ -353,9 +356,9 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
     <!-- PEMILIHAN NAVBAR SESUAI STATUS ROLE LOGIN -->
     <?php 
     if ($role === 'admin') {
-        require __DIR__ . '/Navbar-admin.php';
+        require __DIR__ . '/navbar-admin.php';
     } else {
-        require __DIR__ . '/Navbar-siswa.php';
+        require __DIR__ . '/navbar-siswa.php';
     }
     ?>
 

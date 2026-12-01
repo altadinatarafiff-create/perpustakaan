@@ -67,7 +67,7 @@ include 'header.php';
     <?php if ($pendingAcc > 0 || $pendingKembali > 0 || $pendingPerpanjangan > 0): ?>
     <div class="m-section-title">Perlu Tindakan</div>
     <?php if ($pendingAcc > 0): ?>
-        <a href="../admin-pengguna.php" class="m-card" style="display: flex; align-items: center; gap: 12px; border-left: 3px solid var(--accent-orange);">
+        <a href="admin-pengguna.php" class="m-card" style="display: flex; align-items: center; gap: 12px; border-left: 3px solid var(--accent-orange);">
             <div class="m-list-icon" style="background: rgba(234,88,12,0.1); color: var(--accent-orange);">
                 <i class="bi bi-person-plus"></i>
             </div>
@@ -79,7 +79,7 @@ include 'header.php';
         </a>
     <?php endif; ?>
     <?php if ($pendingKembali > 0): ?>
-        <a href="../admin-pengembalian.php" class="m-card" style="display: flex; align-items: center; gap: 12px; border-left: 3px solid var(--primary);">
+        <a href="admin-pengembalian.php" class="m-card" style="display: flex; align-items: center; gap: 12px; border-left: 3px solid var(--primary);">
             <div class="m-list-icon">
                 <i class="bi bi-arrow-return-left"></i>
             </div>
@@ -91,7 +91,7 @@ include 'header.php';
         </a>
     <?php endif; ?>
     <?php if ($pendingPerpanjangan > 0): ?>
-        <a href="../admin-perpanjangan.php" class="m-card" style="display: flex; align-items: center; gap: 12px; border-left: 3px solid var(--gold);">
+        <a href="admin-perpanjangan.php" class="m-card" style="display: flex; align-items: center; gap: 12px; border-left: 3px solid var(--gold);">
             <div class="m-list-icon" style="background: rgba(217,119,6,0.1); color: var(--gold);">
                 <i class="bi bi-clock"></i>
             </div>
@@ -107,29 +107,45 @@ include 'header.php';
     <!-- MENU KELOLA -->
     <div class="m-section-title">Menu Kelola</div>
     <div class="m-shortcuts m-shortcuts-3">
-        <a href="../admin-buku.php" class="m-shortcut">
+        <a href="admin-buku.php" class="m-shortcut">
             <i class="bi bi-book m-shortcut-icon"></i>
             <span class="m-shortcut-label">Data Buku</span>
         </a>
-        <a href="../admin-pengguna.php" class="m-shortcut">
+        <a href="admin-pengguna.php" class="m-shortcut">
             <i class="bi bi-people m-shortcut-icon"></i>
             <span class="m-shortcut-label">Pengguna</span>
         </a>
-        <a href="../admin-transaksi.php" class="m-shortcut">
+        <a href="admin-transaksi.php" class="m-shortcut">
             <i class="bi bi-arrow-left-right m-shortcut-icon"></i>
             <span class="m-shortcut-label">Transaksi</span>
         </a>
-        <a href="../admin-pengembalian.php" class="m-shortcut">
+        <a href="admin-pengembalian.php" class="m-shortcut">
             <i class="bi bi-arrow-return-left m-shortcut-icon"></i>
             <span class="m-shortcut-label">Kembali</span>
         </a>
-        <a href="../admin-perpanjangan.php" class="m-shortcut">
+        <a href="admin-perpanjangan.php" class="m-shortcut">
             <i class="bi bi-clock-history m-shortcut-icon"></i>
             <span class="m-shortcut-label">Perpanjang</span>
         </a>
-        <a href="../admin-kunjungan.php" class="m-shortcut">
+        <a href="admin-kunjungan.php" class="m-shortcut">
             <i class="bi bi-calendar-event m-shortcut-icon"></i>
             <span class="m-shortcut-label">Kunjungan</span>
+        </a>
+        <a href="admin-admin.php" class="m-shortcut">
+            <i class="bi bi-person-badge m-shortcut-icon"></i>
+            <span class="m-shortcut-label">Data Admin</span>
+        </a>
+        <a href="laporan-admin.php" class="m-shortcut">
+            <i class="bi bi-bar-chart m-shortcut-icon"></i>
+            <span class="m-shortcut-label">Laporan</span>
+        </a>
+        <a href="notifikasi.php" class="m-shortcut">
+            <i class="bi bi-bell m-shortcut-icon"></i>
+            <span class="m-shortcut-label">Notifikasi</span>
+        </a>
+        <a href="pilihan.php" class="m-shortcut">
+            <i class="bi bi-stars m-shortcut-icon"></i>
+            <span class="m-shortcut-label">Pilihan</span>
         </a>
     </div>
 

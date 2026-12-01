@@ -3,6 +3,10 @@
 session_start();
 
 require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/helper_notif.php';
+
+require_once __DIR__ . '/mobile_guard.php';
+skaju_jaga_mobile('mobile/kunjungan.php');
 
 
 /*
@@ -245,6 +249,14 @@ if (
 
 
                     if (mysqli_stmt_execute($stmt)) {
+
+                        kirimNotifAdmin(
+                            $conn,
+                            'Pengajuan Kunjungan Baru',
+                            $nama . ' (' . $kelas . ') mengajukan kunjungan pada ' . date('d M Y', strtotime($tanggal)) . '.',
+                            'info',
+                            '/perpustakaan/admin-kunjungan.php'
+                        );
 
                         $pesanKunjungan =
                             'Pendaftaran kunjungan berhasil dikirim. Silakan tunggu persetujuan admin.';

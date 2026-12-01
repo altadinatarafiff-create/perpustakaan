@@ -49,6 +49,8 @@ $jmlNotifUser = hitungNotifBelumDibaca($conn, $sessUserId, $navRole);
 $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-siswa.php';
 ?>
 
+<script src="<?= skaju_url('push-client.js') ?>"></script>
+
 <div class="topbar" style="background: #0052b4 !important; color: #ffffff !important; border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;">
     <div class="container topbar-inner">
         <p style="color: #ffffff !important; margin: 0;">
@@ -84,7 +86,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
 
         <!-- MENU NAVIGASI UTAMA -->
         <nav class="main-nav" aria-label="Navigasi utama">
-            <a href="#katalog">Katalog</a>
+            <a href="#katalog">Pinjam Buku</a>
             <a href="#pilihan">Pilihan Pustakawan</a>
             <a href="#baru">Buku Baru</a>
             <a href="#kunjungan">Kunjungan</a>
@@ -200,7 +202,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
 
                         <a href="katalog.php" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; color: inherit; text-decoration: none; border-radius: 8px;">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                            <span>Katalog</span>
+                            <span>Pinjam Buku</span>
                         </a>
 
                         <!-- PENGATURAN (IKON GERIGI UTUH 8 GIGI PENUH) -->
@@ -260,7 +262,7 @@ $linkNotifikasi = ($navRole === 'admin') ? 'notifikasi-admin.php' : 'notifikasi-
     <div id="menu-mobile" class="mobile-menu">
         <nav class="mobile-nav" aria-label="Navigasi seluler">
             <a href="index.php">Beranda</a>
-            <a href="#katalog">Katalog</a>
+            <a href="#katalog">Pinjam Buku</a>
             <a href="#pilihan">Pilihan Pustakawan</a>
             <a href="#baru">Buku Baru</a>
             <a href="#kunjungan">Kunjungan</a>

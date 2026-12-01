@@ -2,6 +2,10 @@
 session_start();
 require_once __DIR__ . '/koneksi.php';
 
+require_once __DIR__ . '/mobile_guard.php';
+$mQueryLap = $_SERVER['QUERY_STRING'] ?? '';
+skaju_jaga_mobile('mobile/laporan-admin.php' . ($mQueryLap !== '' ? '?' . $mQueryLap : ''));
+
 $username = $_SESSION['username'] ?? 'Admin Skaju';
 
 function lap_h($s) {

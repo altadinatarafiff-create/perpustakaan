@@ -3,6 +3,9 @@ session_start();
 require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/helper_notif.php';
 
+require_once __DIR__ . '/mobile_guard.php';
+skaju_jaga_mobile('mobile/notifikasi.php');
+
 $role = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true || $role !== 'admin') {
     header("Location: login.php");
@@ -251,6 +254,8 @@ function aman($data) {
             </div>
         </div>
 
+        <?php include __DIR__ . '/push-aktifkan.php'; ?>
+
         <div class="notif-card-box">
             <?php if (empty($notifAdminList)): ?>
                 <div style="text-align:center; color:var(--muted); padding:50px 20px;">
@@ -266,7 +271,7 @@ function aman($data) {
                         <?php 
                         $tipe = strtolower($n['tipe'] ?? 'info');
                         $isUnread = !(bool)$n['dibaca'];
-                        $notifLinkAdmin = !empty($n['link']) ? htmlspecialchars((string)$n['link'], ENT_QUOTES, 'UTF-8') : 'notifikasi-admin.php';
+                        $notifLinkAdmin = !empty($n['link']) ? htmlspecialchars(skaju_link_lokal($n['link'], 'notifikasi-admin.php'), ENT_QUOTES, 'UTF-8') : 'notifikasi-admin.php';
                         ?>
                         <div class="notif-item <?= $isUnread ? 'notif-unread' : 'notif-read'; ?> tipe-<?= aman($tipe); ?>" onclick="window.location.href='<?= $notifLinkAdmin; ?>';" style="cursor:pointer;">
                             

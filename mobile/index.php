@@ -144,7 +144,7 @@ include 'header.php';
     <div class="m-shortcuts">
         <a href="katalog.php" class="m-shortcut">
             <i class="bi bi-book m-shortcut-icon"></i>
-            <span class="m-shortcut-label">Katalog</span>
+            <span class="m-shortcut-label">Pinjam Buku</span>
         </a>
         <?php if ($role === 'siswa'): ?>
         <a href="peminjaman.php" class="m-shortcut">
@@ -180,7 +180,7 @@ include 'header.php';
         <?php if ($role === 'siswa'): ?>
             <a href="riwayat.php" class="m-btn m-btn-outline m-btn-sm" style="flex: 1;">Riwayat Pinjam</a>
         <?php else: ?>
-            <a href="laporan.php" class="m-btn m-btn-outline m-btn-sm" style="flex: 1;">Laporan Perpus</a>
+            <a href="laporan-admin.php" class="m-btn m-btn-outline m-btn-sm" style="flex: 1;">Laporan Perpus</a>
         <?php endif; ?>
     </div>
 
