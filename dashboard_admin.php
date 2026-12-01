@@ -537,8 +537,20 @@ if ($rOpt) { while ($row = mysqli_fetch_assoc($rOpt)) $bukuOptions[] = $row; mys
                                 <td><strong><?= htmlspecialchars($trx['judul']); ?></strong></td>
                                 <td><?= htmlspecialchars($trx['tgl_pinjam']); ?></td>
                                 <td>
-                                    <span class="status <?= strtolower($trx['status_peminjaman']); ?>">
-                                        <?= ucfirst($trx['status_peminjaman']); ?>
+                                    <?php
+                                    $statusTrxKey = strtolower((string)$trx['status_peminjaman']);
+                                    $labelStatusTrx = [
+                                        'pending'      => 'Menunggu',
+                                        'menunggu'     => 'Menunggu',
+                                        'dipinjam'     => 'Dipinjam',
+                                        'kembali'      => 'Dikembalikan',
+                                        'dikembalikan' => 'Dikembalikan',
+                                        'ditolak'      => 'Ditolak',
+                                        'hilang'       => 'Hilang / Rusak',
+                                    ][$statusTrxKey] ?? ucfirst($statusTrxKey);
+                                    ?>
+                                    <span class="status <?= htmlspecialchars($statusTrxKey); ?>">
+                                        <?= htmlspecialchars($labelStatusTrx); ?>
                                     </span>
                                 </td>
                             </tr>

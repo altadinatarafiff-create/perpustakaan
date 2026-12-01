@@ -828,6 +828,17 @@ unset($_SESSION['flash_pengembalian']);
                                     '',
                                     $statusAsli
                                 );
+
+                                // Label status dalam bahasa Indonesia
+                                $labelStatusPinjam = [
+                                    'pending'      => 'Menunggu',
+                                    'menunggu'     => 'Menunggu',
+                                    'dipinjam'     => 'Dipinjam',
+                                    'kembali'      => 'Dikembalikan',
+                                    'dikembalikan' => 'Dikembalikan',
+                                    'ditolak'      => 'Ditolak',
+                                    'hilang'       => 'Hilang / Rusak',
+                                ][$statusAsli] ?? ucfirst($statusAsli);
                                 ?>
 
                                 <tr>
@@ -858,7 +869,7 @@ unset($_SESSION['flash_pengembalian']);
 
                                     <td>
                                         <span class="status <?= e($kelasStatus); ?>">
-                                            <?= e(ucfirst($statusAsli)); ?>
+                                            <?= e($labelStatusPinjam); ?>
                                         </span>
                                     </td>
                                     <td>

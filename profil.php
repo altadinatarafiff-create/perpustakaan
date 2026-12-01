@@ -791,6 +791,15 @@ if ($role === 'admin') {
                             <?php
                             $statusKey = (string)$trx['status_peminjaman'];
                             $statusClass = in_array($statusKey, ['pending', 'dipinjam', 'kembali', 'ditolak', 'hilang'], true) ? $statusKey : 'pending';
+                            $labelStatusKey = [
+                                'pending'      => 'Menunggu',
+                                'menunggu'     => 'Menunggu',
+                                'dipinjam'     => 'Dipinjam',
+                                'kembali'      => 'Dikembalikan',
+                                'dikembalikan' => 'Dikembalikan',
+                                'ditolak'      => 'Ditolak',
+                                'hilang'       => 'Hilang / Rusak',
+                            ][$statusKey] ?? ucfirst($statusKey);
                             ?>
                             <article class="pf-book">
                                 <div class="pf-book-body">
@@ -798,7 +807,7 @@ if ($role === 'admin') {
                                     <div class="pf-book-owner">Oleh: <?= htmlspecialchars($trx['nama_user']); ?></div>
                                     <div class="pf-status-row">
                                         Status:
-                                        <span class="pf-status pf-status--<?= $statusClass; ?>"><?= ucfirst($statusKey); ?></span>
+                                        <span class="pf-status pf-status--<?= $statusClass; ?>"><?= htmlspecialchars($labelStatusKey); ?></span>
                                     </div>
                                 </div>
                             </article>

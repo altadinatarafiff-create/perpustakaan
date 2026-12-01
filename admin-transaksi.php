@@ -609,6 +609,15 @@ if (($_GET['export'] ?? '') === 'statistik') {
                                 'ditolak' => 'ditolak',
                                 'hilang' => 'hilang'
                             ];
+                            $labelPinjam = [
+                                'pending' => 'Menunggu',
+                                'menunggu' => 'Menunggu',
+                                'dipinjam' => 'Dipinjam',
+                                'kembali' => 'Dikembalikan',
+                                'dikembalikan' => 'Dikembalikan',
+                                'ditolak' => 'Ditolak',
+                                'hilang' => 'Hilang / Rusak'
+                            ];
                             ?>
                             <?php foreach ($peminjamanList as $trx): ?>
                             <?php
@@ -639,7 +648,7 @@ if (($_GET['export'] ?? '') === 'statistik') {
                                 <td><?= htmlspecialchars($trx['tgl_pinjam']); ?></td>
                                 <td>
                                     <span class="badge-status badge-<?= $badgePinjam[$trx['status_peminjaman']] ?? 'menunggu'; ?>">
-                                        <?= ucfirst($trx['status_peminjaman']); ?>
+                                        <?= htmlspecialchars($labelPinjam[$trx['status_peminjaman']] ?? ucfirst($trx['status_peminjaman'])); ?>
                                     </span>
                                 </td>
                                 <td>

@@ -552,8 +552,20 @@ if ($stmtLog) {
                                     <td><?= htmlspecialchars($trx['judul'], ENT_QUOTES, 'UTF-8'); ?></td>
                                     <td><?= date('d M Y', strtotime($trx['tgl_pinjam'])); ?></td>
                                     <td>
-                                        <span class="status <?= htmlspecialchars(strtolower($trx['status_peminjaman']), ENT_QUOTES, 'UTF-8'); ?>">
-                                            <?= htmlspecialchars(ucfirst($trx['status_peminjaman']), ENT_QUOTES, 'UTF-8'); ?>
+                                        <?php
+                                        $statusTrxKey = strtolower((string)$trx['status_peminjaman']);
+                                        $labelStatusTrx = [
+                                            'pending'      => 'Menunggu',
+                                            'menunggu'     => 'Menunggu',
+                                            'dipinjam'     => 'Dipinjam',
+                                            'kembali'      => 'Dikembalikan',
+                                            'dikembalikan' => 'Dikembalikan',
+                                            'ditolak'      => 'Ditolak',
+                                            'hilang'       => 'Hilang / Rusak',
+                                        ][$statusTrxKey] ?? ucfirst($statusTrxKey);
+                                        ?>
+                                        <span class="status <?= htmlspecialchars($statusTrxKey, ENT_QUOTES, 'UTF-8'); ?>">
+                                            <?= htmlspecialchars($labelStatusTrx, ENT_QUOTES, 'UTF-8'); ?>
                                         </span>
                                     </td>
                                 </tr>
