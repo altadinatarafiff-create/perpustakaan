@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/../koneksi.php';
+require_once __DIR__ . '/../helper_telepon.php';
 require_once __DIR__ . '/helper.php';
 
 $role = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
@@ -19,11 +20,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['simpan_info'])) {
     $namaLengkap = trim($_POST['nama_lengkap'] ?? '');
     $email = trim($_POST['email'] ?? '');
 
-    if ($role === 'admin') {
+    // Nomor WhatsApp (disimpan ke kolom telepon)
+    $teleponInput = trim($_POST['telepon'] ?? '');
+    $teleponBaru = normalisasiTelepon($teleponInput);
+    $teleponIsiValid = ($teleponInput === '') ? true : teleponValid($teleponInput);
+
+    // Nomor WA tidak perlu verifikasi admin: nomor yang diisi langsung dianggap terverifikasi.
+    $kolomTelepon = ($teleponBaru !== '')
+        ? "telepon = ?, telepon_terverifikasi = 1, telepon_diverifikasi_at = NOW(), telepon_diverifikasi_oleh = NULL, "
+        : "telepon = ?, telepon_terverifikasi = 0, telepon_diverifikasi_at = NULL, telepon_diverifikasi_oleh = NULL, ";
+
+    if (!$teleponIsiValid) {
+        $pesanInfo = 'Nomor WhatsApp tidak valid. Gunakan format 08xxxxxxxxxx (contoh: 081234567890).';
+        $jenisPesan = 'error';
+    } elseif ($role === 'admin') {
         $nip = trim($_POST['nis'] ?? '');
-        $stmtUp = mysqli_prepare($conn, "UPDATE user SET nama = ?, email = ?, nis = ? WHERE UserID = ?");
+        $stmtUp = mysqli_prepare($conn, "UPDATE user SET nama = ?, email = ?, " . $kolomTelepon . "nis = ? WHERE UserID = ?");
         if ($stmtUp) {
-            mysqli_stmt_bind_param($stmtUp, "sssi", $namaLengkap, $email, $nip, $userID);
+            mysqli_stmt_bind_param($stmtUp, "ssssi", $namaLengkap, $email, $teleponBaru, $nip, $userID);
             if (mysqli_stmt_execute($stmtUp)) {
                 $_SESSION['username'] = $namaLengkap;
                 $pesanInfo = 'Informasi akun admin berhasil diperbarui.';
@@ -37,9 +51,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['simpan_info'])) {
     } else {
         $nis = trim($_POST['nis'] ?? '');
         $kelas = trim($_POST['kelas'] ?? '');
-        $stmtUp = mysqli_prepare($conn, "UPDATE user SET nama = ?, email = ?, nis = ?, kelas = ? WHERE UserID = ?");
+        $stmtUp = mysqli_prepare($conn, "UPDATE user SET nama = ?, email = ?, " . $kolomTelepon . "nis = ?, kelas = ? WHERE UserID = ?");
         if ($stmtUp) {
-            mysqli_stmt_bind_param($stmtUp, "ssssi", $namaLengkap, $email, $nis, $kelas, $userID);
+            mysqli_stmt_bind_param($stmtUp, "sssssi", $namaLengkap, $email, $teleponBaru, $nis, $kelas, $userID);
             if (mysqli_stmt_execute($stmtUp)) {
                 $_SESSION['username'] = $namaLengkap;
                 $_SESSION['kelas'] = $kelas;
@@ -142,6 +156,8 @@ $namaLengkap = $userData['nama'] ?? $username;
 $emailUser   = $userData['email'] ?? '';
 $nisUser     = $userData['nis'] ?? '';
 $kelasUser   = $userData['kelas'] ?? '';
+$teleponUser = (string)($userData['telepon'] ?? '');
+$teleponTerverifikasi = (int)($userData['telepon_terverifikasi'] ?? 0) === 1;
 $fotoProfil  = $userData['foto'] ?? '';
 $punyaFoto   = $fotoProfil !== '' && file_exists(__DIR__ . '/../' . $fotoProfil);
 $hurufDepan  = strtoupper(substr($namaLengkap, 0, 1));
@@ -200,6 +216,13 @@ include 'header.php';
             <div class="m-form-group">
                 <label class="m-form-label" for="email">Email</label>
                 <input id="email" type="email" name="email" class="m-form-input" value="<?= mAman($emailUser) ?>" required>
+            </div>
+            <div class="m-form-group">
+                <label class="m-form-label" for="telepon">Nomor WhatsApp</label>
+                <input id="telepon" type="tel" name="telepon" class="m-form-input" value="<?= mAman($teleponUser) ?>" placeholder="Contoh: 081234567890" inputmode="numeric" autocomplete="tel">
+                <div style="font-size: 11px; color: var(--muted); margin-top: 4px;">
+                    Dipakai untuk konfirmasi dan pengingat peminjaman buku.
+                </div>
             </div>
             <div class="m-form-group">
                 <label class="m-form-label" for="nis"><?= $role === 'admin' ? 'NIP / ID Petugas' : 'NIS' ?></label>

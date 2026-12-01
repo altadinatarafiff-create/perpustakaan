@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/helper_telepon.php';
 
 // Cek Login
 $role = strtolower($_SESSION['level'] ?? $_SESSION['role'] ?? '');
@@ -23,11 +24,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['simpan_info'])) {
     $namaLengkap = trim($_POST['nama_lengkap'] ?? '');
     $email = trim($_POST['email'] ?? '');
 
-    if ($role === 'admin') {
+    // Nomor WhatsApp (disimpan ke kolom telepon)
+    $teleponInput = trim($_POST['telepon'] ?? '');
+    $teleponBaru = normalisasiTelepon($teleponInput);
+    $teleponIsiValid = ($teleponInput === '') ? true : teleponValid($teleponInput);
+
+    // Nomor WA tidak perlu verifikasi admin: nomor yang diisi langsung dianggap terverifikasi.
+    $kolomTelepon = ($teleponBaru !== '')
+        ? "telepon = ?, telepon_terverifikasi = 1, telepon_diverifikasi_at = NOW(), telepon_diverifikasi_oleh = NULL, "
+        : "telepon = ?, telepon_terverifikasi = 0, telepon_diverifikasi_at = NULL, telepon_diverifikasi_oleh = NULL, ";
+
+    if (!$teleponIsiValid) {
+        $pesanInfo = 'Nomor WhatsApp tidak valid. Gunakan format 08xxxxxxxxxx (contoh: 081234567890).';
+        $jenisPesan = 'error';
+    } elseif ($role === 'admin') {
         $nip = trim($_POST['nis'] ?? ''); // Untuk admin dipakai sebagai NIP / ID Petugas
-        $stmtUp = mysqli_prepare($conn, "UPDATE user SET nama = ?, email = ?, nis = ? WHERE UserID = ?");
+        $stmtUp = mysqli_prepare($conn, "UPDATE user SET nama = ?, email = ?, " . $kolomTelepon . "nis = ? WHERE UserID = ?");
         if ($stmtUp) {
-            mysqli_stmt_bind_param($stmtUp, "sssi", $namaLengkap, $email, $nip, $userID);
+            mysqli_stmt_bind_param($stmtUp, "ssssi", $namaLengkap, $email, $teleponBaru, $nip, $userID);
             if (mysqli_stmt_execute($stmtUp)) {
                 $pesanInfo = 'Informasi akun admin berhasil diperbarui!';
                 $jenisPesan = 'sukses';
@@ -40,9 +54,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['simpan_info'])) {
     } else {
         $nis = trim($_POST['nis'] ?? '');
         $kelas = trim($_POST['kelas'] ?? '');
-        $stmtUp = mysqli_prepare($conn, "UPDATE user SET nama = ?, email = ?, nis = ?, kelas = ? WHERE UserID = ?");
+        $stmtUp = mysqli_prepare($conn, "UPDATE user SET nama = ?, email = ?, " . $kolomTelepon . "nis = ?, kelas = ? WHERE UserID = ?");
         if ($stmtUp) {
-            mysqli_stmt_bind_param($stmtUp, "ssssi", $namaLengkap, $email, $nis, $kelas, $userID);
+            mysqli_stmt_bind_param($stmtUp, "sssssi", $namaLengkap, $email, $teleponBaru, $nis, $kelas, $userID);
             if (mysqli_stmt_execute($stmtUp)) {
                 $_SESSION['kelas'] = $kelas;
                 $pesanInfo = 'Informasi akun berhasil diperbarui!';
@@ -162,6 +176,8 @@ $namaLengkap = $userData['nama'] ?? $userData['nama_lengkap'] ?? $username;
 $emailUser = $userData['email'] ?? '';
 $nisUser = $userData['nis'] ?? '';
 $kelasUser = $userData['kelas'] ?? ($_SESSION['kelas'] ?? '');
+$teleponUser = (string)($userData['telepon'] ?? '');
+$teleponTerverifikasi = (int)($userData['telepon_terverifikasi'] ?? 0) === 1;
 $fotoProfil = !empty($userData['foto']) ? $userData['foto'] : (!empty($userData['avatar']) ? $userData['avatar'] : '');
 $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
 ?>
@@ -421,6 +437,14 @@ $hurufDepan = strtoupper(substr($namaLengkap, 0, 1));
                 <div class="form-group">
                     <label>Email Akun</label>
                     <input type="email" name="email" class="form-control" value="<?= htmlspecialchars($emailUser); ?>" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Nomor WhatsApp</label>
+                    <input type="tel" name="telepon" class="form-control" value="<?= htmlspecialchars($teleponUser); ?>" placeholder="Contoh: 081234567890" inputmode="numeric" autocomplete="tel">
+                    <small style="color: var(--muted); font-size: 11px; margin-top: 4px; display: block;">
+                        Dipakai untuk konfirmasi dan pengingat peminjaman buku.
+                    </small>
                 </div>
 
                 <button type="submit" name="simpan_info" class="btn-submit-dark" style="margin-top: 6px;">Simpan Perubahan</button>

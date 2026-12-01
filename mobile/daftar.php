@@ -58,8 +58,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $kelas_lengkap = $kelas . " - " . $jurusan;
 
             $stmt = $conn->prepare(
-                "INSERT INTO user (nama, nis, email, telepon, password, role, kelas, status)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+                "INSERT INTO user (nama, nis, email, telepon, telepon_terverifikasi, password, role, kelas, status)
+                 VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?)"
             );
             $stmt->bind_param("ssssssss", $nama, $nis, $email, $teleponSimpan, $password_hash, $role, $kelas_lengkap, $status);
 

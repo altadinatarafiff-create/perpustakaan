@@ -50,7 +50,8 @@ function ambilStatusTelepon(mysqli $conn, int $userID): array
 
     if ($row) {
         $hasil['telepon'] = trim((string) ($row['telepon'] ?? ''));
-        $hasil['terverifikasi'] = (int) ($row['telepon_terverifikasi'] ?? 0) === 1;
+        // Nomor WA tidak perlu verifikasi admin: cukup terisi, dianggap valid.
+        $hasil['terverifikasi'] = ($hasil['telepon'] !== '');
     }
 
     return $hasil;
@@ -66,12 +67,9 @@ function alasanTidakBolehPinjam(array $statusTelepon): ?string
     }
 
     if ($statusTelepon['telepon'] === '') {
-        return 'Nomor telepon akun kamu belum diisi. Hubungi pustakawan untuk melengkapinya.';
+        return 'Nomor WhatsApp akun kamu belum diisi. Lengkapi dulu di halaman Pengaturan.';
     }
 
-    if (!$statusTelepon['terverifikasi']) {
-        return 'Nomor telepon akun kamu belum diverifikasi pustakawan. Hubungi pustakawan untuk konfirmasi.';
-    }
-
+    // Verifikasi admin tidak diperlukan; nomor yang terisi langsung dianggap valid.
     return null;
 }

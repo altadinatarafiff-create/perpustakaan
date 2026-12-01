@@ -81,8 +81,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $kelas_lengkap = $kelas . " - " . $jurusan;
 
             $sql = "INSERT INTO user
-                (nama, nis, email, telepon, password, role, kelas, status)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+                (nama, nis, email, telepon, telepon_terverifikasi, password, role, kelas, status)
+                VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?)";
 
             $stmt = $conn->prepare($sql);
 
